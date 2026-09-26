@@ -16,6 +16,10 @@ struct PageHeader: View {
             return NSLocalizedString("Parked", comment: "Default status")
         }
         
+        if evInfo.isChargingInterrupted == true {
+            return NSLocalizedString("Charging Interrupted", comment: "")
+        }
+        
         if evInfo.isAcStatus == true {
             return NSLocalizedString("Cabin preconditioning", comment: "")
         }
@@ -56,7 +60,7 @@ struct PageHeader: View {
         HStack {
             VStack(alignment: .leading) {
                 let soc: Double = selectedCar?.evInfo.socDisplay ?? selectedCar?.evInfo.soc ?? 0.0
-                Text(String(format: "%.1f%%", round(10 * soc) / 10))
+                Text(formatPercentageValue(value: soc))
                     .font(.title3)
                 
                 HStack {

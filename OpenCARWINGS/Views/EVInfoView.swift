@@ -40,6 +40,10 @@ struct EVInfoView: View {
                 Text(DateUtils.formatMinutesToHHMM(car?.evInfo.obc6kw ?? 4097))
             }
             VStack(alignment: .leading) {
+                Text("6kW AC-charging available").font(.subheadline)
+                Text(car?.evInfo.isObc6kwAvail ?? false ? "Yes" : "No")
+            }
+            VStack(alignment: .leading) {
                 Text("Charge bars").font(.subheadline)
                 Text("\(car?.evInfo.chargeBars ?? 0) / 12")
             }
@@ -55,12 +59,10 @@ struct EVInfoView: View {
                 Text("State of Charge (nominal)").font(.subheadline)
                 Text("\(String(format: "%.2f", car?.evInfo.soc ?? 0)) %")
             }
-            
             VStack(alignment: .leading) {
                 Text("State of Health").font(.subheadline)
                 Text("\(car?.evInfo.soh ?? 0) %")
             }
-            
             VStack(alignment: .leading) {
                 Text("Remaining charge").font(.subheadline)
                 Text("\(String(format: "%.2f", (car?.evInfo.whContent ?? 0.0)/1000)) kWh")
@@ -78,8 +80,16 @@ struct EVInfoView: View {
                 Text(car?.evInfo.isPluggedIn ?? false ? "Yes" : "No")
             }
             VStack(alignment: .leading) {
+                Text("Power available").font(.subheadline)
+                Text(car?.evInfo.isPowerAvailable ?? false ? "Yes" : "No")
+            }
+            VStack(alignment: .leading) {
                 Text("Is charging").font(.subheadline)
                 Text(car?.evInfo.isCharging ?? false ? "Yes" : "No")
+            }
+            VStack(alignment: .leading) {
+                Text("Charging Interrupted").font(.subheadline)
+                Text(car?.evInfo.isChargingInterrupted ?? false ? "Yes" : "No")
             }
             VStack(alignment: .leading) {
                 Text("Is Quick-charging").font(.subheadline)
@@ -93,17 +103,31 @@ struct EVInfoView: View {
                 Text("A/C").font(.subheadline)
                 Text(car?.evInfo.isAcStatus ?? false ? "Yes" : "No")
             }
+            if (car?.tcuType == .ficosa2016) {
+                VStack(alignment: .leading) {
+                    Text("Cabin temperature").font(.subheadline)
+                    Text(formatTemp(Measurement(value: car?.evInfo.cabinTemp ?? 0.0, unit: .celsius), true))
+                }
+            }
+            VStack(alignment: .leading) {
+                Text("Battery heater available").font(.subheadline)
+                Text(car?.evInfo.isBattHeaterAvail ?? false ? "Yes" : "No")
+            }
+            VStack(alignment: .leading) {
+                Text("Battery heater active").font(.subheadline)
+                Text(car?.evInfo.isBattHeaterStatus ?? false ? "Yes" : "No")
+            }
             VStack(alignment: .leading) {
                 Text("Remaining GIDs").font(.subheadline)
                 Text(String(car?.evInfo.gids ?? 0))
             }
             VStack(alignment: .leading) {
-                Text("Counter").font(.subheadline)
-                Text(String(car?.evInfo.counter ?? 0))
+                Text("Designed Battery Capacity GIDs").font(.subheadline)
+                Text(String(car?.evInfo.maxGids ?? 0))
             }
             VStack(alignment: .leading) {
-                Text("Param21").font(.subheadline)
-                Text(String(car?.evInfo.param21 ?? 0))
+                Text("Counter").font(.subheadline)
+                Text(String(car?.evInfo.counter ?? 0))
             }
             VStack(alignment: .leading) {
                 Text("Last updated").font(.subheadline)

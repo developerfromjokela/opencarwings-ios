@@ -12,15 +12,15 @@ public struct VehicleHealthInfo: Codable {
     public var dtcLong: [DTC_Code]?
     /// Tpms light
     public var isTpmsLight: Bool?
-    public var tpmsFr: Int?
-    public var tpmsFl: Int?
-    public var tpmsRr: Int?
-    public var tpmsRl: Int?
+    public var tpmsFr: Double?
+    public var tpmsFl: Double?
+    public var tpmsRr: Double?
+    public var tpmsRl: Double?
     /// Maintenance alert
     public var isMaintenanceAlert: Bool?
     public var mileage: Double?
 
-    public init(id: Int? = nil, lastUpdated: Date? = nil, dtcTimestamp: Date? = nil, dtcShort: [DTC_Code]? = nil, dtcLong: [DTC_Code]? = nil, isTpmsLight: Bool? = nil, tpmsFr: Int? = nil, tpmsFl: Int? = nil, tpmsRr: Int? = nil, tpmsRl: Int? = nil, isMaintenanceAlert: Bool? = nil, mileage: Double? = nil) {
+    public init(id: Int? = nil, lastUpdated: Date? = nil, dtcTimestamp: Date? = nil, dtcShort: [DTC_Code]? = nil, dtcLong: [DTC_Code]? = nil, isTpmsLight: Bool? = nil, tpmsFr: Double? = nil, tpmsFl: Double? = nil, tpmsRr: Double? = nil, tpmsRl: Double? = nil, isMaintenanceAlert: Bool? = nil, mileage: Double? = nil) {
         self.id = id
         self.lastUpdated = lastUpdated
         self.dtcTimestamp = dtcTimestamp
@@ -43,10 +43,10 @@ public struct VehicleHealthInfo: Codable {
         self.dtcShort = try values.decodeIfPresent([DTC_Code].self, forKey: "dtc_short")
         self.dtcLong = try values.decodeIfPresent([DTC_Code].self, forKey: "dtc_long")
         self.isTpmsLight = try values.decodeIfPresent(Bool.self, forKey: "tpms_light")
-        self.tpmsFr = try values.decodeIfPresent(Int.self, forKey: "tpms_fr")
-        self.tpmsFl = try values.decodeIfPresent(Int.self, forKey: "tpms_fl")
-        self.tpmsRr = try values.decodeIfPresent(Int.self, forKey: "tpms_rr")
-        self.tpmsRl = try values.decodeIfPresent(Int.self, forKey: "tpms_rl")
+        self.tpmsFr = try? values.decodeIfPresent(Double.self, forKey: "tpms_fr_float")
+        self.tpmsFl = try? values.decodeIfPresent(Double.self, forKey: "tpms_fl_float")
+        self.tpmsRr = try? values.decodeIfPresent(Double.self, forKey: "tpms_rr_float")
+        self.tpmsRl = try? values.decodeIfPresent(Double.self, forKey: "tpms_rl_float")
         self.isMaintenanceAlert = try values.decodeIfPresent(Bool.self, forKey: "maintenance_alert")
         self.mileage = try values.decodeIfPresent(Double.self, forKey: "mileage")
     }
@@ -59,10 +59,10 @@ public struct VehicleHealthInfo: Codable {
         try values.encodeIfPresent(dtcShort, forKey: "dtc_short")
         try values.encodeIfPresent(dtcLong, forKey: "dtc_long")
         try values.encodeIfPresent(isTpmsLight, forKey: "tpms_light")
-        try values.encodeIfPresent(tpmsFr, forKey: "tpms_fr")
-        try values.encodeIfPresent(tpmsFl, forKey: "tpms_fl")
-        try values.encodeIfPresent(tpmsRr, forKey: "tpms_rr")
-        try values.encodeIfPresent(tpmsRl, forKey: "tpms_rl")
+        try values.encodeIfPresent(tpmsFr, forKey: "tpms_fr_float")
+        try values.encodeIfPresent(tpmsFl, forKey: "tpms_fl_float")
+        try values.encodeIfPresent(tpmsRr, forKey: "tpms_rr_float")
+        try values.encodeIfPresent(tpmsRl, forKey: "tpms_rl_float")
         try values.encodeIfPresent(isMaintenanceAlert, forKey: "maintenance_alert")
         try values.encodeIfPresent(mileage, forKey: "mileage")
     }

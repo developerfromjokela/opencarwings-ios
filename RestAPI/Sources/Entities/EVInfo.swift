@@ -11,8 +11,10 @@ public struct EVInfo: Codable {
     public var rangeAcoff: Int?
     /// Plugged in
     public var isPluggedIn: Bool?
+    public var isPowerAvailable: Bool?
     /// Charging
     public var isCharging: Bool?
+    public var isChargingInterrupted: Bool?
     /// Charge finish
     public var isChargeFinish: Bool?
     /// Quick charging
@@ -47,13 +49,15 @@ public struct EVInfo: Codable {
     /// Batt heater status
     public var isBattHeaterStatus: Bool?
 
-    public init(id: Int? = nil, lastUpdated: Date? = nil, rangeAcon: Int? = nil, rangeAcoff: Int? = nil, isPluggedIn: Bool? = nil, isCharging: Bool? = nil, isChargeFinish: Bool? = nil, isQuickCharging: Bool? = nil, isAcStatus: Bool? = nil, chargeBars: Int? = nil, isCarRunning: Bool? = nil, carGear: Int? = nil, isEcoMode: Bool? = nil, soh: Int? = nil, soc: Double? = nil, socDisplay: Double? = nil, whContent: Double? = nil, capBars: Int? = nil, gids: Int? = nil, counter: Int? = nil, maxGids: Int? = nil, fullChgTime: Int? = nil, limitChgTime: Int? = nil, obc6kw: Int? = nil, param21: Int? = nil, cabinTemp: Double? = nil, isForceSocDisplay: Bool? = nil, isObc6kwAvail: Bool? = nil, isBattHeaterAvail: Bool? = nil, isBattHeaterStatus: Bool? = nil) {
+    public init(id: Int? = nil, lastUpdated: Date? = nil, rangeAcon: Int? = nil, rangeAcoff: Int? = nil, isPluggedIn: Bool? = nil, isPowerAvailable: Bool? = nil, isCharging: Bool? = nil, isChargingInterrupted: Bool? = nil, isChargeFinish: Bool? = nil, isQuickCharging: Bool? = nil, isAcStatus: Bool? = nil, chargeBars: Int? = nil, isCarRunning: Bool? = nil, carGear: Int? = nil, isEcoMode: Bool? = nil, soh: Int? = nil, soc: Double? = nil, socDisplay: Double? = nil, whContent: Double? = nil, capBars: Int? = nil, gids: Int? = nil, counter: Int? = nil, maxGids: Int? = nil, fullChgTime: Int? = nil, limitChgTime: Int? = nil, obc6kw: Int? = nil, param21: Int? = nil, cabinTemp: Double? = nil, isForceSocDisplay: Bool? = nil, isObc6kwAvail: Bool? = nil, isBattHeaterAvail: Bool? = nil, isBattHeaterStatus: Bool? = nil) {
         self.id = id
         self.lastUpdated = lastUpdated
         self.rangeAcon = rangeAcon
         self.rangeAcoff = rangeAcoff
         self.isPluggedIn = isPluggedIn
+        self.isPowerAvailable = isPowerAvailable
         self.isCharging = isCharging
+        self.isChargingInterrupted = isChargingInterrupted
         self.isChargeFinish = isChargeFinish
         self.isQuickCharging = isQuickCharging
         self.isAcStatus = isAcStatus
@@ -87,7 +91,9 @@ public struct EVInfo: Codable {
         self.rangeAcon = try values.decodeIfPresent(Int.self, forKey: "range_acon")
         self.rangeAcoff = try values.decodeIfPresent(Int.self, forKey: "range_acoff")
         self.isPluggedIn = try values.decodeIfPresent(Bool.self, forKey: "plugged_in")
+        self.isPowerAvailable = try values.decodeIfPresent(Bool.self, forKey: "power_available")
         self.isCharging = try values.decodeIfPresent(Bool.self, forKey: "charging")
+        self.isChargingInterrupted = try values.decodeIfPresent(Bool.self, forKey: "charging_interrupted")
         self.isChargeFinish = try values.decodeIfPresent(Bool.self, forKey: "charge_finish")
         self.isQuickCharging = try values.decodeIfPresent(Bool.self, forKey: "quick_charging")
         self.isAcStatus = try values.decodeIfPresent(Bool.self, forKey: "ac_status")
@@ -121,7 +127,9 @@ public struct EVInfo: Codable {
         try values.encodeIfPresent(rangeAcon, forKey: "range_acon")
         try values.encodeIfPresent(rangeAcoff, forKey: "range_acoff")
         try values.encodeIfPresent(isPluggedIn, forKey: "plugged_in")
+        try values.encodeIfPresent(isPowerAvailable, forKey: "power_available")
         try values.encodeIfPresent(isCharging, forKey: "charging")
+        try values.encodeIfPresent(isChargingInterrupted, forKey: "charging_interrupted")
         try values.encodeIfPresent(isChargeFinish, forKey: "charge_finish")
         try values.encodeIfPresent(isQuickCharging, forKey: "quick_charging")
         try values.encodeIfPresent(isAcStatus, forKey: "ac_status")

@@ -132,7 +132,7 @@ private struct TirePressureTab: View {
     private var infoCardOld: some View {
         var mileage: String = "--"
         if (car?.vehHealth?.mileage ?? 0 > 0) {
-            mileage = String(car?.vehHealth?.mileage ?? 0)+" km"
+            mileage = formatDistance(Measurement(value: Double(car?.vehHealth?.mileage ?? 0), unit: UnitLength.kilometers))
         }
         return VStack(spacing: 10) {
             Text("Mileage: \(mileage)")
@@ -146,8 +146,9 @@ private struct TirePressureTab: View {
         .padding(.vertical, 16)
     }
 
-    private func pressureLabel(_ value: Int, alignment: Alignment, geo: GeometryProxy) -> some View {
-        Text("\(value) kPa")
+    private func pressureLabel(_ value: Double, alignment: Alignment, geo: GeometryProxy) -> some View {
+        
+        Text(convertTirePressure(valueKpa: value))
             .font(.system(size: 22, weight: .semibold))
             .frame(
                 maxWidth: .infinity, maxHeight: .infinity,

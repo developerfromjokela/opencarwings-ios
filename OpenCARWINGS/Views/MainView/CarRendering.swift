@@ -17,41 +17,46 @@ struct CarRendering: View {
     private let timer = Timer.publish(every: 0.07, on: .main, in: .common).autoconnect()
     var body: some View {
         ZStack {
-            Image(car?.color?.rawValue ?? "l_superblack") // Replace with actual car image
+            Image(car?.color?.rawValue ?? "l_superblack") 
                 .resizable()
                 .scaledToFit()
                 .frame(height: 140)
                 .padding(.vertical)
             if (car?.color?.rawValue.starts(with: "l2_") == true) {
                 if car?.evInfo.isCarRunning == true {
-                    Image("l2_hd") // Replace with actual car image
+                    Image("l2_hd") 
                         .resizable()
                         .scaledToFit()
                         .frame(height: 140)
                 }
                 if car?.evInfo.carGear != 0 {
-                    Image(imagesZE1[currentImageIndex]) // Replace with actual car image
+                    Image(imagesZE1[currentImageIndex]) 
                         .resizable()
                         .scaledToFit()
                         .frame(height: 140)
                 }
                 if car?.evInfo.isPluggedIn == true || car?.evInfo.isCharging == true {
-                    Image("l2_cp") // Replace with actual car image
+                    Image("l2_cp")
                         .resizable()
                         .scaledToFit()
                         .frame(height: 140)
                     if car?.evInfo.isQuickCharging == true {
-                        Image("l2_q_chg") // Replace with actual car image
+                        Image("l2_q_chg")
                             .resizable()
                             .scaledToFit()
                             .frame(height: 140)
                     } else if car?.evInfo.isCharging == true {
-                        Image("l2_chg") // Replace with actual car image
+                        Image("l2_chg")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(height: 140)
+                    } else if (car?.evInfo.isChargingInterrupted == true) {
+                        Image("l2_ci")
                             .resizable()
                             .scaledToFit()
                             .frame(height: 140)
                     } else if (car?.evInfo.isPluggedIn == true) {
-                        Image("l2_cw") // Replace with actual car image
+                        Image("l2_cw")
                             .resizable()
                             .scaledToFit()
                             .frame(height: 140)
@@ -59,34 +64,39 @@ struct CarRendering: View {
                 }
             } else {
                 if car?.evInfo.isCarRunning == true {
-                    Image("leaf_hd") // Replace with actual car image
+                    Image("leaf_hd") 
                         .resizable()
                         .scaledToFit()
                         .frame(height: 140)
                 }
                 if car?.evInfo.carGear != 0 {
-                    Image(car?.color?.rawValue.contains("env200") == true ? imagesEnv200[currentImageIndex] : images[currentImageIndex]) // Replace with actual car image
+                    Image(car?.color?.rawValue.contains("env200") == true ? imagesEnv200[currentImageIndex] : images[currentImageIndex]) 
                         .resizable()
                         .scaledToFit()
                         .frame(height: 140)
                 }
                 if car?.evInfo.isPluggedIn == true || car?.evInfo.isCharging == true {
-                    Image("leaf_cp") // Replace with actual car image
+                    Image("leaf_cp") 
                         .resizable()
                         .scaledToFit()
                         .frame(height: 140)
                     if car?.evInfo.isQuickCharging == true {
-                        Image("leaf_dc_chg") // Replace with actual car image
+                        Image("leaf_dc_chg") 
                             .resizable()
                             .scaledToFit()
                             .frame(height: 140)
                     } else if car?.evInfo.isCharging == true {
-                        Image("leaf_ac_chg") // Replace with actual car image
+                        Image("leaf_ac_chg") 
+                            .resizable()
+                            .scaledToFit()
+                            .frame(height: 140)
+                    } else if car?.evInfo.isChargingInterrupted == true {
+                        Image("l_ci")
                             .resizable()
                             .scaledToFit()
                             .frame(height: 140)
                     } else if (car?.evInfo.isPluggedIn == true) {
-                        Image("leaf_ac_plg") // Replace with actual car image
+                        Image("leaf_ac_plg")
                             .resizable()
                             .scaledToFit()
                             .frame(height: 140)

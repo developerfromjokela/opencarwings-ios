@@ -154,7 +154,7 @@ struct ActionBar: View {
                 Alert(
                     title: Text("Charging cable"),
                     message: car?.evInfo.isPluggedIn == true
-                        ? Text("AC charging cable is plugged in")
+                    ? (car?.evInfo.isPowerAvailable == true ? Text("AC charging cable is plugged in and power is available") : Text("AC charging cable is plugged in, power is unavailable"))
                         : Text("AC charging cable is unplugged")
                 )
             }
@@ -189,55 +189,49 @@ struct ActionBar: View {
             }
             .popover(isPresented: $showACTempPopup) {
                 VStack {
-                    if #available(iOS 26.0, *) {
-                        Picker("Temperature", selection: $acTemp) {
-                            ForEach(16...31, id: \.self) { number in
-                                Text("\(number) °C").tag(number)
-                            }
+                    let startTemp = correctTemps(Measurement(value: 16, unit: .celsius))
+                    let picker = Picker("Temperature", selection: $acTemp) {
+                        ForEach(Int(startTemp.value)...Int(startTemp.value+22), id: \.self) { number in
+                            Text(formatTemp(Measurement(value: Double(number), unit: startTemp.unit))).tag(number)
                         }
+                    }
+                    if #available(iOS 26.0, *) {
+                        picker
                         .pickerStyle(.wheel)
                         .buttonSizing(.flexible)
                         .presentationCompactAdaptation(.popover)
                     } else {
-                        Picker("Temperature", selection: $acTemp) {
-                            ForEach(16...31, id: \.self) { number in
-                                Text("\(number) °C").tag(number)
-                            }
-                        }
+                        picker
                         .pickerStyle(.wheel)
                         .presentationCompactAdaptation(.popover)
                     }
-
-                    if #available(iOS 26.0, *) {
-                        Button(LocalizedStringKey("Start A/C")) {
-                            showACPopup = false
-                            showACTempPopup = false
-                            Task {
-                                car?.isCommandRequested = true
-                                await sendCommand(3, false, [
-                                    "unit": AnyJSON.number(0),
-                                    "temp": AnyJSON.number(Double(acTemp))
-                                ])
-                            }
+                    let button = Button(LocalizedStringKey("Start A/C")) {
+                        showACPopup = false
+                        showACTempPopup = false
+                        Task {
+                            car?.isCommandRequested = true
+                            print([
+                                "unit": AnyJSON.number(startTemp.unit == UnitTemperature.fahrenheit ? 1 : 0),
+                                "temp": AnyJSON.number(Double(acTemp))
+                            ])
+                            await sendCommand(3, false, [
+                                "unit": AnyJSON.number(startTemp.unit == UnitTemperature.fahrenheit ? 1 : 0),
+                                "temp": AnyJSON.number(Double(acTemp))
+                            ])
                         }
+                    }
+                    if #available(iOS 26.0, *) {
+                        button
                         .buttonSizing(.flexible)
                         .buttonStyle(.glass)
                     } else {
-                        Button(LocalizedStringKey("Start A/C")) {
-                            showACPopup = false
-                            showACTempPopup = false
-                            Task {
-                                car?.isCommandRequested = true
-                                await sendCommand(3, false, [
-                                    "unit": AnyJSON.number(0),
-                                    "temp": AnyJSON.number(Double(acTemp))
-                                ])
-                            }
-                        }
+                        button
                         .buttonStyle(.bordered)
                     }
                 }
-                .padding()
+                .padding().onAppear {
+                    acTemp = Int(correctTemps(Measurement(value: 21, unit: .celsius)).value)
+                }
             }
 
             // Horn & Lights

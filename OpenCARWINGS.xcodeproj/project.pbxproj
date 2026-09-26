@@ -137,7 +137,7 @@
 				Net/Utils/SessionHandler.swift,
 				SecureStorage/KeyChainWrapper.swift,
 				Utils/BundleUtils.swift,
-				Utils/DistanceUtils.swift,
+				Utils/LocalizationUtils.swift,
 				Utils/NaiveDateUtils.swift,
 			);
 			target = C9C34EEC2F0567A400212370 /* WidgetExtExtension */;
@@ -439,6 +439,7 @@
 				Base,
 				fi,
 				es,
+				nb,
 			);
 			mainGroup = C98CFBE82DC11A3C0021C3B5;
 			minimizedProjectReferenceProxies = 1;
@@ -570,7 +571,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = SendToCarExtension/SendToCarExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 46;
+				CURRENT_PROJECT_VERSION = 47;
 				DEVELOPMENT_TEAM = R7R98T4924;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = SendToCarExtension/Info.plist;
@@ -597,7 +598,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = SendToCarExtension/SendToCarExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 46;
+				CURRENT_PROJECT_VERSION = 47;
 				DEVELOPMENT_TEAM = R7R98T4924;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = SendToCarExtension/Info.plist;
@@ -749,7 +750,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = OpenCARWINGS/OpenCARWINGS.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 46;
+				CURRENT_PROJECT_VERSION = 47;
 				DEVELOPMENT_TEAM = R7R98T4924;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -784,7 +785,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = OpenCARWINGS/OpenCARWINGS.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 46;
+				CURRENT_PROJECT_VERSION = 47;
 				DEVELOPMENT_TEAM = R7R98T4924;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -891,7 +892,7 @@
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
 				CODE_SIGN_ENTITLEMENTS = WidgetExtExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 46;
+				CURRENT_PROJECT_VERSION = 47;
 				DEVELOPMENT_TEAM = R7R98T4924;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = WidgetExt/Info.plist;
@@ -923,7 +924,7 @@
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
 				CODE_SIGN_ENTITLEMENTS = WidgetExtExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 46;
+				CURRENT_PROJECT_VERSION = 47;
 				DEVELOPMENT_TEAM = R7R98T4924;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = WidgetExt/Info.plist;
