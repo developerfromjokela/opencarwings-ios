@@ -45,6 +45,8 @@ public struct DateUtils {
                 createFormatter("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"),
                 createFormatter("yyyy-MM-dd'T'HH:mm:ss.SSSS'Z'"),
                 createFormatter("yyyy-MM-dd'T'HH:mm:ss.SSSSSS'Z'"),
+                createFormatter("HH:mm:ss.SSSSSS'Z'"),
+                createFormatter("HH:mm:ss"),
                 createFormatter("yyyy-MM-dd'T'HH:mm:ss"),
                 createFormatter("yyyy-MM-dd"),
             ]

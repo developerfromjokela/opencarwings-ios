@@ -11,12 +11,14 @@ public struct EVInfo: Codable {
     public var rangeAcoff: Int?
     /// Plugged in
     public var isPluggedIn: Bool?
+    /// Power available
     public var isPowerAvailable: Bool?
     /// Charging
     public var isCharging: Bool?
-    public var isChargingInterrupted: Bool?
     /// Charge finish
     public var isChargeFinish: Bool?
+    /// Charging interrupted
+    public var isChargingInterrupted: Bool?
     /// Quick charging
     public var isQuickCharging: Bool?
     /// Ac status
@@ -42,14 +44,17 @@ public struct EVInfo: Codable {
     public var cabinTemp: Double?
     /// Force soc display
     public var isForceSocDisplay: Bool?
+    /// Lease contract
+    public var isLeaseContract: Bool?
     /// Obc 6kw avail
     public var isObc6kwAvail: Bool?
     /// Batt heater avail
     public var isBattHeaterAvail: Bool?
     /// Batt heater status
     public var isBattHeaterStatus: Bool?
+    public var acLastStarted: Date?
 
-    public init(id: Int? = nil, lastUpdated: Date? = nil, rangeAcon: Int? = nil, rangeAcoff: Int? = nil, isPluggedIn: Bool? = nil, isPowerAvailable: Bool? = nil, isCharging: Bool? = nil, isChargingInterrupted: Bool? = nil, isChargeFinish: Bool? = nil, isQuickCharging: Bool? = nil, isAcStatus: Bool? = nil, chargeBars: Int? = nil, isCarRunning: Bool? = nil, carGear: Int? = nil, isEcoMode: Bool? = nil, soh: Int? = nil, soc: Double? = nil, socDisplay: Double? = nil, whContent: Double? = nil, capBars: Int? = nil, gids: Int? = nil, counter: Int? = nil, maxGids: Int? = nil, fullChgTime: Int? = nil, limitChgTime: Int? = nil, obc6kw: Int? = nil, param21: Int? = nil, cabinTemp: Double? = nil, isForceSocDisplay: Bool? = nil, isObc6kwAvail: Bool? = nil, isBattHeaterAvail: Bool? = nil, isBattHeaterStatus: Bool? = nil) {
+    public init(id: Int? = nil, lastUpdated: Date? = nil, rangeAcon: Int? = nil, rangeAcoff: Int? = nil, isPluggedIn: Bool? = nil, isPowerAvailable: Bool? = nil, isCharging: Bool? = nil, isChargeFinish: Bool? = nil, isChargingInterrupted: Bool? = nil, isQuickCharging: Bool? = nil, isAcStatus: Bool? = nil, chargeBars: Int? = nil, isCarRunning: Bool? = nil, carGear: Int? = nil, isEcoMode: Bool? = nil, soh: Int? = nil, soc: Double? = nil, socDisplay: Double? = nil, whContent: Double? = nil, capBars: Int? = nil, gids: Int? = nil, counter: Int? = nil, maxGids: Int? = nil, fullChgTime: Int? = nil, limitChgTime: Int? = nil, obc6kw: Int? = nil, param21: Int? = nil, cabinTemp: Double? = nil, isForceSocDisplay: Bool? = nil, isLeaseContract: Bool? = nil, isObc6kwAvail: Bool? = nil, isBattHeaterAvail: Bool? = nil, isBattHeaterStatus: Bool? = nil, acLastStarted: Date? = nil) {
         self.id = id
         self.lastUpdated = lastUpdated
         self.rangeAcon = rangeAcon
@@ -57,8 +62,8 @@ public struct EVInfo: Codable {
         self.isPluggedIn = isPluggedIn
         self.isPowerAvailable = isPowerAvailable
         self.isCharging = isCharging
-        self.isChargingInterrupted = isChargingInterrupted
         self.isChargeFinish = isChargeFinish
+        self.isChargingInterrupted = isChargingInterrupted
         self.isQuickCharging = isQuickCharging
         self.isAcStatus = isAcStatus
         self.chargeBars = chargeBars
@@ -79,9 +84,11 @@ public struct EVInfo: Codable {
         self.param21 = param21
         self.cabinTemp = cabinTemp
         self.isForceSocDisplay = isForceSocDisplay
+        self.isLeaseContract = isLeaseContract
         self.isObc6kwAvail = isObc6kwAvail
         self.isBattHeaterAvail = isBattHeaterAvail
         self.isBattHeaterStatus = isBattHeaterStatus
+        self.acLastStarted = acLastStarted
     }
 
     public init(from decoder: Decoder) throws {
@@ -93,8 +100,8 @@ public struct EVInfo: Codable {
         self.isPluggedIn = try values.decodeIfPresent(Bool.self, forKey: "plugged_in")
         self.isPowerAvailable = try values.decodeIfPresent(Bool.self, forKey: "power_available")
         self.isCharging = try values.decodeIfPresent(Bool.self, forKey: "charging")
-        self.isChargingInterrupted = try values.decodeIfPresent(Bool.self, forKey: "charging_interrupted")
         self.isChargeFinish = try values.decodeIfPresent(Bool.self, forKey: "charge_finish")
+        self.isChargingInterrupted = try values.decodeIfPresent(Bool.self, forKey: "charging_interrupted")
         self.isQuickCharging = try values.decodeIfPresent(Bool.self, forKey: "quick_charging")
         self.isAcStatus = try values.decodeIfPresent(Bool.self, forKey: "ac_status")
         self.chargeBars = try values.decodeIfPresent(Int.self, forKey: "charge_bars")
@@ -115,9 +122,11 @@ public struct EVInfo: Codable {
         self.param21 = try values.decodeIfPresent(Int.self, forKey: "param21")
         self.cabinTemp = try values.decodeIfPresent(Double.self, forKey: "cabin_temp")
         self.isForceSocDisplay = try values.decodeIfPresent(Bool.self, forKey: "force_soc_display")
+        self.isLeaseContract = try values.decodeIfPresent(Bool.self, forKey: "lease_contract")
         self.isObc6kwAvail = try values.decodeIfPresent(Bool.self, forKey: "obc_6kw_avail")
         self.isBattHeaterAvail = try values.decodeIfPresent(Bool.self, forKey: "batt_heater_avail")
         self.isBattHeaterStatus = try values.decodeIfPresent(Bool.self, forKey: "batt_heater_status")
+        self.acLastStarted = try values.decodeIfPresent(Date.self, forKey: "ac_last_started")
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -129,8 +138,8 @@ public struct EVInfo: Codable {
         try values.encodeIfPresent(isPluggedIn, forKey: "plugged_in")
         try values.encodeIfPresent(isPowerAvailable, forKey: "power_available")
         try values.encodeIfPresent(isCharging, forKey: "charging")
-        try values.encodeIfPresent(isChargingInterrupted, forKey: "charging_interrupted")
         try values.encodeIfPresent(isChargeFinish, forKey: "charge_finish")
+        try values.encodeIfPresent(isChargingInterrupted, forKey: "charging_interrupted")
         try values.encodeIfPresent(isQuickCharging, forKey: "quick_charging")
         try values.encodeIfPresent(isAcStatus, forKey: "ac_status")
         try values.encodeIfPresent(chargeBars, forKey: "charge_bars")
@@ -151,8 +160,10 @@ public struct EVInfo: Codable {
         try values.encodeIfPresent(param21, forKey: "param21")
         try values.encodeIfPresent(cabinTemp, forKey: "cabin_temp")
         try values.encodeIfPresent(isForceSocDisplay, forKey: "force_soc_display")
+        try values.encodeIfPresent(isLeaseContract, forKey: "lease_contract")
         try values.encodeIfPresent(isObc6kwAvail, forKey: "obc_6kw_avail")
         try values.encodeIfPresent(isBattHeaterAvail, forKey: "batt_heater_avail")
         try values.encodeIfPresent(isBattHeaterStatus, forKey: "batt_heater_status")
+        try values.encodeIfPresent(acLastStarted, forKey: "ac_last_started")
     }
 }

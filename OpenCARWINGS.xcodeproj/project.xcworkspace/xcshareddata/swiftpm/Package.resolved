@@ -63,6 +63,15 @@
           "revision": "c6bfd1af48efcc9a9ad203665db12375ba6b145a",
           "version": "4.0.8"
         }
+      },
+      {
+        "package": "URLQueryEncoder",
+        "repositoryURL": "https://github.com/CreateAPI/URLQueryEncoder",
+        "state": {
+          "branch": null,
+          "revision": "4ce950479707ea109f229d7230ec074a133b15d7",
+          "version": "0.2.1"
+        }
       }
     ]
   },

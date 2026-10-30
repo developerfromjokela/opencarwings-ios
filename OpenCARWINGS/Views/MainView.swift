@@ -30,6 +30,8 @@ struct MainView: View {
     @KeychainStorage("last_active_car") private var lastActiveCar: String = ""
     @KeychainStorage("cars_list") private var carsList: String = ""
     
+    @Environment(\.horizontalSizeClass) private var hSizeClass
+    
     @State private var pages: [HomeItemData] = []
     
     @State private var showError = false
@@ -99,153 +101,162 @@ struct MainView: View {
                 )
             }
         } else {
-            NavigationView {
-                GeometryReader { geo in
-                    ScrollView {
-                        // Header with battery and status
-                        PageHeader(selectedCar: $selectedCar)
-                        
-                        CarRendering(car: $selectedCar)
-                        
-                        RangeDisplay(selectedCar: $selectedCar)
-                        
-                        LeafSegmentDisplay(activeSegments: selectedCar?.evInfo.chargeBars ?? 0, isCharging: selectedCar?.evInfo.isCharging == true, isQuickCharging: selectedCar?.evInfo.isQuickCharging == true)
-                            .padding(.horizontal, 23).frame(alignment: .center)
-                        
-                        if (selectedCar?.tcuType == .ficosa2016 && selectedCar?.tcuVer == "TCU033") {
-                            Text(String(format: NSLocalizedString("Cabin Temp: %@", comment: "Homepage Cabin Temp"), formatTemp(Measurement(value: selectedCar?.evInfo.cabinTemp ?? 0.0, unit: .celsius), true)))
-                        }
-                        
-                        ActionBar(sendCommand: sendTCUCommand, car: $selectedCar)
-                        
-                        // Control sections
-                        PagesList(pages: $pages, outside: $ctxOutside)
-                        
-                        Spacer().padding(.bottom, 20)
-                        
-                        CarInfoBlock(car: $selectedCar).padding().padding(.horizontal, 11)
-                    }.onAppear { toolbarWidth = geo.size.width }
-                    .onChange(of: geo.size.width) { _, newWidth in
-                        toolbarWidth = newWidth
-                        print(toolbarWidth)
-                    }.refreshable {
-                        await sendTCUCommand(1)
-                    }.sheet(isPresented: $showSettings) {
-                        if #available(iOS 26.0, *) {
-                            NavigationStack {
-                                List {
-                                    VStack(alignment: .leading) {
-                                        Text("Username")
-                                        Text(username)
-                                    }
-                                    VStack(alignment: .leading) {
-                                        Text("Cars under your account")
-                                        Text(String(cars.count))
-                                    }
-                                    VStack(alignment: .leading) {
-                                        Text("App Version")
-                                        Text("\(Bundle.main.releaseVersionNumber ?? "??") (\(Bundle.main.buildVersionNumber ?? "0"))")
-                                    }
-                                    Button(action: {
-                                        showSettings.toggle()
-                                        signOutProgress = true
-                                        Task {
-                                            await makeSignOutReq()
-                                        }
-                                    }) {
-                                        Text("Sign out")
-                                    }
-                                }.navigationTitle(Text("Settings")).scrollContentBackground(.hidden)
-                            }.presentationDetents([.medium, .large])
-                        } else {
-                            NavigationView {
-                                List {
-                                    VStack(alignment: .leading) {
-                                        Text("Username")
-                                        Text(username)
-                                    }
-                                    VStack(alignment: .leading) {
-                                        Text("Cars under your account")
-                                        Text(String(cars.count))
-                                    }
-                                    VStack(alignment: .leading) {
-                                        Text("App Version")
-                                        Text("\(Bundle.main.releaseVersionNumber) (\(Bundle.main.buildVersionNumber))")
-                                    }
-                                    Button(action: {
-                                        showSettings.toggle()
-                                        signOutProgress = true
-                                        Task {
-                                            await makeSignOutReq()
-                                        }
-                                    }) {
-                                        Text("Sign out")
-                                    }
-                                }.navigationTitle(Text("Settings"))
-                            }
-                        }
-                    }
+            if hSizeClass == .regular {
+                NavigationSplitView(columnVisibility: .constant(.all)) {
+                    homeContent(showStatus: false)
+                        .navigationSplitViewColumnWidth(min: 320, ideal: 380, max: 460)
+                } detail: {
+                    // Default page when no other page is opened
+                    CarStatusView(car: $selectedCar, sendCommand: sendTCUCommand, embedded: false)
                 }
-                .sheet(isPresented: $showPinPrompt) {
-                    PinSheetView(errorMessage: pinErrorMsg, onSubmit: {pin in
-                        if (pendingCmdType > 0) {
-                            Task {
-                                selectedCar?.isCommandRequested = true
-                                await sendTCUCommandImpl(pendingCmdType, outside: pendingCmdOutside, args: pendingCmdArgs, commandPin: pin)
-                            }
-                        }
-                    })
+                .navigationSplitViewStyle(.balanced)
+            } else {
+                // Normal phone / folded: original single-column layout
+                NavigationView {
+                    homeContent(showStatus: true)
                 }
-                .sheet(isPresented: $showSetupPinPrompt) {
-                    SetPinSheetView(otpRequired: accountInfo?.isIs2faEnabled == true, onSubmit: {pin in
-                        if (pendingCmdType > 0) {
-                            Task {
-                                selectedCar?.isCommandRequested = true
-                                await sendTCUCommandImpl(pendingCmdType, outside: pendingCmdOutside, args: pendingCmdArgs, commandPin: pin, refreshAccountInfo: true)
-                            }
-                        }
-                    }, serverUrl: $serverUrl, accessToken: $accessToken, refreshToken: $refreshToken)
-                }.toolbar(id: "main") {
-                    ToolbarItem(id: "car", placement: .topBarLeading) {
-                            Menu {
-                                ForEach(cars, id: \.vin) { option in
-                                    Button {
-                                        lastActiveCar = option.vin
-                                        Task {
-                                            await updateCarInfo()
-                                        }
-                                    } label: {
-                                        Text(option.nickname ?? option.vin)
-                                            .font(.largeTitle.bold())
-                                    }
-                                }
-                            } label: {
-                                Text(selectedCar?.nickname ?? selectedCar?.vin ?? "")
-                                    .font(.largeTitle.bold())
-                                    .foregroundColor(.primary)
-                                    .lineLimit(1)
-                                    .minimumScaleFactor(0.4)
-                                    .fixedSize(horizontal: false, vertical: true)
-                                    .frame(maxWidth: toolbarWidth * 0.5)
-                                    .padding(.vertical, 4)
-                            }
-                        }
-                        if #available(iOS 26.0, *) {
-                            ToolbarSpacer(.fixed)
-                        }
-                        
-                    ToolbarItem(id: "settings", placement: .topBarTrailing) {
-                            Button(action: {
-                                showSettings.toggle()
-                            }) {
-                                Image(systemName: "gear")
-                            }
-                        }
-                }
-                .onAppear(perform: constructPages).loadingDialog(isPresented: $signOutProgress, message: "Signing in...").alert(errorMsg, isPresented: $showError) {}
             }
         }
     }
+    
+    // MARK: - Layout helpers
+    
+    private func homeContent(showStatus: Bool) -> some View {
+        GeometryReader { geo in
+            ScrollView {
+                if showStatus {
+                    CarStatusView(car: $selectedCar, sendCommand: sendTCUCommand, embedded: true)
+                }
+                
+                // Control sections
+                PagesList(pages: $pages, outside: $ctxOutside)
+                
+                Spacer().padding(.bottom, 20)
+                
+                CarInfoBlock(car: $selectedCar).padding().padding(.horizontal, 11)
+            }.onAppear { toolbarWidth = geo.size.width }
+            .onChange(of: geo.size.width) { _, newWidth in
+                toolbarWidth = newWidth
+            }.refreshable {
+                await sendTCUCommand(1)
+            }.sheet(isPresented: $showSettings) {
+                if #available(iOS 26.0, *) {
+                    NavigationStack {
+                        List {
+                            VStack(alignment: .leading) {
+                                Text("Username")
+                                Text(username)
+                            }
+                            VStack(alignment: .leading) {
+                                Text("Cars under your account")
+                                Text(String(cars.count))
+                            }
+                            VStack(alignment: .leading) {
+                                Text("App Version")
+                                Text("\(Bundle.main.releaseVersionNumber ?? "??") (\(Bundle.main.buildVersionNumber ?? "0"))")
+                            }
+                            Button(action: {
+                                showSettings.toggle()
+                                signOutProgress = true
+                                Task {
+                                    await makeSignOutReq()
+                                }
+                            }) {
+                                Text("Sign out")
+                            }
+                        }.navigationTitle(Text("Settings")).scrollContentBackground(.hidden)
+                    }.presentationDetents([.medium, .large])
+                } else {
+                    NavigationView {
+                        List {
+                            VStack(alignment: .leading) {
+                                Text("Username")
+                                Text(username)
+                            }
+                            VStack(alignment: .leading) {
+                                Text("Cars under your account")
+                                Text(String(cars.count))
+                            }
+                            VStack(alignment: .leading) {
+                                Text("App Version")
+                                Text("\(Bundle.main.releaseVersionNumber) (\(Bundle.main.buildVersionNumber))")
+                            }
+                            Button(action: {
+                                showSettings.toggle()
+                                signOutProgress = true
+                                Task {
+                                    await makeSignOutReq()
+                                }
+                            }) {
+                                Text("Sign out")
+                            }
+                        }.navigationTitle(Text("Settings"))
+                    }
+                }
+            }
+        }
+        .sheet(isPresented: $showPinPrompt) {
+            PinSheetView(errorMessage: pinErrorMsg, onSubmit: {pin in
+                if (pendingCmdType > 0) {
+                    Task {
+                        selectedCar?.isCommandRequested = true
+                        await sendTCUCommandImpl(pendingCmdType, outside: pendingCmdOutside, args: pendingCmdArgs, commandPin: pin)
+                    }
+                }
+            })
+        }
+        .sheet(isPresented: $showSetupPinPrompt) {
+            SetPinSheetView(otpRequired: accountInfo?.isIs2faEnabled == true, onSubmit: {pin in
+                if (pendingCmdType > 0) {
+                    Task {
+                        selectedCar?.isCommandRequested = true
+                        await sendTCUCommandImpl(pendingCmdType, outside: pendingCmdOutside, args: pendingCmdArgs, commandPin: pin, refreshAccountInfo: true)
+                    }
+                }
+            }, serverUrl: $serverUrl, accessToken: $accessToken, refreshToken: $refreshToken)
+        }.toolbar(id: "main") {
+            ToolbarItem(id: "car", placement: .topBarLeading) {
+                Menu {
+                    ForEach(cars, id: \.vin) { option in
+                        Button {
+                            withAnimation {
+                                lastActiveCar = option.vin
+                            }
+                            Task {
+                                await updateCarInfo()
+                            }
+                        } label: {
+                            Text(option.nickname ?? option.vin)
+                                .font(.largeTitle.bold())
+                        }
+                    }
+                } label: {
+                    Text(selectedCar?.nickname ?? selectedCar?.vin ?? "")
+                        .font(.largeTitle.bold())
+                        .foregroundColor(.primary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.4)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: toolbarWidth * 0.5)
+                        .padding(.vertical, 4)
+                }
+            }
+            if #available(iOS 26.0, *) {
+                ToolbarSpacer(.fixed)
+            }
+            
+            ToolbarItem(id: "settings", placement: .topBarTrailing) {
+                Button(action: {
+                    showSettings.toggle()
+                }) {
+                    Image(systemName: "gear")
+                }
+            }
+        }
+        .onAppear(perform: constructPages).onChange(of: hSizeClass) { _, _ in constructPages() }.loadingDialog(isPresented: $signOutProgress, message: "Signing in...").alert(errorMsg, isPresented: $showError) {}
+    }
+    
+    // MARK: - Networking / state
     
     private func makeSignOutReq() async {
         let client = OCWAPIClientFactory.createAPIClient(serverUrl, accessToken)
@@ -259,6 +270,7 @@ struct MainView: View {
             case let .ok(newToken):
                 accessToken = newToken?.access ?? ""
                 refreshToken = newToken?.refresh ?? ""
+                WSClient.shared.updateAuthInfo(token: newToken?.access ?? "")
                 await makeSignOutReq()
                 break
             default:
@@ -395,6 +407,7 @@ struct MainView: View {
             case let .ok(newToken):
                 accessToken = newToken?.access ?? ""
                 refreshToken = newToken?.refresh ?? ""
+                WSClient.shared.updateAuthInfo(token: newToken?.access ?? "")
                 await updateCarInfo()
                 break
             case let .error(error):
@@ -520,6 +533,7 @@ struct MainView: View {
             case let .ok(newToken):
                 accessToken = newToken?.access ?? ""
                 refreshToken = newToken?.refresh ?? ""
+                WSClient.shared.updateAuthInfo(token: newToken?.access ?? "")
                 await sendTCUCommandImpl(type, outside: outside, args: args, commandPin: commandPin, refreshAccountInfo: refreshAccountInfo)
                 break
             case let .error(error):
@@ -612,12 +626,14 @@ struct MainView: View {
             case let .ok(newToken):
                 accessToken = newToken?.access ?? ""
                 refreshToken = newToken?.refresh ?? ""
+                WSClient.shared.updateAuthInfo(token: newToken?.access ?? "")
                 await loadInitialData()
                 break
             case let .error(error):
                 showError = true
                 errorMsg = "Cannot connect to server. Please try again later.";
                 if let apiErr = error as? OCWAPIError {
+                    print(apiErr)
                     if apiErr.statusCode == 503 {
                         errorMsg = "Server is unavailable. Please try again later.";
                     } else {
@@ -687,9 +703,16 @@ struct MainView: View {
         pages = [
             HomeItemData(icon: "bolt.car.fill", text: "EV Info", subText: .constant(nil), destination: EVInfoView(car: $selectedCar, sendCommand: sendTCUCommand)),
             HomeItemData(icon: "location.fill", text: "Location", subText: $geocodedLoc, destination: LocationView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, carLocation: $selectedCar)),
+            HomeItemData(icon: "point.bottomleft.forward.to.point.topright.scurvepath", text: "Journeys & Charging", subText: .constant(nil), destination: JournalMainView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar)),
             HomeItemData(icon: "timer", text: "Timers", subText: $timerText, destination: TimersView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar)),
             HomeItemData(icon: "bell.fill", text: "Notifications", subText: .constant(nil), destination: AlertsView(alerts: $alerts)),
         ]
+        if hSizeClass == .regular {
+            // Wide screens only
+            pages.insert(
+                HomeItemData(icon: "car.fill", text: "Vehicle Status", subText: .constant(nil), destination: CarStatusView(car: $selectedCar, sendCommand: sendTCUCommand, embedded: false)),
+                at: 0)
+        }
         if (selectedCar?.tcuType == .continental2012) {
             pages.append(
                 HomeItemData(icon: "gear", text: "TCU Settings", subText: .constant(nil), destination: TCUSettingsView(car: $selectedCar, sendCommand: sendTCUCommand)))

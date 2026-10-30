@@ -3,6 +3,7 @@
 
 import Foundation
 import Get
+import URLQueryEncoder
 
 extension Paths.API.Probe.Location {
     public func vin(_ vin: String) -> WithVin {
@@ -13,8 +14,9 @@ extension Paths.API.Probe.Location {
         /// Path: `/api/probe/location/{vin}`
         public let path: String
 
-        public var get: Request<Void> {
-            Request(path: path, method: "GET", id: "api_probe_location_read")
+        /// Retrieve probe location history
+        public func get(start: String, end: String) -> Request<[RestAPI.CRMDistanceRecord]> {
+            Request(path: path, method: "GET", query: [("start", start), ("end", end)], id: "api_probe_location_read")
         }
     }
 }

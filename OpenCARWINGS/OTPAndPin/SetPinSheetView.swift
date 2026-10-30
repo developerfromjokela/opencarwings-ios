@@ -109,6 +109,7 @@ struct SetPinSheetView: View {
             case let .ok(newToken):
                 accessToken = newToken?.access ?? ""
                 refreshToken = newToken?.refresh ?? ""
+                WSClient.shared.updateAuthInfo(token: newToken?.access ?? "")
                 await submit()
                 break
             case let .error(error):

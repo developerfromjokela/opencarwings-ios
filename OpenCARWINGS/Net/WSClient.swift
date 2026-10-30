@@ -61,6 +61,10 @@ class WSClient {
         }
     }
     
+    func updateAuthInfo(token: String) {
+        self.request!.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+    }
+    
     
     
     func connect() {

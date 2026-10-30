@@ -17,7 +17,7 @@ public enum SessionCheckResult {
 public struct SessionHandler {
     
     public static func checkAndRenewSession(_ apiClient: APIClient, _ err: OCWAPIError, _ refresh_token: String, _ access_token: String) async -> SessionCheckResult {
-        if (err.statusCode == 401) {
+        if (err.statusCode == 401 || (err.statusCode == 403 && err.apiError?.detail?.contains("token") == true)) {
             do {
                 let refreshResult = try await apiClient.send(Paths.api.token.refresh.post(TokenRefresh(refresh: refresh_token, access: access_token)))
                 return .ok(refreshResult.value)

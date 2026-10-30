@@ -78,3 +78,62 @@ func formatPercentageValue(value: Double) -> String {
     formatter.locale = Locale.current
     return "\(formatter.string(from: NSNumber(value: value)) ?? String(format: "%.1f", round(10 * value) / 10))%"
 }
+
+
+func fmt(_ v: Double?, _ unit: String = "", digits: Int = 0) -> String {
+   guard let v else { return "–" }
+   let s = v.formatted(.number.precision(.fractionLength(digits)))
+   return unit.isEmpty ? s : "\(s) \(unit)"
+}
+
+func fmt(_ v: Int?, _ unit: String = "") -> String {
+   fmt(v.map(Double.init), unit)
+}
+
+/// HH:MM like the web viewer. Assumes the API value is in seconds.
+func fmtHHMM(_ seconds: Int?) -> String {
+   guard let seconds else { return "–" }
+   return String(format: "%02d:%02d", seconds / 3600, (seconds % 3600) / 60)
+}
+
+// MARK: - Localised formatting (built on the project's localization utils)
+
+func formatSpeed(_ kmh: Double?, digits: Int = 1) -> String {
+   guard let kmh else { return "–" }
+   return usingMile()
+       ? fmt(kmh * 0.621371, "mph", digits: digits)
+       : fmt(kmh, "km/h", digits: digits)
+}
+
+func efficiencyUnit() -> String { usingMile() ? "Wh/mi" : "Wh/km" }
+
+func formatEfficiency(_ whPerKm: Double?) -> String {
+   guard let whPerKm else { return "–" }
+   return fmt(usingMile() ? whPerKm * 1.609344 : whPerKm, efficiencyUnit(), digits: 1)
+}
+
+/// Trip distances need decimals, unlike `formatDistance` (0 digits).
+func fmtDistance(_ km: Double?, digits: Int = 2) -> String {
+   guard let km else { return "–" }
+   let m = correctUnits(Measurement(value: km, unit: UnitLength.kilometers))
+   return m.formatted(.measurement(width: .abbreviated, usage: .asProvided,
+                                   numberFormatStyle: .number.precision(.fractionLength(digits))))
+}
+
+func fmtOdometer(_ km: Int?) -> String {
+   guard let km else { return "–" }
+   return formatDistance(Measurement(value: Double(km), unit: UnitLength.kilometers))
+}
+
+func fmtTemp(_ celsius: Double?, limit: Bool = false) -> String {
+   guard let celsius else { return "–" }
+   return formatTemp(Measurement(value: celsius, unit: UnitTemperature.celsius), limit)
+}
+
+func fmtPercent(_ v: Double?) -> String {
+   v.map { formatPercentageValue(value: $0) } ?? "–"
+}
+
+func fmtPercent(_ v: Int?) -> String {
+   fmtPercent(v.map(Double.init))
+}

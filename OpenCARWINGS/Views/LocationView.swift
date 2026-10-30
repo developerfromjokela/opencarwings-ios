@@ -174,6 +174,7 @@ struct LocationView: View {
             case let .ok(newToken):
                 token = newToken?.access ?? ""
                 refreshToken = newToken?.refresh ?? ""
+                WSClient.shared.updateAuthInfo(token: newToken?.access ?? "")
                 await sendLocation()
                 break
             case let .error(error):

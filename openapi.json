@@ -1,0 +1,3988 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "OpenCARWINGS API",
+    "description": "API to get information about cars. API Token is accessible from your account settings",
+    "version": "v1"
+  },
+  "servers": [
+    {
+      "url": "https://opencarwings.viaaq.eu/"
+    }
+  ],
+  "security": [
+    {
+      "Bearer": []
+    },
+    {
+      "PersonalAPIKey": []
+    }
+  ],
+  "paths": {
+    "/account/detail/": {
+      "get": {
+        "tags": [
+          "account"
+        ],
+        "description": "Get basic account details",
+        "operationId": "account_detail_list",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authorized",
+            "content": {}
+          }
+        }
+      }
+    },
+    "/account/pin/": {
+      "post": {
+        "tags": [
+          "account"
+        ],
+        "description": "Change command PIN, requires OTP code if 2FA is enabled, or old pin if disabled",
+        "operationId": "account_pin_create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PinChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {}
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {}
+          },
+          "401": {
+            "description": "Not authorized",
+            "content": {}
+          },
+          "403": {
+            "description": "Invalid OTP Code",
+            "content": {}
+          }
+        },
+        "x-codegen-request-body-name": "data"
+      }
+    },
+    "/account/reset-api-key/": {
+      "post": {
+        "tags": [
+          "account"
+        ],
+        "description": "Reset API-key. ONLY accessible from web portal!",
+        "operationId": "account_reset-api-key_create",
+        "responses": {
+          "200": {
+            "description": "Reset successfully!",
+            "content": {}
+          }
+        }
+      }
+    },
+    "/api/alerts/{vin}/": {
+      "get": {
+        "tags": [
+          "alerts"
+        ],
+        "description": "Retrieve a list of alerts for a vehicle",
+        "operationId": "api_alerts_read",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AlertHistoryFull"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authorized",
+            "content": {}
+          },
+          "404": {
+            "description": "Car not found",
+            "content": {}
+          }
+        }
+      },
+      "parameters": [
+        {
+          "name": "vin",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "/api/car/": {
+      "get": {
+        "tags": [
+          "cars"
+        ],
+        "description": "Retrieve a list of cars",
+        "operationId": "api_car_list",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CarSerializerList"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authorized",
+            "content": {}
+          }
+        }
+      }
+    },
+    "/api/car/{vin}/": {
+      "get": {
+        "tags": [
+          "cars"
+        ],
+        "operationId": "api_car_read",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Car"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "cars"
+        ],
+        "operationId": "api_car_update",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CarUpdating"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Car"
+                }
+              }
+            }
+          }
+        },
+        "x-codegen-request-body-name": "data"
+      },
+      "delete": {
+        "tags": [
+          "cars"
+        ],
+        "operationId": "api_car_delete",
+        "responses": {
+          "204": {
+            "description": "Success",
+            "content": {}
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "cars"
+        ],
+        "operationId": "api_car_partial_update",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CarUpdating"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Car"
+                }
+              }
+            }
+          }
+        },
+        "x-codegen-request-body-name": "data"
+      },
+      "parameters": [
+        {
+          "name": "vin",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "/api/car/{vin}/probe/abs": {
+      "get": {
+        "tags": [
+          "api"
+        ],
+        "operationId": "api_car_probe_abs_list",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "A page number within the paginated result set.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "description": "Number of results to return per page.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "required": [
+                    "count",
+                    "results"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "count": {
+                      "type": "integer"
+                    },
+                    "next": {
+                      "type": "string",
+                      "format": "uri",
+                      "nullable": true
+                    },
+                    "previous": {
+                      "type": "string",
+                      "format": "uri",
+                      "nullable": true
+                    },
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CRMABSHistoryRecord"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "parameters": [
+        {
+          "name": "vin",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "/api/car/{vin}/probe/chargeplug": {
+      "get": {
+        "tags": [
+          "api"
+        ],
+        "operationId": "api_car_probe_chargeplug_list",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "A page number within the paginated result set.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "description": "Number of results to return per page.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "required": [
+                    "count",
+                    "results"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "count": {
+                      "type": "integer"
+                    },
+                    "next": {
+                      "type": "string",
+                      "format": "uri",
+                      "nullable": true
+                    },
+                    "previous": {
+                      "type": "string",
+                      "format": "uri",
+                      "nullable": true
+                    },
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CRMChargeRecord"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "parameters": [
+        {
+          "name": "vin",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "/api/car/{vin}/probe/charging_history": {
+      "get": {
+        "tags": [
+          "api"
+        ],
+        "operationId": "api_car_probe_charging_history_list",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "A page number within the paginated result set.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "description": "Number of results to return per page.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "required": [
+                    "count",
+                    "results"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "count": {
+                      "type": "integer"
+                    },
+                    "next": {
+                      "type": "string",
+                      "format": "uri",
+                      "nullable": true
+                    },
+                    "previous": {
+                      "type": "string",
+                      "format": "uri",
+                      "nullable": true
+                    },
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CRMChargeHistory"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "parameters": [
+        {
+          "name": "vin",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "/api/car/{vin}/probe/dotfiles": {
+      "get": {
+        "tags": [
+          "api"
+        ],
+        "operationId": "api_car_probe_dotfiles_list",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "A page number within the paginated result set.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "description": "Number of results to return per page.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "required": [
+                    "count",
+                    "results"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "count": {
+                      "type": "integer"
+                    },
+                    "next": {
+                      "type": "string",
+                      "format": "uri",
+                      "nullable": true
+                    },
+                    "previous": {
+                      "type": "string",
+                      "format": "uri",
+                      "nullable": true
+                    },
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/DOTFiles"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "parameters": [
+        {
+          "name": "vin",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "/api/car/{vin}/probe/dtc": {
+      "get": {
+        "tags": [
+          "api"
+        ],
+        "operationId": "api_car_probe_dtc_list",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "A page number within the paginated result set.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "description": "Number of results to return per page.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "required": [
+                    "count",
+                    "results"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "count": {
+                      "type": "integer"
+                    },
+                    "next": {
+                      "type": "string",
+                      "format": "uri",
+                      "nullable": true
+                    },
+                    "previous": {
+                      "type": "string",
+                      "format": "uri",
+                      "nullable": true
+                    },
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CRMTroubleRecord"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "parameters": [
+        {
+          "name": "vin",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "/api/car/{vin}/probe/excessive_aircon": {
+      "get": {
+        "tags": [
+          "api"
+        ],
+        "operationId": "api_car_probe_excessive_aircon_list",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "A page number within the paginated result set.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "description": "Number of results to return per page.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "required": [
+                    "count",
+                    "results"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "count": {
+                      "type": "integer"
+                    },
+                    "next": {
+                      "type": "string",
+                      "format": "uri",
+                      "nullable": true
+                    },
+                    "previous": {
+                      "type": "string",
+                      "format": "uri",
+                      "nullable": true
+                    },
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CRMExcessiveAirconRecord"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "parameters": [
+        {
+          "name": "vin",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "/api/car/{vin}/probe/excessive_idling": {
+      "get": {
+        "tags": [
+          "api"
+        ],
+        "operationId": "api_car_probe_excessive_idling_list",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "A page number within the paginated result set.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "description": "Number of results to return per page.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "required": [
+                    "count",
+                    "results"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "count": {
+                      "type": "integer"
+                    },
+                    "next": {
+                      "type": "string",
+                      "format": "uri",
+                      "nullable": true
+                    },
+                    "previous": {
+                      "type": "string",
+                      "format": "uri",
+                      "nullable": true
+                    },
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CRMExcessiveIdlingRecord"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "parameters": [
+        {
+          "name": "vin",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "/api/car/{vin}/probe/latest": {
+      "get": {
+        "tags": [
+          "api"
+        ],
+        "operationId": "api_car_probe_latest_read",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CRMLatest"
+                }
+              }
+            }
+          }
+        }
+      },
+      "parameters": [
+        {
+          "name": "vin",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "/api/car/{vin}/probe/lifetime": {
+      "get": {
+        "tags": [
+          "api"
+        ],
+        "operationId": "api_car_probe_lifetime_read",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CRMLifetime"
+                }
+              }
+            }
+          }
+        }
+      },
+      "parameters": [
+        {
+          "name": "vin",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "/api/car/{vin}/probe/monthly": {
+      "get": {
+        "tags": [
+          "api"
+        ],
+        "operationId": "api_car_probe_monthly_list",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "A page number within the paginated result set.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "description": "Number of results to return per page.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "required": [
+                    "count",
+                    "results"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "count": {
+                      "type": "integer"
+                    },
+                    "next": {
+                      "type": "string",
+                      "format": "uri",
+                      "nullable": true
+                    },
+                    "previous": {
+                      "type": "string",
+                      "format": "uri",
+                      "nullable": true
+                    },
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CRMMonthly"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "parameters": [
+        {
+          "name": "vin",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "/api/car/{vin}/probe/msn": {
+      "get": {
+        "tags": [
+          "api"
+        ],
+        "operationId": "api_car_probe_msn_list",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "A page number within the paginated result set.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "description": "Number of results to return per page.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "required": [
+                    "count",
+                    "results"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "count": {
+                      "type": "integer"
+                    },
+                    "next": {
+                      "type": "string",
+                      "format": "uri",
+                      "nullable": true
+                    },
+                    "previous": {
+                      "type": "string",
+                      "format": "uri",
+                      "nullable": true
+                    },
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CRMMSNRecord"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "parameters": [
+        {
+          "name": "vin",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "/api/car/{vin}/probe/trips": {
+      "get": {
+        "tags": [
+          "api"
+        ],
+        "operationId": "api_car_probe_trips_list",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "A page number within the paginated result set.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "description": "Number of results to return per page.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "required": [
+                    "count",
+                    "results"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "count": {
+                      "type": "integer"
+                    },
+                    "next": {
+                      "type": "string",
+                      "format": "uri",
+                      "nullable": true
+                    },
+                    "previous": {
+                      "type": "string",
+                      "format": "uri",
+                      "nullable": true
+                    },
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CRMTrip"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "parameters": [
+        {
+          "name": "vin",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "/api/car/{vin}/timers/": {
+      "get": {
+        "tags": [
+          "cars"
+        ],
+        "operationId": "api_car_timers_list",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CommandTimerSetting"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "cars"
+        ],
+        "operationId": "api_car_timers_create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommandTimerSetting"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandTimerSetting"
+                }
+              }
+            }
+          }
+        },
+        "x-codegen-request-body-name": "data"
+      },
+      "parameters": [
+        {
+          "name": "vin",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "/api/car/{vin}/timers/{id}": {
+      "get": {
+        "tags": [
+          "cars"
+        ],
+        "operationId": "api_car_timers_read",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandTimerSetting"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "cars"
+        ],
+        "operationId": "api_car_timers_update",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommandTimerSetting"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandTimerSetting"
+                }
+              }
+            }
+          }
+        },
+        "x-codegen-request-body-name": "data"
+      },
+      "delete": {
+        "tags": [
+          "cars"
+        ],
+        "operationId": "api_car_timers_delete",
+        "responses": {
+          "204": {
+            "description": "Success",
+            "content": {}
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "cars"
+        ],
+        "operationId": "api_car_timers_partial_update",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommandTimerSetting"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandTimerSetting"
+                }
+              }
+            }
+          }
+        },
+        "x-codegen-request-body-name": "data"
+      },
+      "parameters": [
+        {
+          "name": "vin",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "/api/command/{vin}/": {
+      "post": {
+        "tags": [
+          "cars"
+        ],
+        "description": "Send a command to your vehicle",
+        "operationId": "api_command_create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "command_type"
+                ],
+                "type": "object",
+                "properties": {
+                  "command_type": {
+                    "title": "Command type",
+                    "type": "number"
+                  },
+                  "command_payload": {
+                    "type": "object",
+                    "properties": {}
+                  },
+                  "command_pin": {
+                    "title": "PIN code for command types [7, 8, 9, 10, 11, 12, 13, 14, 16]",
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authorized",
+            "content": {}
+          },
+          "403": {
+            "description": "Command PIN not set up or invalid",
+            "content": {}
+          },
+          "404": {
+            "description": "Car not found",
+            "content": {}
+          }
+        },
+        "x-codegen-request-body-name": "data"
+      },
+      "parameters": [
+        {
+          "name": "vin",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "/api/maplink/resolve": {
+      "post": {
+        "tags": [
+          "maplink"
+        ],
+        "description": "Resolve maps link from Google or Apple into location",
+        "operationId": "api_maplink_resolve_create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MapLinkResolverInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MapLinkResolverResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-codegen-request-body-name": "data"
+      }
+    },
+    "/api/probe/location/{vin}/": {
+      "get": {
+        "tags": [
+          "api"
+        ],
+        "description": "Retrieve probe location history",
+        "operationId": "api_probe_location_read",
+        "parameters": [
+          {
+            "name": "vin",
+            "in": "path",
+            "description": "Vehicle VIN",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "description": "Start date",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "description": "End date",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CRMDistanceRecord"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authorized",
+            "content": {}
+          },
+          "404": {
+            "description": "Car not found",
+            "content": {}
+          }
+        }
+      },
+      "parameters": [
+        {
+          "name": "vin",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "/api/token/obtain/": {
+      "post": {
+        "tags": [
+          "token"
+        ],
+        "operationId": "api_token_obtain_create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JWTTokenObtainPair"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JWTTokenLogin"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIError"
+                }
+              }
+            }
+          }
+        },
+        "x-codegen-request-body-name": "data"
+      }
+    },
+    "/api/token/refresh/": {
+      "post": {
+        "tags": [
+          "token"
+        ],
+        "description": "Takes a refresh type JSON web token and returns an access type JSON web\ntoken if the refresh token is valid.",
+        "operationId": "api_token_refresh_create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TokenRefresh"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenRefresh"
+                }
+              }
+            }
+          }
+        },
+        "x-codegen-request-body-name": "data"
+      }
+    },
+    "/api/token/signout/": {
+      "post": {
+        "tags": [
+          "token"
+        ],
+        "description": "Sign out and invalidate tokens",
+        "operationId": "api_token_signout_create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TokenBlacklist"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successfully signed out and token revoked",
+            "content": {}
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authorized",
+            "content": {}
+          }
+        },
+        "x-codegen-request-body-name": "data"
+      }
+    },
+    "/api/token/update/": {
+      "post": {
+        "tags": [
+          "token"
+        ],
+        "description": "Update token metadata",
+        "operationId": "api_token_update_create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TokenMetadataUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenMetadata"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authorized",
+            "content": {}
+          }
+        },
+        "x-codegen-request-body-name": "data"
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AccountDetail": {
+        "required": [
+          "username"
+        ],
+        "type": "object",
+        "properties": {
+          "is_2fa_enabled": {
+            "title": "Is 2fa enabled",
+            "type": "boolean",
+            "readOnly": true
+          },
+          "is_command_pin_set": {
+            "title": "Is command pin set",
+            "type": "boolean",
+            "readOnly": true
+          },
+          "timezone": {
+            "title": "Timezone",
+            "maxLength": 32,
+            "minLength": 1,
+            "type": "string"
+          },
+          "email_notifications": {
+            "title": "Email notifications",
+            "type": "boolean"
+          },
+          "username": {
+            "title": "Username",
+            "maxLength": 16,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9\\-_\\.]+$",
+            "type": "string",
+            "description": "Required. 16 characters or fewer. Letters, digits and /./-/_ only."
+          },
+          "email": {
+            "title": "Email address",
+            "maxLength": 254,
+            "type": "string",
+            "format": "email"
+          },
+          "units_imperial": {
+            "title": "Units imperial",
+            "type": "boolean"
+          },
+          "last_login": {
+            "title": "Last login",
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "PinChange": {
+        "required": [
+          "new_pin",
+          "new_pin_confirm"
+        ],
+        "type": "object",
+        "properties": {
+          "otp_code": {
+            "title": "Otp code",
+            "maxLength": 6,
+            "pattern": "^[0-9]{6}$",
+            "type": "string"
+          },
+          "old_pin": {
+            "title": "Old pin",
+            "maxLength": 4,
+            "minLength": 1,
+            "pattern": "^[0-9]{4}$",
+            "type": "string"
+          },
+          "new_pin": {
+            "title": "New pin",
+            "maxLength": 4,
+            "minLength": 1,
+            "pattern": "^[0-9]{4}$",
+            "type": "string"
+          },
+          "new_pin_confirm": {
+            "title": "New pin confirm",
+            "maxLength": 4,
+            "minLength": 1,
+            "pattern": "^[0-9]{4}$",
+            "type": "string"
+          }
+        }
+      },
+      "TCUConfiguration": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "title": "ID",
+            "type": "integer",
+            "readOnly": true
+          },
+          "last_updated": {
+            "title": "Last updated",
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "dial_code": {
+            "title": "Dial code",
+            "maxLength": 10,
+            "type": "string",
+            "nullable": true
+          },
+          "apn": {
+            "title": "Apn",
+            "maxLength": 48,
+            "type": "string",
+            "nullable": true
+          },
+          "apn_user": {
+            "title": "Apn user",
+            "maxLength": 32,
+            "type": "string",
+            "nullable": true
+          },
+          "apn_password": {
+            "title": "Apn password",
+            "maxLength": 32,
+            "type": "string",
+            "nullable": true
+          },
+          "dns1": {
+            "title": "Dns1",
+            "maxLength": 32,
+            "type": "string",
+            "nullable": true
+          },
+          "dns2": {
+            "title": "Dns2",
+            "maxLength": 32,
+            "type": "string",
+            "nullable": true
+          },
+          "server_url": {
+            "title": "Server url",
+            "maxLength": 128,
+            "type": "string",
+            "nullable": true
+          },
+          "proxy_url": {
+            "title": "Proxy url",
+            "maxLength": 128,
+            "type": "string",
+            "nullable": true
+          },
+          "connection_type": {
+            "title": "Connection type",
+            "maxLength": 3,
+            "type": "string",
+            "nullable": true
+          },
+          "ficosa_config": {
+            "title": "Ficosa config",
+            "type": "object",
+            "properties": {}
+          }
+        }
+      },
+      "LocationInfo": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "title": "ID",
+            "type": "integer",
+            "readOnly": true
+          },
+          "last_updated": {
+            "title": "Last updated",
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "lat": {
+            "title": "Lat",
+            "type": "string",
+            "nullable": true
+          },
+          "lon": {
+            "title": "Lon",
+            "type": "string",
+            "nullable": true
+          },
+          "home": {
+            "title": "Home",
+            "type": "boolean"
+          }
+        }
+      },
+      "EVInfo": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "title": "ID",
+            "type": "integer",
+            "readOnly": true
+          },
+          "last_updated": {
+            "title": "Last updated",
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "range_acon": {
+            "title": "Range acon",
+            
+            
+            "type": "integer",
+            "nullable": true
+          },
+          "range_acoff": {
+            "title": "Range acoff",
+            
+            
+            "type": "integer",
+            "nullable": true
+          },
+          "plugged_in": {
+            "title": "Plugged in",
+            "type": "boolean"
+          },
+          "power_available": {
+            "title": "Power available",
+            "type": "boolean"
+          },
+          "charging": {
+            "title": "Charging",
+            "type": "boolean"
+          },
+          "charge_finish": {
+            "title": "Charge finish",
+            "type": "boolean"
+          },
+          "charging_interrupted": {
+            "title": "Charging interrupted",
+            "type": "boolean"
+          },
+          "quick_charging": {
+            "title": "Quick charging",
+            "type": "boolean"
+          },
+          "ac_status": {
+            "title": "Ac status",
+            "type": "boolean"
+          },
+          "charge_bars": {
+            "title": "Charge bars",
+            
+            
+            "type": "integer"
+          },
+          "car_running": {
+            "title": "Car running",
+            "type": "boolean"
+          },
+          "car_gear": {
+            "title": "Car gear",
+            "type": "integer"
+          },
+          "eco_mode": {
+            "title": "Eco mode",
+            "type": "boolean"
+          },
+          "soh": {
+            "title": "Soh",
+            
+            
+            "type": "integer"
+          },
+          "soc": {
+            "title": "Soc",
+            "type": "number"
+          },
+          "soc_display": {
+            "title": "Soc display",
+            "type": "number"
+          },
+          "wh_content": {
+            "title": "Wh content",
+            "type": "number"
+          },
+          "cap_bars": {
+            "title": "Cap bars",
+            
+            
+            "type": "integer"
+          },
+          "gids": {
+            "title": "Gids",
+            
+            
+            "type": "integer"
+          },
+          "counter": {
+            "title": "Counter",
+            
+            
+            "type": "integer"
+          },
+          "max_gids": {
+            "title": "Max gids",
+            
+            
+            "type": "integer"
+          },
+          "full_chg_time": {
+            "title": "Full chg time",
+            
+            
+            "type": "integer"
+          },
+          "limit_chg_time": {
+            "title": "Limit chg time",
+            
+            
+            "type": "integer"
+          },
+          "obc_6kw": {
+            "title": "Obc 6kw",
+            
+            
+            "type": "integer"
+          },
+          "param21": {
+            "title": "Param21",
+            
+            
+            "type": "integer"
+          },
+          "cabin_temp": {
+            "title": "Cabin temp",
+            "type": "number"
+          },
+          "force_soc_display": {
+            "title": "Force soc display",
+            "type": "boolean"
+          },
+          "lease_contract": {
+            "title": "Lease contract",
+            "type": "boolean"
+          },
+          "obc_6kw_avail": {
+            "title": "Obc 6kw avail",
+            "type": "boolean"
+          },
+          "batt_heater_avail": {
+            "title": "Batt heater avail",
+            "type": "boolean"
+          },
+          "batt_heater_status": {
+            "title": "Batt heater status",
+            "type": "boolean"
+          },
+          "ac_last_started": {
+            "title": "Ac last started",
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "VehicleHealthInfo": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "title": "ID",
+            "type": "integer",
+            "readOnly": true
+          },
+          "last_updated": {
+            "title": "Last updated",
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "tpms_fr_float": {
+            "title": "Tpms fr float",
+            "type": "number",
+            "readOnly": true
+          },
+          "tpms_fl_float": {
+            "title": "Tpms fl float",
+            "type": "number",
+            "readOnly": true
+          },
+          "tpms_rr_float": {
+            "title": "Tpms rr float",
+            "type": "number",
+            "readOnly": true
+          },
+          "tpms_rl_float": {
+            "title": "Tpms rl float",
+            "type": "number",
+            "readOnly": true
+          },
+          "dtc_timestamp": {
+            "title": "Dtc timestamp",
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "dtc_short": {
+            "title": "Dtc short",
+            "type": "object",
+            "properties": {},
+            "nullable": true
+          },
+          "dtc_long": {
+            "title": "Dtc long",
+            "type": "object",
+            "properties": {},
+            "nullable": true
+          },
+          "tpms_light": {
+            "title": "Tpms light",
+            "type": "boolean"
+          },
+          "tpms_fr": {
+            "title": "Tpms fr",
+            
+            
+            "type": "integer"
+          },
+          "tpms_fl": {
+            "title": "Tpms fl",
+            
+            
+            "type": "integer"
+          },
+          "tpms_rr": {
+            "title": "Tpms rr",
+            
+            
+            "type": "integer"
+          },
+          "tpms_rl": {
+            "title": "Tpms rl",
+            
+            
+            "type": "integer"
+          },
+          "maintenance_alert": {
+            "title": "Maintenance alert",
+            "type": "boolean"
+          },
+          "mileage": {
+            "title": "Mileage",
+            "type": "number"
+          }
+        },
+        "nullable": true,
+        "x-nullable": true
+      },
+      "SendToCarLocation": {
+        "required": [
+          "lat",
+          "lon",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "title": "ID",
+            "type": "integer",
+            "readOnly": true
+          },
+          "lat": {
+            "title": "Lat",
+            "type": "string"
+          },
+          "lon": {
+            "title": "Lon",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "maxLength": 32,
+            "minLength": 1,
+            "type": "string"
+          },
+          "created_at": {
+            "title": "Created at",
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        }
+      },
+      "RoutePlan": {
+        "required": [
+          "finish_lat",
+          "finish_lon",
+          "finish_name",
+          "name",
+          "start_lat",
+          "start_lon",
+          "start_name"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "title": "ID",
+            "type": "integer",
+            "readOnly": true
+          },
+          "name": {
+            "title": "Name",
+            "maxLength": 31,
+            "minLength": 1,
+            "type": "string"
+          },
+          "created_at": {
+            "title": "Created at",
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "start_name": {
+            "title": "Start name",
+            "maxLength": 30,
+            "minLength": 1,
+            "type": "string"
+          },
+          "start_lat": {
+            "title": "Start lat",
+            "type": "string"
+          },
+          "start_lon": {
+            "title": "Start lon",
+            "type": "string"
+          },
+          "finish_name": {
+            "title": "Finish name",
+            "maxLength": 30,
+            "minLength": 1,
+            "type": "string"
+          },
+          "finish_lat": {
+            "title": "Finish lat",
+            "type": "string"
+          },
+          "finish_lon": {
+            "title": "Finish lon",
+            "type": "string"
+          },
+          "point1_name": {
+            "title": "Point1 name",
+            "maxLength": 30,
+            "type": "string",
+            "nullable": true
+          },
+          "point1_lat": {
+            "title": "Point1 lat",
+            "type": "string",
+            "nullable": true
+          },
+          "point1_lon": {
+            "title": "Point1 lon",
+            "type": "string",
+            "nullable": true
+          },
+          "point2_name": {
+            "title": "Point2 name",
+            "maxLength": 30,
+            "type": "string",
+            "nullable": true
+          },
+          "point2_lat": {
+            "title": "Point2 lat",
+            "type": "string",
+            "nullable": true
+          },
+          "point2_lon": {
+            "title": "Point2 lon",
+            "type": "string",
+            "nullable": true
+          },
+          "point3_name": {
+            "title": "Point3 name",
+            "maxLength": 30,
+            "type": "string",
+            "nullable": true
+          },
+          "point3_lat": {
+            "title": "Point3 lat",
+            "type": "string",
+            "nullable": true
+          },
+          "point3_lon": {
+            "title": "Point3 lon",
+            "type": "string",
+            "nullable": true
+          },
+          "point4_name": {
+            "title": "Point4 name",
+            "maxLength": 30,
+            "type": "string",
+            "nullable": true
+          },
+          "point4_lat": {
+            "title": "Point4 lat",
+            "type": "string",
+            "nullable": true
+          },
+          "point4_lon": {
+            "title": "Point4 lon",
+            "type": "string",
+            "nullable": true
+          },
+          "point5_name": {
+            "title": "Point5 name",
+            "maxLength": 30,
+            "type": "string",
+            "nullable": true
+          },
+          "point5_lat": {
+            "title": "Point5 lat",
+            "type": "string",
+            "nullable": true
+          },
+          "point5_lon": {
+            "title": "Point5 lon",
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "CommandTimerSetting": {
+        "required": [
+          "name",
+          "time"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "title": "ID",
+            "type": "integer",
+            "readOnly": true
+          },
+          "command_type_display": {
+            "title": "Command type display",
+            "type": "string"
+          },
+          "last_command_result_display": {
+            "title": "Last command result display",
+            "type": "string"
+          },
+          "timer_type_display": {
+            "title": "Timer type display",
+            "type": "string"
+          },
+          "last_command_execution": {
+            "title": "Last command execution",
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "maxLength": 32,
+            "minLength": 1,
+            "type": "string"
+          },
+          "timer_type": {
+            "title": "Timer type",
+            "type": "integer"
+          },
+          "command_type": {
+            "title": "Command type",
+            "type": "integer"
+          },
+          "last_command_result": {
+            "title": "Last command result",
+            "type": "integer"
+          },
+          "weekday_mon": {
+            "title": "Weekday mon",
+            "type": "boolean"
+          },
+          "weekday_tue": {
+            "title": "Weekday tue",
+            "type": "boolean"
+          },
+          "weekday_wed": {
+            "title": "Weekday wed",
+            "type": "boolean"
+          },
+          "weekday_thu": {
+            "title": "Weekday thu",
+            "type": "boolean"
+          },
+          "weekday_fri": {
+            "title": "Weekday fri",
+            "type": "boolean"
+          },
+          "weekday_sat": {
+            "title": "Weekday sat",
+            "type": "boolean"
+          },
+          "weekday_sun": {
+            "title": "Weekday sun",
+            "type": "boolean"
+          },
+          "time": {
+            "title": "Time",
+            "type": "string"
+          },
+          "date": {
+            "title": "Date",
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          }
+        }
+      },
+      "Car": {
+        "required": [
+          "command_result_display",
+          "command_type_display",
+          "ev_info",
+          "location",
+          "owner",
+          "route_plans",
+          "send_to_car_location_all",
+          "sms_config",
+          "tcu_configuration",
+          "timer_commands",
+          "vin"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "title": "ID",
+            "type": "integer",
+            "readOnly": true
+          },
+          "tcu_configuration": {
+            "$ref": "#/components/schemas/TCUConfiguration"
+          },
+          "location": {
+            "$ref": "#/components/schemas/LocationInfo"
+          },
+          "ev_info": {
+            "$ref": "#/components/schemas/EVInfo"
+          },
+          "veh_health": {
+            "$ref": "#/components/schemas/VehicleHealthInfo"
+          },
+          "send_to_car_location_all": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SendToCarLocation"
+            }
+          },
+          "send_to_car_location": {
+            "$ref": "#/components/schemas/SendToCarLocation"
+          },
+          "route_plans": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoutePlan"
+            }
+          },
+          "command_type_display": {
+            "title": "Command type display",
+            "minLength": 1,
+            "type": "string"
+          },
+          "command_result_display": {
+            "title": "Command result display",
+            "minLength": 1,
+            "type": "string"
+          },
+          "timer_commands": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CommandTimerSetting"
+            }
+          },
+          "command_request_time": {
+            "title": "Command request time",
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "last_connection": {
+            "title": "Last connection",
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "supported_commands": {
+            "type": "array",
+            "readOnly": true,
+            "items": {
+              "type": "integer"
+            }
+          },
+          "sensitive_commands": {
+            "type": "array",
+            "readOnly": true,
+            "items": {
+              "type": "integer"
+            }
+          },
+          "command_pin_enforced": {
+            "title": "Command pin enforced",
+            "type": "boolean",
+            "readOnly": true
+          },
+          "vin": {
+            "title": "Vin",
+            "maxLength": 18,
+            "minLength": 1,
+            "type": "string"
+          },
+          "nickname": {
+            "title": "Nickname",
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "sms_config": {
+            "title": "Sms config",
+            "type": "object",
+            "properties": {}
+          },
+          "color": {
+            "title": "Color",
+            "type": "string",
+            "enum": [
+              "l_coulisred",
+              "l_deepblue",
+              "l_forgedbronze",
+              "l_gunmetallic",
+              "l_pearlwhite",
+              "l2_pearlwhite",
+              "l2_gunmetallic",
+              "l2_jadefrostmetallic",
+              "l2_superblack",
+              "l2_vividblue",
+              "l_planetblue",
+              "l_superblack",
+              "env200_white"
+            ]
+          },
+          "vehicle_code1": {
+            "title": "Vehicle code1",
+            
+            
+            "type": "integer"
+          },
+          "vehicle_code2": {
+            "title": "Vehicle code2",
+            
+            
+            "type": "integer"
+          },
+          "vehicle_code3": {
+            "title": "Vehicle code3",
+            
+            
+            "type": "integer"
+          },
+          "vehicle_code4": {
+            "title": "Vehicle code4",
+            
+            
+            "type": "integer"
+          },
+          "tcu_model": {
+            "title": "Tcu model",
+            "maxLength": 32,
+            "minLength": 1,
+            "type": "string",
+            "nullable": true
+          },
+          "tcu_serial": {
+            "title": "Tcu serial",
+            "maxLength": 32,
+            "minLength": 1,
+            "type": "string",
+            "nullable": true
+          },
+          "iccid": {
+            "title": "Iccid",
+            "maxLength": 32,
+            "minLength": 1,
+            "type": "string",
+            "nullable": true
+          },
+          "tcu_ver": {
+            "title": "Tcu ver",
+            "maxLength": 32,
+            "type": "string",
+            "nullable": true
+          },
+          "tcu_user": {
+            "title": "Tcu user",
+            "maxLength": 16,
+            "type": "string",
+            "nullable": true
+          },
+          "tcu_pass": {
+            "title": "Tcu pass",
+            "maxLength": 16,
+            "type": "string",
+            "nullable": true
+          },
+          "disable_auth": {
+            "title": "Disable auth",
+            "type": "boolean"
+          },
+          "periodic_refresh": {
+            "title": "Periodic refresh",
+            "type": "integer"
+          },
+          "periodic_refresh_running": {
+            "title": "Periodic refresh running",
+            "type": "integer"
+          },
+          "command_id": {
+            "title": "Command id",
+            
+            
+            "type": "integer"
+          },
+          "command_result": {
+            "title": "Command result",
+            "type": "integer"
+          },
+          "command_requested": {
+            "title": "Command requested",
+            "type": "boolean"
+          },
+          "command_payload": {
+            "title": "Command payload",
+            "type": "object",
+            "properties": {},
+            "nullable": true
+          },
+          "command_type": {
+            "title": "Command type",
+            "type": "integer"
+          },
+          "carrier": {
+            "title": "Carrier",
+            "maxLength": 64,
+            "type": "string",
+            "nullable": true
+          },
+          "signal_level": {
+            "title": "Signal level",
+            
+            
+            "type": "integer"
+          },
+          "odometer": {
+            "title": "Odometer",
+            
+            
+            "type": "integer"
+          },
+          "navi_version": {
+            "title": "Navi version",
+            "maxLength": 64,
+            "type": "string",
+            "nullable": true
+          },
+          "map_version": {
+            "title": "Map version",
+            "maxLength": 64,
+            "type": "string",
+            "nullable": true
+          },
+          "tcu_version": {
+            "title": "Tcu version",
+            "maxLength": 64,
+            "type": "string",
+            "nullable": true
+          },
+          "favorite_channels": {
+            "title": "Favorite channels",
+            "type": "object",
+            "properties": {}
+          },
+          "custom_channels": {
+            "title": "Custom channels",
+            "type": "object",
+            "properties": {}
+          },
+          "hmac_key": {
+            "title": "Hmac key",
+            "maxLength": 32,
+            "type": "string"
+          },
+          "tcu_type": {
+            "title": "Tcu type",
+            "type": "string",
+            "enum": [
+              "continental2012",
+              "ficosa2016"
+            ]
+          },
+          "owner": {
+            "title": "Owner",
+            "type": "integer"
+          }
+        }
+      },
+      "AlertHistoryFull": {
+        "required": [
+          "type",
+          "type_display"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "title": "ID",
+            "type": "integer",
+            "readOnly": true
+          },
+          "type": {
+            "title": "Type",
+            "type": "integer"
+          },
+          "type_display": {
+            "title": "Type display",
+            "minLength": 1,
+            "type": "string"
+          },
+          "timestamp": {
+            "title": "Timestamp",
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "command_id": {
+            "title": "Command id",
+            
+            
+            "type": "integer",
+            "nullable": true
+          },
+          "additional_data": {
+            "title": "Additional data",
+            "minLength": 1,
+            "type": "string",
+            "nullable": true
+          },
+          "car": {
+            "$ref": "#/components/schemas/Car"
+          }
+        }
+      },
+      "CarSerializerList": {
+        "required": [
+          "ev_info",
+          "location",
+          "vin"
+        ],
+        "type": "object",
+        "properties": {
+          "vin": {
+            "title": "Vin",
+            "maxLength": 18,
+            "minLength": 1,
+            "type": "string"
+          },
+          "last_connection": {
+            "title": "Last connection",
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "nickname": {
+            "title": "Nickname",
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "ev_info": {
+            "$ref": "#/components/schemas/EVInfo"
+          },
+          "location": {
+            "$ref": "#/components/schemas/LocationInfo"
+          },
+          "carrier": {
+            "title": "Carrier",
+            "maxLength": 64,
+            "type": "string",
+            "nullable": true
+          },
+          "signal_level": {
+            "title": "Signal level",
+            
+            
+            "type": "integer"
+          },
+          "tcu_type": {
+            "title": "Tcu type",
+            "type": "string",
+            "enum": [
+              "continental2012",
+              "ficosa2016"
+            ]
+          }
+        }
+      },
+      "EVInfoUpdating": {
+        "type": "object",
+        "properties": {
+          "force_soc_display": {
+            "title": "Force soc display",
+            "type": "boolean"
+          }
+        }
+      },
+      "CarUpdating": {
+        "type": "object",
+        "properties": {
+          "send_to_car_location": {
+            "$ref": "#/components/schemas/SendToCarLocation"
+          },
+          "send_to_car_location_all": {
+            "type": "array",
+            "nullable": true,
+            "items": {
+              "$ref": "#/components/schemas/SendToCarLocation"
+            }
+          },
+          "ev_info": {
+            "$ref": "#/components/schemas/EVInfoUpdating"
+          },
+          "route_plans": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoutePlan"
+            }
+          },
+          "favorite_channels": {
+            "title": "Favorite channels",
+            "type": "object",
+            "properties": {}
+          },
+          "custom_channels": {
+            "title": "Custom channels",
+            "type": "object",
+            "properties": {}
+          }
+        }
+      },
+      "CRMABSHistoryRecord": {
+        "required": [
+          "car",
+          "timestamp"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "title": "ID",
+            "type": "integer",
+            "readOnly": true
+          },
+          "latitude": {
+            "title": "Latitude",
+            "type": "number"
+          },
+          "longitude": {
+            "title": "Longitude",
+            "type": "number"
+          },
+          "operation_time": {
+            "title": "Operation time",
+            "type": "number"
+          },
+          "timestamp": {
+            "title": "Timestamp",
+            "type": "string",
+            "format": "date-time"
+          },
+          "vehicle_speed_start": {
+            "title": "Vehicle speed start",
+            "type": "number"
+          },
+          "vehicle_speed_end": {
+            "title": "Vehicle speed end",
+            "type": "number"
+          },
+          "road_type": {
+            "title": "Road type",
+            
+            
+            "type": "integer"
+          },
+          "direction": {
+            "title": "Direction",
+            "type": "number"
+          },
+          "car": {
+            "title": "Car",
+            "type": "integer"
+          }
+        }
+      },
+      "CRMChargeRecord": {
+        "required": [
+          "car",
+          "end_time",
+          "start_time"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "title": "ID",
+            "type": "integer",
+            "readOnly": true
+          },
+          "charger_position_latitude": {
+            "title": "Charger position latitude",
+            "type": "number"
+          },
+          "charger_position_longitude": {
+            "title": "Charger position longitude",
+            "type": "number"
+          },
+          "latitude": {
+            "title": "Latitude",
+            "type": "number"
+          },
+          "longitude": {
+            "title": "Longitude",
+            "type": "number"
+          },
+          "start_time": {
+            "title": "Start time",
+            "type": "string",
+            "format": "date-time"
+          },
+          "end_time": {
+            "title": "End time",
+            "type": "string",
+            "format": "date-time"
+          },
+          "charge_count": {
+            "title": "Charge count",
+            
+            
+            "type": "integer"
+          },
+          "charge_type": {
+            "title": "Charge type",
+            "type": "integer"
+          },
+          "car": {
+            "title": "Car",
+            "type": "integer"
+          }
+        }
+      },
+      "CRMChargeHistory": {
+        "required": [
+          "car",
+          "charging_type_label",
+          "end_time",
+          "start_time"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "title": "ID",
+            "type": "integer",
+            "readOnly": true
+          },
+          "latitude": {
+            "title": "Latitude",
+            "type": "number"
+          },
+          "longitude": {
+            "title": "Longitude",
+            "type": "number"
+          },
+          "batt_avg_cell_volt_start": {
+            "title": "Batt avg cell volt start",
+            "type": "number"
+          },
+          "batt_max_cell_volt_start": {
+            "title": "Batt max cell volt start",
+            "type": "number"
+          },
+          "batt_min_cell_volt_start": {
+            "title": "Batt min cell volt start",
+            "type": "number"
+          },
+          "power_consumption": {
+            "title": "charged energy kWh",
+            "type": "number"
+          },
+          "charging_type": {
+            "title": "1=slow,2=fast",
+            "type": "integer"
+          },
+          "charging_type_label": {
+            "title": "Charging Type",
+            "minLength": 1,
+            "type": "string"
+          },
+          "start_time": {
+            "title": "Start time",
+            "type": "string",
+            "format": "date-time"
+          },
+          "end_time": {
+            "title": "End time",
+            "type": "string",
+            "format": "date-time"
+          },
+          "charge_bars_start": {
+            "title": "Charge bars start",
+            
+            
+            "type": "integer"
+          },
+          "charge_bars_end": {
+            "title": "Charge bars end",
+            
+            
+            "type": "integer"
+          },
+          "gids_start": {
+            "title": "Gids start",
+            
+            
+            "type": "integer"
+          },
+          "gids_end": {
+            "title": "Gids end",
+            
+            
+            "type": "integer"
+          },
+          "batt_avg_temp_start": {
+            "title": "Batt avg temp start",
+            
+            
+            "type": "integer"
+          },
+          "batt_max_temp_start": {
+            "title": "Batt max temp start",
+            
+            
+            "type": "integer"
+          },
+          "batt_min_temp_start": {
+            "title": "Batt min temp start",
+            
+            
+            "type": "integer"
+          },
+          "batt_avg_temp_end": {
+            "title": "Batt avg temp end",
+            
+            
+            "type": "integer"
+          },
+          "batt_max_temp_end": {
+            "title": "Batt max temp end",
+            
+            
+            "type": "integer"
+          },
+          "batt_min_temp_end": {
+            "title": "Batt min temp end",
+            
+            
+            "type": "integer"
+          },
+          "current_accumulation_start": {
+            "title": "Current accumulation start",
+            
+            
+            "type": "integer"
+          },
+          "charges_while_ignoff": {
+            "title": "Charges while ignoff",
+            
+            
+            "type": "integer"
+          },
+          "car": {
+            "title": "Car",
+            "type": "integer"
+          }
+        }
+      },
+      "DOTFiles": {
+        "required": [
+          "car"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "title": "ID",
+            "type": "integer",
+            "readOnly": true
+          },
+          "capture_ts": {
+            "title": "Capture ts",
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "upload_ts": {
+            "title": "Upload ts",
+            "type": "string",
+            "format": "date-time"
+          },
+          "file": {
+            "title": "File",
+            "type": "string",
+            "format": "uri",
+            "readOnly": true
+          },
+          "car": {
+            "title": "Car",
+            "type": "integer"
+          }
+        }
+      },
+      "CRMTroubleRecord": {
+        "required": [
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "created_at": {
+            "title": "Created at",
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "data": {
+            "title": "Data",
+            "type": "object",
+            "properties": {}
+          }
+        }
+      },
+      "CRMExcessiveAirconRecord": {
+        "required": [
+          "start"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "title": "ID",
+            "type": "integer",
+            "readOnly": true
+          },
+          "consumption": {
+            "title": "wh",
+            "type": "integer"
+          },
+          "start": {
+            "title": "Start",
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "CRMExcessiveIdlingRecord": {
+        "required": [
+          "start"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "title": "ID",
+            "type": "integer",
+            "readOnly": true
+          },
+          "duration": {
+            "title": "seconds",
+            "type": "integer"
+          },
+          "start": {
+            "title": "Start",
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "CRMLatest": {
+        "type": "object",
+        "properties": {
+          "phone_contacts": {
+            "title": "Phone contacts",
+            
+            
+            "type": "integer"
+          },
+          "navi_points_saved": {
+            "title": "Navi points saved",
+            
+            
+            "type": "integer"
+          },
+          "odometer": {
+            "title": "Odometer",
+            
+            
+            "type": "integer"
+          },
+          "last_updated": {
+            "title": "Last updated",
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "CRMLifetime": {
+        "required": [
+          "car"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "title": "ID",
+            "type": "integer",
+            "readOnly": true
+          },
+          "consumption": {
+            "title": "Consumption Wh",
+            "type": "number"
+          },
+          "regen": {
+            "title": "Regen Wh",
+            "type": "number"
+          },
+          "average_speed": {
+            "title": "kph",
+            "type": "number"
+          },
+          "aircon_usage": {
+            "title": "seconds",
+            "type": "integer"
+          },
+          "headlight_on_time": {
+            "title": "seconds",
+            "type": "integer"
+          },
+          "running_time": {
+            "title": "seconds",
+            "type": "integer"
+          },
+          "mileage": {
+            "title": "Mileage",
+            "type": "number"
+          },
+          "last_updated": {
+            "title": "Last updated",
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "car": {
+            "title": "Car",
+            "type": "integer"
+          }
+        }
+      },
+      "CRMMonthly": {
+        "required": [
+          "car",
+          "end",
+          "start"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "title": "ID",
+            "type": "integer",
+            "readOnly": true
+          },
+          "consumed_total_wh": {
+            "title": "Consumed total wh",
+            "type": "number"
+          },
+          "regen_total_wh": {
+            "title": "Regen total wh",
+            "type": "number"
+          },
+          "average_accel": {
+            "title": "G-forces",
+            "type": "number"
+          },
+          "start": {
+            "title": "Start",
+            "type": "string",
+            "format": "date-time"
+          },
+          "end": {
+            "title": "End",
+            "type": "string",
+            "format": "date-time"
+          },
+          "distance": {
+            "title": "Distance",
+            "type": "number"
+          },
+          "drive_time": {
+            "title": "Drive time",
+            
+            
+            "type": "integer"
+          },
+          "average_speed": {
+            "title": "Average speed",
+            "type": "number"
+          },
+          "p_range_freq": {
+            "title": "P range freq",
+            
+            
+            "type": "integer"
+          },
+          "r_range_freq": {
+            "title": "R range freq",
+            
+            
+            "type": "integer"
+          },
+          "n_range_freq": {
+            "title": "N range freq",
+            
+            
+            "type": "integer"
+          },
+          "b_range_freq": {
+            "title": "B range freq",
+            
+            
+            "type": "integer"
+          },
+          "trip_count": {
+            "title": "Trip count",
+            
+            
+            "type": "integer"
+          },
+          "braking_speeds": {
+            "title": "Braking speeds",
+            "type": "object",
+            "properties": {}
+          },
+          "start_stop_distances": {
+            "title": "Start stop distances",
+            "type": "object",
+            "properties": {}
+          },
+          "switch_usage_parked": {
+            "title": "Switch usage parked",
+            "type": "object",
+            "properties": {}
+          },
+          "switch_usage_driving": {
+            "title": "Switch usage driving",
+            "type": "object",
+            "properties": {}
+          },
+          "car": {
+            "title": "Car",
+            "type": "integer"
+          }
+        }
+      },
+      "CRMMSNRecord": {
+        "required": [
+          "data",
+          "timestamp"
+        ],
+        "type": "object",
+        "properties": {
+          "timestamp": {
+            "title": "Timestamp",
+            "type": "string",
+            "format": "date-time"
+          },
+          "data": {
+            "title": "Data",
+            "type": "object",
+            "properties": {}
+          }
+        }
+      },
+      "CRMBehaviorMap": {
+        "type": "object",
+        "properties": {
+          "latitude": {
+            "title": "Latitude",
+            "type": "number"
+          },
+          "longitude": {
+            "title": "Longitude",
+            "type": "number"
+          },
+          "timestamp": {
+            "title": "Timestamp",
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "CRMTrip": {
+        "required": [
+          "car",
+          "end_ts",
+          "start_ts"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "title": "ID",
+            "type": "integer",
+            "readOnly": true
+          },
+          "start_latitude": {
+            "title": "Start latitude",
+            "type": "number"
+          },
+          "start_longitude": {
+            "title": "Start longitude",
+            "type": "number"
+          },
+          "end_latitude": {
+            "title": "End latitude",
+            "type": "number"
+          },
+          "end_longitude": {
+            "title": "End longitude",
+            "type": "number"
+          },
+          "eco_tree_count": {
+            "title": "Eco tree count",
+            "type": "number"
+          },
+          "distance": {
+            "title": "km",
+            "type": "number"
+          },
+          "average_speed": {
+            "title": "kph",
+            "type": "number"
+          },
+          "regen": {
+            "title": "Wh",
+            "type": "number"
+          },
+          "batt_temp_start": {
+            "title": "bars",
+            "maximum": 12,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "batt_temp_end": {
+            "title": "bars",
+            "maximum": 12,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "bda_energy_content_start": {
+            "title": "GIDs",
+            "type": "integer"
+          },
+          "bda_energy_content_end": {
+            "title": "GIDs",
+            "type": "integer"
+          },
+          "tpms_fl": {
+            "title": "PSI",
+            "type": "integer"
+          },
+          "tpms_fr": {
+            "title": "PSI",
+            "type": "integer"
+          },
+          "tpms_rl": {
+            "title": "PSI",
+            "type": "integer"
+          },
+          "tpms_rr": {
+            "title": "PSI",
+            "type": "integer"
+          },
+          "sudden_decelerations": {
+            "title": "Sudden decelerations",
+            "type": "integer"
+          },
+          "sudden_accelerations": {
+            "title": "Sudden accelerations",
+            "type": "integer"
+          },
+          "non_constant_speeds": {
+            "type": "array",
+            "readOnly": true,
+            "items": {
+              "$ref": "#/components/schemas/CRMBehaviorMap"
+            }
+          },
+          "non_eco_decelerations_list": {
+            "type": "array",
+            "readOnly": true,
+            "items": {
+              "$ref": "#/components/schemas/CRMBehaviorMap"
+            }
+          },
+          "sudden_accelerations_list": {
+            "type": "array",
+            "readOnly": true,
+            "items": {
+              "$ref": "#/components/schemas/CRMBehaviorMap"
+            }
+          },
+          "sudden_starts_list": {
+            "type": "array",
+            "readOnly": true,
+            "items": {
+              "$ref": "#/components/schemas/CRMBehaviorMap"
+            }
+          },
+          "start_ts": {
+            "title": "Start ts",
+            "type": "string",
+            "format": "date-time"
+          },
+          "end_ts": {
+            "title": "End ts",
+            "type": "string",
+            "format": "date-time"
+          },
+          "highway_optimal_speed_time": {
+            "title": "Highway optimal speed time",
+            
+            
+            "type": "integer"
+          },
+          "aircon_usage": {
+            "title": "Aircon usage",
+            
+            
+            "type": "integer"
+          },
+          "highway_driving_time": {
+            "title": "Highway driving time",
+            
+            
+            "type": "integer"
+          },
+          "idling_time": {
+            "title": "Idling time",
+            
+            
+            "type": "integer"
+          },
+          "outside_temp_start": {
+            "title": "Outside temp start",
+            "type": "number"
+          },
+          "outside_temp_end": {
+            "title": "Outside temp end",
+            "type": "number"
+          },
+          "trip_time": {
+            "title": "Trip time",
+            
+            
+            "type": "integer"
+          },
+          "aircon_consumption": {
+            "title": "Aircon consumption",
+            
+            
+            "type": "integer"
+          },
+          "auxiliary_consumption": {
+            "title": "Auxiliary consumption",
+            
+            
+            "type": "integer"
+          },
+          "motor_consumption": {
+            "title": "Motor consumption",
+            
+            
+            "type": "integer"
+          },
+          "idle_consumption": {
+            "title": "Idle consumption",
+            
+            
+            "type": "integer"
+          },
+          "sudden_start_consumption": {
+            "title": "Sudden start consumption",
+            
+            
+            "type": "integer"
+          },
+          "sudden_start_time": {
+            "title": "Sudden start time",
+            
+            
+            "type": "integer"
+          },
+          "sudden_acceleration_consumption": {
+            "title": "Sudden acceleration consumption",
+            
+            
+            "type": "integer"
+          },
+          "sudden_acceleration_time": {
+            "title": "Sudden acceleration time",
+            
+            
+            "type": "integer"
+          },
+          "non_eco_deceleration_consumption": {
+            "title": "Non eco deceleration consumption",
+            
+            
+            "type": "integer"
+          },
+          "non_eco_deceleration_time": {
+            "title": "Non eco deceleration time",
+            
+            
+            "type": "integer"
+          },
+          "soh_start": {
+            "title": "Soh start",
+            
+            
+            "type": "integer"
+          },
+          "soh_end": {
+            "title": "Soh end",
+            
+            
+            "type": "integer"
+          },
+          "wh_energy_start": {
+            "title": "Wh energy start",
+            "type": "number"
+          },
+          "wh_energy_end": {
+            "title": "Wh energy end",
+            "type": "number"
+          },
+          "bda_avg_temp_start": {
+            "title": "Bda avg temp start",
+            "type": "number"
+          },
+          "bda_max_temp_start": {
+            "title": "Bda max temp start",
+            "type": "number"
+          },
+          "bda_min_temp_start": {
+            "title": "Bda min temp start",
+            "type": "number"
+          },
+          "bda_avg_temp_end": {
+            "title": "Bda avg temp end",
+            "type": "number"
+          },
+          "bda_max_temp_end": {
+            "title": "Bda max temp end",
+            "type": "number"
+          },
+          "bda_min_temp_end": {
+            "title": "Bda min temp end",
+            "type": "number"
+          },
+          "bda_avg_cell_volt_start": {
+            "title": "Bda avg cell volt start",
+            "type": "number"
+          },
+          "bda_max_cell_volt_start": {
+            "title": "Bda max cell volt start",
+            "type": "number"
+          },
+          "bda_min_cell_volt_start": {
+            "title": "Bda min cell volt start",
+            "type": "number"
+          },
+          "bda_regen_end": {
+            "title": "Bda regen end",
+            "type": "number"
+          },
+          "bda_number_qc_charges": {
+            "title": "Bda number qc charges",
+            
+            
+            "type": "integer"
+          },
+          "bda_number_ac_charges": {
+            "title": "Bda number ac charges",
+            
+            
+            "type": "integer"
+          },
+          "bda_soc_end": {
+            "title": "Bda soc end",
+            
+            
+            "type": "integer"
+          },
+          "bda_resistance_end": {
+            "title": "Bda resistance end",
+            
+            
+            "type": "integer"
+          },
+          "bda2_capacity_bars_end": {
+            "title": "Bda2 capacity bars end",
+            
+            
+            "type": "integer"
+          },
+          "bda2_soc_end": {
+            "title": "Bda2 soc end",
+            
+            
+            "type": "integer"
+          },
+          "headlight_on_time": {
+            "title": "Headlight on time",
+            
+            
+            "type": "integer"
+          },
+          "average_acceleration": {
+            "title": "Average acceleration",
+            "type": "number"
+          },
+          "start_odometer": {
+            "title": "Start odometer",
+            
+            
+            "type": "integer"
+          },
+          "max_speed": {
+            "title": "Max speed",
+            "type": "number"
+          },
+          "used_preheating": {
+            "title": "Used preheating",
+            "type": "boolean"
+          },
+          "car": {
+            "title": "Car",
+            "type": "integer"
+          }
+        }
+      },
+      "CommandResponse": {
+        "required": [
+          "car",
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "message": {
+            "title": "Message",
+            "minLength": 1,
+            "type": "string"
+          },
+          "car": {
+            "$ref": "#/components/schemas/Car"
+          }
+        }
+      },
+      "CommandError": {
+        "required": [
+          "error"
+        ],
+        "type": "object",
+        "properties": {
+          "error": {
+            "title": "Error",
+            "minLength": 1,
+            "type": "string"
+          }
+        }
+      },
+      "MapLinkResolverInput": {
+        "required": [
+          "url"
+        ],
+        "type": "object",
+        "properties": {
+          "url": {
+            "title": "Url",
+            "maxLength": 1024,
+            "minLength": 1,
+            "type": "string"
+          }
+        }
+      },
+      "MapLinkResolvedLocation": {
+        "required": [
+          "address",
+          "lat",
+          "lon",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "lat": {
+            "title": "Lat",
+            "type": "string"
+          },
+          "lon": {
+            "title": "Lon",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "minLength": 1,
+            "type": "string"
+          },
+          "address": {
+            "title": "Address",
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "nullable": true,
+        "x-nullable": true
+      },
+      "MapLinkResolverResponse": {
+        "required": [
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "status": {
+            "title": "Status",
+            "type": "boolean"
+          },
+          "cause": {
+            "title": "Cause",
+            "minLength": 1,
+            "type": "string"
+          },
+          "location": {
+            "$ref": "#/components/schemas/MapLinkResolvedLocation"
+          }
+        }
+      },
+      "CRMDistanceRecord": {
+        "type": "object",
+        "properties": {
+          "timestamp": {
+            "title": "Timestamp",
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "consumed_wh": {
+            "title": "Consumed wh",
+            
+            
+            "type": "integer"
+          },
+          "regenerated_wh": {
+            "title": "Regenerated wh",
+            
+            
+            "type": "integer"
+          },
+          "latitude": {
+            "title": "Latitude",
+            "type": "string"
+          },
+          "longitude": {
+            "title": "Longitude",
+            "type": "string"
+          },
+          "road_type": {
+            "title": "Road type",
+            
+            
+            "type": "integer"
+          }
+        }
+      },
+      "JWTTokenObtainPair": {
+        "required": [
+          "password",
+          "username"
+        ],
+        "type": "object",
+        "properties": {
+          "otp_code": {
+            "title": "Otp code",
+            "maxLength": 6,
+            "pattern": "^[0-9]{6}$",
+            "type": "string"
+          },
+          "device_type": {
+            "title": "Device type",
+            "maxLength": 100,
+            "type": "string"
+          },
+          "device_os": {
+            "title": "Device os",
+            "maxLength": 50,
+            "type": "string"
+          },
+          "app_version": {
+            "title": "App version",
+            "maxLength": 50,
+            "type": "string"
+          },
+          "push_notification_key": {
+            "title": "Push notification key",
+            "maxLength": 500,
+            "type": "string"
+          },
+          "username": {
+            "title": "Username",
+            "minLength": 1,
+            "type": "string"
+          },
+          "password": {
+            "title": "Password",
+            "minLength": 1,
+            "type": "string"
+          }
+        }
+      },
+      "JWTTokenLogin": {
+        "required": [
+          "refresh"
+        ],
+        "type": "object",
+        "properties": {
+          "refresh": {
+            "title": "Refresh",
+            "minLength": 1,
+            "type": "string"
+          },
+          "access": {
+            "title": "Access",
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true
+          },
+          "user_id": {
+            "title": "User id",
+            "type": "integer",
+            "readOnly": true
+          },
+          "username": {
+            "title": "Username",
+            "maxLength": 16,
+            "type": "string"
+          }
+        }
+      },
+      "APIError": {
+        "type": "object",
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string",
+            "readOnly": true
+          },
+          "error": {
+            "title": "Error",
+            "type": "string",
+            "readOnly": true
+          }
+        }
+      },
+      "TokenRefresh": {
+        "required": [
+          "refresh"
+        ],
+        "type": "object",
+        "properties": {
+          "refresh": {
+            "title": "Refresh",
+            "minLength": 1,
+            "type": "string"
+          },
+          "access": {
+            "title": "Access",
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true
+          }
+        }
+      },
+      "TokenBlacklist": {
+        "required": [
+          "refresh"
+        ],
+        "type": "object",
+        "properties": {
+          "refresh": {
+            "title": "Refresh",
+            "minLength": 1,
+            "type": "string"
+          }
+        }
+      },
+      "TokenMetadataUpdate": {
+        "required": [
+          "refresh"
+        ],
+        "type": "object",
+        "properties": {
+          "refresh": {
+            "title": "Refresh",
+            "maxLength": 500,
+            "minLength": 1,
+            "type": "string"
+          },
+          "device_type": {
+            "title": "Device type",
+            "maxLength": 100,
+            "type": "string"
+          },
+          "device_os": {
+            "title": "Device os",
+            "maxLength": 50,
+            "type": "string"
+          },
+          "app_version": {
+            "title": "App version",
+            "maxLength": 50,
+            "type": "string"
+          },
+          "push_notification_key": {
+            "title": "Push notification key",
+            "maxLength": 500,
+            "type": "string"
+          }
+        }
+      },
+      "TokenMetadata": {
+        "type": "object",
+        "properties": {
+          "device_type": {
+            "title": "Device type",
+            "maxLength": 100,
+            "type": "string"
+          },
+          "device_os": {
+            "title": "Device os",
+            "maxLength": 100,
+            "type": "string"
+          },
+          "app_version": {
+            "title": "App version",
+            "maxLength": 50,
+            "type": "string"
+          },
+          "push_notification_key": {
+            "title": "Push notification key",
+            "maxLength": 500,
+            "type": "string"
+          },
+          "user_agent": {
+            "title": "User agent",
+            "type": "string"
+          },
+          "last_used_at": {
+            "title": "Last used at",
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "PersonalAPIKey": {
+        "type": "apiKey",
+        "description": "Authorization header should be like this: \"Token xxxxxx\", where xxxxxx = your API token",
+        "name": "Authorization",
+        "in": "header"
+      },
+      "Bearer": {
+        "type": "apiKey",
+        "description": "JWT Token obtained via /api/token/obtain. Authorization header should look like this: \"Bearer xxxxxx\", where where xxxxxx = JWT access token",
+        "name": "Authorization",
+        "in": "header"
+      }
+    }
+  },
+  "x-original-swagger-version": "2.0"
+}
