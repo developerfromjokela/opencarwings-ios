@@ -2,8 +2,7 @@
 //  TeslaClimateView.swift
 //  OpenCARWINGS
 //
-//  Big power button, temperature stepper (Ficosa TCUs accept a set point),
-//  cabin temperature and how much range climate costs.
+//  Created by Carlos Policarpo on 23.11.2026.
 //
 
 import SwiftUI

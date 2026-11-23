@@ -2,7 +2,7 @@
 //  TeslaControlsView.swift
 //  OpenCARWINGS
 //
-//  Every remote command the car supports, as a grid of tiles.
+//  Created by Carlos Policarpo on 23.11.2026.
 //
 
 import SwiftUI

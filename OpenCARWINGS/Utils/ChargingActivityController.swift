@@ -2,10 +2,7 @@
 //  ChargingActivityController.swift
 //  OpenCARWINGS
 //
-//  Starts a Live Activity when the car starts charging, keeps it updated
-//  while the app receives car data, and ends it when charging stops.
-//  Sideloaded builds have no push notifications, so between app updates the
-//  countdown keeps ticking on its own from the estimated end time.
+//  Created by Carlos Policarpo on 23.11.2026.
 //
 
 import Foundation
@@ -20,13 +17,12 @@ enum ChargingActivityController {
         guard let car, ActivityAuthorizationInfo().areActivitiesEnabled else { return }
         let current = Activity<ChargingActivityAttributes>.activities.first { $0.attributes.vin == car.vin }
 
-        // A full battery on AC counts as done even if the car still says charging.
+        // car can still report charging at 100%
         let full = car.evInfo.isQuickCharging != true && car.socValue >= 100
         if car.isChargingNow && !full {
             let state = makeState(car, previous: current?.content.state)
             if state == lastState, current != nil { return }
             lastState = state
-            // Past this time without new data the lock screen says it's waiting for an update.
             let stale = (state.endDate ?? Date()).addingTimeInterval(10 * 60)
             let content = ActivityContent(state: state, staleDate: stale)
             if let current {
@@ -69,7 +65,6 @@ enum ChargingActivityController {
                                                     dc: quick, onboardKW: onboard)
             end = updated.addingTimeInterval(minutes * 60)
         }
-        // Keep the previous estimate if the new one is already in the past.
         if let e = end, e < Date(), let prev = previous?.endDate, prev > Date() { end = prev }
 
         let startSoc = min(previous?.startSoc ?? soc, soc)

@@ -126,10 +126,8 @@ struct MainView: View {
         GeometryReader { geo in
             ScrollView {
                 if showStatus {
-                    // Phone layout: Tesla-style, car-first home screen
                     TeslaHomeView(car: $selectedCar, pages: $pages, outside: $ctxOutside, sendCommand: sendTCUCommand)
                 } else {
-                    // Control sections
                     PagesList(pages: $pages, outside: $ctxOutside)
                     
                     Spacer().padding(.bottom, 20)
@@ -703,7 +701,6 @@ struct MainView: View {
             }
         }
     
-    /// Changes whenever something the charging Live Activity shows changes.
     private var liveActivityKey: String {
         guard let car = selectedCar else { return "" }
         return "\(car.vin)|\(car.isChargingNow)|\(car.socValue)|\(car.chargeMinutesLeft ?? -1)|\(car.evInfo.lastUpdated?.timeIntervalSince1970 ?? 0)"
@@ -725,7 +722,6 @@ struct MainView: View {
             HomeItemData(icon: "wrench.and.screwdriver.fill", text: "Service", subText: .constant(nil), destination: TeslaServiceView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar)),
             HomeItemData(icon: "bell.fill", text: "Notifications", subText: .constant(nil), destination: AlertsView(alerts: $alerts)),
         ]
-        // Wide screens only
         pages.insert(
             HomeItemData(icon: "car.fill", text: "Vehicle Status", subText: .constant(nil), destination: CarStatusView(car: $selectedCar, sendCommand: sendTCUCommand, embedded: false)),
             at: 0)
@@ -739,7 +735,6 @@ struct MainView: View {
         }
     }
 
-    /// Phone menu for the Tesla-style home: thin-line icons, short names.
     private func constructTeslaPages() {
         pages = [
             HomeItemData(icon: "car.side", text: "Controls", subText: .constant(nil), destination: TeslaControlsView(car: $selectedCar, sendCommand: sendTCUCommand)),

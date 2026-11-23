@@ -2,9 +2,7 @@
 //  CarIntents.swift
 //  OpenCARWINGS
 //
-//  Siri and Shortcuts actions: battery status, climate, charging, refresh.
-//  They run without opening the app, using the signed-in account from the
-//  shared keychain and the car that was last open in the app.
+//  Created by Carlos Policarpo on 23.11.2026.
 //
 
 import Foundation
@@ -69,7 +67,6 @@ enum IntentAPI {
         }
     }
 
-    /// Sends a TCU command and returns the server's message when it refuses.
     static func command(_ type: Int) async throws -> String? {
         guard let vin else { throw IntentFailure.notSignedIn }
         let response = try await authorized { client in

@@ -13,7 +13,6 @@ import Charts
 struct TripInfoView: View {
     let trip: CRMTrip
     @Binding var car: Car?
-    /// When set, the GPS track for the trip is loaded from the server.
     var session: SessionBindings? = nil
 
     @StateObject private var track = TripTrackModel()

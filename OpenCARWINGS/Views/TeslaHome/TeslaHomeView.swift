@@ -2,8 +2,7 @@
 //  TeslaHomeView.swift
 //  OpenCARWINGS
 //
-//  Car-first home screen: status line, big car render, four quick
-//  controls, a live map card and a plain menu list.
+//  Created by Carlos Policarpo on 23.11.2026.
 //
 
 import SwiftUI

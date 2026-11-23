@@ -335,7 +335,6 @@ struct ScalableActionButton: View {
         }
         
         if teslaStyle {
-            // Flat icon on a faint disc; "on" states light up in the accent colour
             let isOn = background != .gray
             baseBtn.buttonStyle(.plain)
                 .foregroundStyle(isOn ? Color.accentColor : Color.primary.opacity(0.85))
@@ -392,7 +391,6 @@ private struct TeslaActionStyleKey: EnvironmentKey {
 }
 
 extension EnvironmentValues {
-    /// When true, action buttons render as flat icons instead of tinted glass circles.
     var teslaActionStyle: Bool {
         get { self[TeslaActionStyleKey.self] }
         set { self[TeslaActionStyleKey.self] = newValue }

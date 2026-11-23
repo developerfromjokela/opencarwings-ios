@@ -11,7 +11,6 @@ import RestAPI
 struct PageHeader: View {
     @Binding var selectedCar: Car?
     
-    /// Shared with the Tesla-style home header.
     var statusText: String {
         guard let evInfo = selectedCar?.evInfo else {
             return NSLocalizedString("Parked", comment: "Default status")

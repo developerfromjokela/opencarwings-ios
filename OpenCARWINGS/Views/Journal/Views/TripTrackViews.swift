@@ -2,9 +2,7 @@
 //  TripTrackViews.swift
 //  OpenCARWINGS
 //
-//  Per-trip GPS track from /api/probe/location/{vin} for the trip's time
-//  window: route map coloured by consumption, energy and speed profile,
-//  and a table of the recorded points.
+//  Created by Carlos Policarpo on 23.11.2026.
 //
 
 import SwiftUI
@@ -18,13 +16,10 @@ struct TrackSample: Identifiable {
     let id: Int
     let coordinate: CLLocationCoordinate2D?
     let time: Date?
-    /// Energy used / recovered since the previous sample (Wh).
     let usedWh: Double
     let regenWh: Double
-    /// Running totals from the start of the trip.
     let totalUsedWh: Double
     let totalRegenWh: Double
-    /// GPS distance from the start (km) and estimated speed (km/h).
     let distanceKm: Double
     let speedKmh: Double?
     let roadType: Int?
@@ -58,8 +53,7 @@ final class TripTrackModel: ObservableObject {
         isLoading = false
     }
 
-    /// The TCU reports energy per record; some firmwares send running counters
-    /// instead. A strictly non-decreasing series is treated as a counter.
+    // some firmwares send running counters instead of per-record values
     private static func perStep(_ raw: [Double]) -> [Double] {
         guard raw.count >= 4 else { return raw }
         let increasing = zip(raw, raw.dropFirst()).allSatisfy { $1 >= $0 }
@@ -135,7 +129,6 @@ struct TripRouteTab: View {
         }
     }
 
-    /// Consecutive points grouped into runs of the same consumption level.
     private var segments: [Segment] {
         let s = track.samples.filter { $0.coordinate != nil }
         guard s.count >= 2 else { return [] }
@@ -243,7 +236,6 @@ struct TripRouteTab: View {
 
 // MARK: - Track profile (charts + table)
 
-/// Track charts and point table, shown under the Energy tab.
 struct TripProfileSection: View {
     let trip: CRMTrip
     @ObservedObject var track: TripTrackModel

@@ -2,9 +2,7 @@
 //  CarWidgetViews.swift
 //  WidgetExt
 //
-//  Home screen (small, medium) and lock screen (circular, inline) layouts
-//  for the car widget, plus climate / refresh buttons that run right from
-//  the widget.
+//  Created by Carlos Policarpo on 23.11.2026.
 //
 
 import WidgetKit
@@ -18,7 +16,6 @@ private let chargeGreen = Color(red: 0.20, green: 0.84, blue: 0.42)
 private let climateBlue = Color(red: 0.24, green: 0.52, blue: 1.0)
 
 extension CarChargeEntry {
-    /// Extra details for the bigger widgets.
     mutating func fill(from car: Car) {
         vin = car.vin
         isCharging = car.evInfo.isCharging == true || car.evInfo.isQuickCharging == true
@@ -58,7 +55,6 @@ extension CarChargeEntry {
     }
 }
 
-/// Picks the layout for the widget family.
 struct CarWidgetRouter: View {
     var entry: CarChargeEntry
     @Environment(\.widgetFamily) private var family
@@ -231,7 +227,7 @@ struct WidgetCommandIntent: AppIntent {
         if server.isEmpty { server = "https://opencarwings.viaaq.eu" }
         let token = (try? keychain.get("ocw_access_token")) ?? ""
         let refresh = (try? keychain.get("ocw_refresh_token")) ?? ""
-        // Only the harmless commands: refresh, climate on/off.
+        // no lock/unlock/horn from a widget
         guard [1, 3, 4].contains(command), !token.isEmpty else { return .result() }
 
         let body = Paths.api.command.vin(vin).post(.init(commandType: Double(command), commandPayload: nil, commandPin: nil))

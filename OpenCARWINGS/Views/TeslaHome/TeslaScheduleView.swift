@@ -2,8 +2,7 @@
 //  TeslaScheduleView.swift
 //  OpenCARWINGS
 //
-//  Scheduled commands (server-side timers): next run countdown, a week at a
-//  glance, the upcoming agenda, quick enable/disable, run-now and templates.
+//  Created by Carlos Policarpo on 23.11.2026.
 //
 
 import SwiftUI
@@ -20,8 +19,7 @@ enum TimerSchedule {
         return c
     }()
 
-    /// Timer times and dates are stored in UTC on the server, and repeating
-    /// weekdays refer to the UTC day.
+    // server keeps timer times and weekdays in UTC
     static func occurrences(_ t: CommandTimerSetting, from start: Date, until end: Date) -> [Date] {
         guard let parsed = DateUtils.parseTimerTimeString(t.time, TimeZone(identifier: "UTC")!) else { return [] }
         let hm = utc.dateComponents([.hour, .minute], from: parsed)
@@ -64,7 +62,6 @@ enum TimerSchedule {
         return occurrences(t, from: now, until: now.addingTimeInterval(8 * 86400)).first
     }
 
-    /// Local weekdays a repeating timer fires on (1 = Sunday … 7 = Saturday).
     static func localWeekdays(_ t: CommandTimerSetting) -> Set<Int> {
         let now = Date()
         let runs = occurrences(t, from: now, until: now.addingTimeInterval(7 * 86400))
@@ -72,7 +69,6 @@ enum TimerSchedule {
     }
 }
 
-/// Look of each schedulable command (ids match the TCU command ids).
 struct TimerCommandStyle {
     let icon: String
     let title: LocalizedStringKey
@@ -486,7 +482,6 @@ struct TeslaScheduleView: View {
         t.timerType = 1
         t.commandType = tpl.command
         t.isEnabled = true
-        // Local weekdays -> the UTC weekday each run falls on.
         let cal = Calendar.current
         let localDays: Set<Int> = tpl.weekdays ? [2, 3, 4, 5, 6] : [1, 2, 3, 4, 5, 6, 7]
         var utcDays = Set<Int>()
@@ -602,7 +597,6 @@ struct TeslaScheduleView: View {
     }
 }
 
-/// Seven day chips in locale order, highlighted on the days a timer fires.
 private struct WeekdayChips: View {
     let active: Set<Int>
     var dimmed = false

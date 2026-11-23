@@ -2,9 +2,7 @@
 //  TeslaChargingCostView.swift
 //  OpenCARWINGS
 //
-//  What charging costs: each session priced as home, public AC or rapid
-//  (CHAdeMO), monthly totals, cost per 100 km and a comparison with a petrol
-//  car. Prices are the user's own, stored on the device.
+//  Created by Carlos Policarpo on 23.11.2026.
 //
 
 import SwiftUI
@@ -122,7 +120,6 @@ struct TeslaChargingCostView: View {
                                   addGrid: addGrid, grid: gridEnergy, taxes: taxes)
     }
 
-    /// Elaway's monthly fee, counted once for every calendar month with home charging.
     private func subscriptionCost(_ list: [PricedSession]) -> (months: Int, cost: Double) {
         guard homeMode == 0, subscription > 0 else { return (0, 0) }
         let cal = Calendar.current
@@ -134,7 +131,6 @@ struct TeslaChargingCostView: View {
         sessions.compactMap { s in
             guard let kwh = s.addedKWh, kwh > 0.1 else { return nil }
             let k = kind(of: s)
-            // Energy from the grid is more than what reaches the pack.
             let grid = kwh * ChargingPrices.lossFactor(k == .dc ? .dc : .home)
             return PricedSession(id: "\(s.id ?? 0)-\(s.startTime.timeIntervalSince1970)", date: s.startTime, kind: k,
                                  packKWh: kwh, gridKWh: grid, cost: grid * price(k), minutes: s.minutes)

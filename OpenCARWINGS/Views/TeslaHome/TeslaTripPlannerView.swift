@@ -2,10 +2,7 @@
 //  TeslaTripPlannerView.swift
 //  OpenCARWINGS
 //
-//  Plain-language trip planner: pick a destination, see whether you need to
-//  charge, where, from what % to what %, and for how long. Uses the car's own
-//  state of charge, state of health and learned consumption, and sends the
-//  result to the car's navigation through OpenCARWINGS.
+//  Created by Carlos Policarpo on 23.11.2026.
 //
 
 import SwiftUI
@@ -746,7 +743,7 @@ struct TeslaTripPlannerView: View {
             }
         }
 
-        // The server replaces the whole list, so keep the newest 4 existing plans.
+        // server replaces the whole list (max 5)
         let existing = (car?.routePlans ?? [])
             .sorted { ($0.createdAt ?? .distantPast) < ($1.createdAt ?? .distantPast) }
             .suffix(4)

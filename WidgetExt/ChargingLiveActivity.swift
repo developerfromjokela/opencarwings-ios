@@ -2,8 +2,7 @@
 //  ChargingLiveActivity.swift
 //  WidgetExt
 //
-//  Lock screen and Dynamic Island view while the car is charging: the car
-//  with a charging bolt, %, range, time left, ready time and what it costs.
+//  Created by Carlos Policarpo on 23.11.2026.
 //
 
 import ActivityKit
@@ -73,7 +72,6 @@ private func money(_ v: Double, _ currency: String) -> String {
     v.formatted(.currency(code: currency).precision(.fractionLength(v >= 100 ? 0 : 2)))
 }
 
-/// "12,40 kr so far · ≈ 31 kr total", or the final cost when finished.
 private func costLine(_ state: ChargingActivityAttributes.ContentState, currency: String) -> String? {
     guard let soFar = state.costSoFar else { return nil }
     if state.finished {
@@ -85,7 +83,6 @@ private func costLine(_ state: ChargingActivityAttributes.ContentState, currency
     return String(format: NSLocalizedString("%@ so far · ≈ %@ total", comment: ""), money(soFar, currency), money(total, currency))
 }
 
-/// The car picture with a charging bolt badge on its corner.
 private struct CarWithBolt: View {
     var image: String
     var finished: Bool

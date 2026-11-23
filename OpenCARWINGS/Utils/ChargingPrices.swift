@@ -2,11 +2,7 @@
 //  ChargingPrices.swift
 //  OpenCARWINGS
 //
-//  The user's electricity prices, shared by the Charging costs screen and the
-//  charging Live Activity. Home charging defaults to Norgespris through an
-//  Elaway charger in a housing association: the fixed Norgespris energy price
-//  plus the per-kWh markup the board sets in Elaway (which normally covers
-//  grid rent and taxes), and Elaway's monthly subscription on top.
+//  Created by Carlos Policarpo on 23.11.2026.
 //
 
 import Foundation
@@ -36,18 +32,17 @@ enum ChargingPrices {
     enum Default {
         static let homeMode = 0
         static let homeFixed = 1.5
-        /// 40 øre/kWh + 25% VAT, the 2026 Norgespris in southern Norway.
+        // 0.40 + 25% VAT (2026)
         static let norgespris = 0.50
         static let markup = 0.70
         static let gridEnergy = 0.30
-        /// Elavgift 7.13 øre + Enova 1 øre, plus 25% VAT (2026).
+        // elavgift + Enova, incl. VAT
         static let taxes = 0.10
         static let subscription = 89.0
         static let publicAC = 3.5
         static let dc = 5.0
     }
 
-    /// Grid energy is more than what reaches the pack.
     static func lossFactor(_ kind: ChargingKind) -> Double { kind == .dc ? 1.07 : 1.12 }
 
     static func homePerKWh(mode: Int, fixed: Double, norgespris: Double, markup: Double,
@@ -90,7 +85,6 @@ enum ChargingPrices {
         return CLLocation(latitude: lat, longitude: lon)
     }
 
-    /// Home when within 300 m of the saved home (or no home saved), public otherwise.
     static func acKind(latitude: Double?, longitude: Double?) -> ChargingKind {
         guard let home = homeLocation else { return .home }
         guard let lat = latitude, let lon = longitude, lat != 0 || lon != 0 else { return .home }
@@ -103,7 +97,6 @@ enum ChargingPrices {
         return acKind(latitude: Double(car.location.lat ?? ""), longitude: Double(car.location.lon ?? ""))
     }
 
-    /// Cost of moving the pack from one SOC to another.
     static func cost(fromSoc a: Double, toSoc b: Double, packKWh: Double, kind: ChargingKind) -> Double {
         max(0, b - a) / 100 * packKWh * lossFactor(kind) * price(kind)
     }

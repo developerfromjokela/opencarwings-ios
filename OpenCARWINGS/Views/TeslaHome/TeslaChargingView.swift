@@ -2,8 +2,7 @@
 //  TeslaChargingView.swift
 //  OpenCARWINGS
 //
-//  Charge level bar, time remaining, start buttons, battery health and the
-//  most recent charging sessions from the probe (CRM) data.
+//  Created by Carlos Policarpo on 23.11.2026.
 //
 
 import SwiftUI
@@ -102,7 +101,6 @@ struct TeslaChargingView: View {
                                 ChargingShimmer().clipShape(Capsule())
                             }
                         }
-                    // 80 % marker
                     Rectangle()
                         .fill(Color.white.opacity(0.35))
                         .frame(width: 1.5, height: 26)
@@ -253,7 +251,6 @@ struct TeslaChargingView: View {
     }
 }
 
-/// Soft light sweeping across the charge bar while charging.
 private struct ChargingShimmer: View {
     @State private var phase: CGFloat = -1
 

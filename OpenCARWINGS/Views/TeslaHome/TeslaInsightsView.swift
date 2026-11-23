@@ -2,10 +2,7 @@
 //  TeslaInsightsView.swift
 //  OpenCARWINGS
 //
-//  Driving insights dashboard built from the CARWINGS probe data: period
-//  totals, trends, efficiency vs temperature, energy use, driving style,
-//  charging, battery health and a sortable trip table, plus the lifetime and
-//  month-by-month figures the server computes.
+//  Created by Carlos Policarpo on 23.11.2026.
 //
 
 import SwiftUI
@@ -361,7 +358,6 @@ struct TeslaInsightsView: View {
         }
     }
 
-    /// "Cold trips use X% more energy" when both groups have enough trips.
     private var coldPenalty: Double? {
         let cold = trips.filter { ($0.outsideTemp ?? 99) < 5 && ($0.distance ?? 0) >= 2 }
         let warm = trips.filter { ($0.outsideTemp ?? -99) > 15 && ($0.distance ?? 0) >= 2 }
@@ -519,7 +515,6 @@ struct TeslaInsightsView: View {
         var counts = Array(repeating: 0, count: 7)
         for t in trips { counts[cal.component(.weekday, from: t.startTs) - 1] += 1 }
         let symbols = cal.shortWeekdaySymbols
-        // Start the week on the locale's first weekday.
         return (0..<7).map { i in
             let idx = (cal.firstWeekday - 1 + i) % 7
             return CountPoint(id: symbols[idx], order: i, count: counts[idx])

@@ -2,8 +2,7 @@
 //  ProbeData.swift
 //  OpenCARWINGS
 //
-//  Loading and aggregating CARWINGS probe data (trips, charging sessions,
-//  GPS track points) for the Insights, Service and trip detail screens.
+//  Created by Carlos Policarpo on 23.11.2026.
 //
 
 import Foundation
@@ -14,8 +13,6 @@ import Get
 // MARK: - Loading
 
 enum ProbeLoader {
-    /// Trips newest first, following pagination until `since` is passed or
-    /// `maxPages` pages have been read. `complete` is false when pages were left.
     @MainActor
     static func trips(_ session: SessionBindings, vin: String, since: Date?, maxPages: Int = 10) async throws -> (trips: [CRMTrip], complete: Bool) {
         let endpoint = Paths.api.car.vin(vin).probe.trips
@@ -58,7 +55,6 @@ enum ProbeLoader {
         return all.sorted { $0.startTime > $1.startTime }
     }
 
-    /// GPS track points recorded between two instants.
     @MainActor
     static func track(_ session: SessionBindings, vin: String, from start: Date, to end: Date) async throws -> [CRMDistanceRecord] {
         let formatter = ISO8601DateFormatter()
@@ -73,7 +69,6 @@ enum ProbeLoader {
 
 // MARK: - Units
 
-/// Distance in the user's unit (km or mi) for chart values.
 func distanceValue(_ km: Double) -> Double { usingMile() ? km / 1.609344 : km }
 func distanceUnit() -> String { usingMile() ? "mi" : "km" }
 func efficiencyValue(_ whPerKm: Double) -> Double { usingMile() ? whPerKm * 1.609344 : whPerKm }
@@ -81,7 +76,6 @@ func efficiencyValue(_ whPerKm: Double) -> Double { usingMile() ? whPerKm * 1.60
 // MARK: - Trip helpers
 
 extension CRMTrip {
-    /// Energy taken from the pack, from Wh counters or GIDs as a fallback.
     var usedKWh: Double? {
         if let s = whEnergyStart, let e = whEnergyEnd, s > 0, e > 0 { return max(0, (s - e) / 1000) }
         if let s = bdaEnergyContentStart, let e = bdaEnergyContentEnd, s > 0, e > 0 { return max(0, Double(s - e) * 80 / 1000) }
@@ -98,7 +92,6 @@ extension CRMTrip {
         return kwh * 1000 / d
     }
 
-    /// Mean outside temperature, ignoring sensor sentinel values.
     var outsideTemp: Double? {
         let valid = [outsideTempStart, outsideTempEnd].compactMap { $0 }.filter { $0 > -40 && $0 < 60 }
         guard !valid.isEmpty else { return nil }
@@ -139,13 +132,11 @@ struct TripTotals {
         }
     }
 
-    /// Only trips that reported energy count towards efficiency.
     var whPerKm: Double? { kmWithEnergy > 1 ? kwh * 1000 / kmWithEnergy : nil }
 }
 
 // MARK: - Shared chart pieces
 
-/// Coloured dot + name + value, for legends and breakdown lists.
 struct LegendRow: View {
     var color: Color
     var title: LocalizedStringKey
@@ -161,7 +152,6 @@ struct LegendRow: View {
     }
 }
 
-/// Horizontal share bar split into coloured parts with 2px gaps.
 struct ShareBar: View {
     struct Part: Identifiable {
         let id: String

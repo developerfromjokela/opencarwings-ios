@@ -2,10 +2,7 @@
 //  RoutePlanner.swift
 //  OpenCARWINGS
 //
-//  Trip planning for the LEAF / e-NV200: compatible chargers from Open Charge
-//  Map, a consumption model learned from the car's own trips, and a simple
-//  stop planner that says where to charge, from what % to what %, and for how
-//  long.
+//  Created by Carlos Policarpo on 23.11.2026.
 //
 
 import Foundation
@@ -22,9 +19,7 @@ struct EVCharger: Identifiable, Hashable {
     let operatorName: String?
     let latitude: Double
     let longitude: Double
-    /// Best CHAdeMO power, nil when the site has no CHAdeMO.
     let dcKW: Double?
-    /// Best AC power on a connector this car can use, nil when none.
     let acKW: Double?
     let dcCount: Int
     let acCount: Int
@@ -75,29 +70,22 @@ enum ChargerError: LocalizedError {
 }
 
 enum ChargerService {
-    // Open Charge Map connection type IDs.
     static let chademo = 2
     static let type1 = 1
     static let type2Socket = 25
     static let type2Tethered = 1036
 
-    /// Cars with a Type 2 inlet (ZE1 LEAF, 40 kWh e-NV200) can use tethered
-    /// Type 2 cables; the older Type 1 cars need a socket and their own cable,
-    /// or a tethered Type 1 plug.
     static func acTypes(for car: Car?) -> [Int] {
         if car?.tcuVer == "TCU033" { return [type2Socket, type2Tethered] }
         return [type2Socket, type1]
     }
 
-    /// Chargers within `corridorKm` of the route, found by querying points
-    /// spaced along it. Results are merged by site ID.
     static func chargers(along route: [CLLocationCoordinate2D], cumKm: [Double], key: String,
                          includeAC: Bool, acTypes: [Int], corridorKm: Double = 15) async throws -> [EVCharger] {
         let trimmed = key.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { throw ChargerError.missingKey }
         guard let total = cumKm.last, !route.isEmpty else { return [] }
 
-        // Sample points every ~25 km (always including both ends).
         let spacing = 25.0
         var samples: [CLLocationCoordinate2D] = []
         var nextKm = 0.0
@@ -110,7 +98,7 @@ enum ChargerService {
         let types = [chademo] + (includeAC ? acTypes : [])
         var byID: [Int: EVCharger] = [:]
 
-        // A few requests at a time to stay polite with the free API.
+        // OCM is a free API, keep it to a few requests at a time
         let batchSize = 4
         var index = 0
         while index < samples.count {
@@ -159,7 +147,7 @@ enum ChargerService {
     private static func convert(_ p: OCMPoi, acTypes: [Int]) -> EVCharger? {
         guard let lat = p.AddressInfo?.Latitude, let lon = p.AddressInfo?.Longitude else { return nil }
         let conns = p.Connections ?? []
-        // Status 100+ in OCM means not operational / removed.
+        // 100+ = not operational / removed
         let usable = conns.filter { ($0.StatusTypeID ?? 0) < 100 }
         let dc = usable.filter { $0.ConnectionTypeID == chademo }
         let ac = usable.filter { acTypes.contains($0.ConnectionTypeID ?? -1) }
@@ -193,7 +181,6 @@ struct RouteGeometry {
     init(polyline: MKPolyline) {
         var pts = [CLLocationCoordinate2D](repeating: kCLLocationCoordinate2DInvalid, count: polyline.pointCount)
         polyline.getCoordinates(&pts, range: NSRange(location: 0, length: polyline.pointCount))
-        // Thin very dense polylines to roughly one point per 100 m.
         var kept: [CLLocationCoordinate2D] = []
         var cum: [Double] = []
         var total = 0.0
@@ -210,7 +197,6 @@ struct RouteGeometry {
         cumKm = cum
     }
 
-    /// Fast equirectangular distance in km; plenty accurate at these scales.
     static func km(_ a: CLLocationCoordinate2D, _ b: CLLocationCoordinate2D) -> Double {
         let r = 6371.0
         let lat1 = a.latitude * .pi / 180, lat2 = b.latitude * .pi / 180
@@ -219,7 +205,6 @@ struct RouteGeometry {
         return sqrt(x * x + y * y) * r
     }
 
-    /// Distance along the route of the closest point, and how far off it is.
     func project(_ p: CLLocationCoordinate2D) -> (alongKm: Double, offKm: Double) {
         var best = Double.greatestFiniteMagnitude
         var along = 0.0
@@ -239,7 +224,6 @@ struct RouteGeometry {
 struct RouteCharger: Identifiable {
     let charger: EVCharger
     let alongKm: Double
-    /// Straight-line distance from the route; the detour is counted both ways.
     let offKm: Double
     var id: Int { charger.id }
     var detourKm: Double { offKm * 2 * 1.3 }
@@ -250,10 +234,8 @@ struct RouteCharger: Identifiable {
 struct ConsumptionModel {
     enum Source { case history, typical }
 
-    /// Wh/km at `refSpeed`.
     var baseWhPerKm: Double
     var refSpeed: Double
-    /// Extra Wh/km for every km/h above the reference speed.
     var slope: Double
     var tripCount: Int
     var source: Source
@@ -269,8 +251,6 @@ struct ConsumptionModel {
         return ConsumptionModel(baseWhPerKm: van ? 195 : 160, refSpeed: 60, slope: 1.0, tripCount: 0, source: .typical)
     }
 
-    /// Learn from the car's own trips: distance-weighted average efficiency,
-    /// and a speed slope when there is enough spread in trip speeds.
     static func learn(from trips: [CRMTrip], car: Car?) -> ConsumptionModel {
         struct Sample { let km: Double; let wh: Double; let speed: Double }
         let samples: [Sample] = trips.compactMap { t in
@@ -320,7 +300,6 @@ struct PlanStop: Identifiable {
     let addedKWh: Double
     let usesDC: Bool
     let powerKW: Double
-    /// Driving time from the previous stop (or start) to here.
     let driveMinutes: Double
     let legKm: Double
 }
@@ -340,14 +319,12 @@ struct TripPlan {
     var driveMinutes: Double = 0
     var chargeMinutes: Double { stops.reduce(0) { $0 + $1.minutes } }
     var profile: [SocPoint] = []
-    /// Set when the destination can't be reached: where the battery would hit
-    /// the reserve, and whether that's because no charger was in range.
     var stuckAtKm: Double? = nil
     var reachable: Bool { arrivalSoc != nil }
 }
 
 enum TripPlanner {
-    /// Pack-side charging power for a LEAF on CHAdeMO by state of charge.
+    // rough LEAF CHAdeMO curve, kW at the pack
     static func dcCurve(_ soc: Double) -> Double {
         switch soc {
         case ..<50: return 44
@@ -412,7 +389,6 @@ enum TripPlanner {
             }
             let dc = candidates.filter { $0.charger.isDC }
             let pool = dc.isEmpty ? candidates.filter { $0.charger.acKW != nil } : dc
-            // Go as far as possible, but avoid long detours and very slow sites.
             func score(_ c: RouteCharger) -> Double {
                 let kw = c.charger.isDC ? (c.charger.dcKW ?? 50) : (c.charger.acKW ?? 7)
                 return c.alongKm - c.detourKm * 3 + min(kw, 50) / 10

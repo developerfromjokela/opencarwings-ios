@@ -2,9 +2,7 @@
 //  TeslaServiceView.swift
 //  OpenCARWINGS
 //
-//  Service overview for every TCU type: health status, tyre pressures and
-//  their trend, battery degradation (SOH, resistance, cell spread), fault
-//  codes (live and history), ABS events and TCU / software details.
+//  Created by Carlos Policarpo on 23.11.2026.
 //
 
 import SwiftUI
@@ -140,7 +138,6 @@ struct TeslaServiceView: View {
 
     private func tyreValue(kpa: Double) -> Double { usingMile() ? kpa * 0.1450377377 : kpa / 100 }
 
-    /// Current pressures in kPa: live health data on Ficosa TCUs, otherwise the last trip.
     private var currentTyres: [Double]? {
         if let h = car?.vehHealth, let fl = h.tpmsFl, let fr = h.tpmsFr, let rl = h.tpmsRl, let rr = h.tpmsRr,
            fl + fr + rl + rr > 0 {
@@ -521,7 +518,6 @@ private extension String {
     var nonEmpty: String? { isEmpty ? nil : self }
 }
 
-/// Readable text for the free-form probe records.
 func describe(_ v: AnyJSON) -> String {
     switch v {
     case .string(let s): return s

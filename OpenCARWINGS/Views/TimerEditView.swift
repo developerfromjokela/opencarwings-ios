@@ -16,7 +16,6 @@ struct TimerEditView: View {
     @Binding var car: Car?
     
     let timer: CommandTimerSetting?
-    /// Pre-filled values for a new timer (used by the schedule templates).
     var preset: CommandTimerSetting? = nil
     @State private var timerName: String = ""
     @State private var timerEnabled = true

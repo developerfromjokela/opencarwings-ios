@@ -2,7 +2,7 @@
 //  TeslaTheme.swift
 //  OpenCARWINGS
 //
-//  Shared look for the Tesla-style screens: colours, tiles, haptics, helpers.
+//  Created by Carlos Policarpo on 23.11.2026.
 //
 
 import SwiftUI
@@ -18,22 +18,20 @@ enum TeslaTheme {
     static let hairline = Color.white.opacity(0.08)
     static let secondary = Color.white.opacity(0.55)
     static let tertiary = Color.white.opacity(0.32)
-    static let active = Color(red: 0.24, green: 0.52, blue: 1.0)   // "on" blue
+    static let active = Color(red: 0.24, green: 0.52, blue: 1.0)
     static let charging = Color(red: 0.20, green: 0.84, blue: 0.42)
     static let warning = Color(red: 1.0, green: 0.27, blue: 0.23)
     static let climateHot = Color(red: 1.0, green: 0.45, blue: 0.20)
 
-    /// Categorical chart colours, stepped for a dark surface. Always assign in this
-    /// order and keep a colour on the same entity across charts.
     static let series: [Color] = [
-        Color(hex: 0x3987E5), // blue
-        Color(hex: 0xD95926), // orange
-        Color(hex: 0x199E70), // aqua
-        Color(hex: 0xC98500), // yellow
-        Color(hex: 0xD55181), // magenta
-        Color(hex: 0x0CA30C), // green
-        Color(hex: 0x9085E9), // violet
-        Color(hex: 0xE66767), // red
+        Color(hex: 0x3987E5),
+        Color(hex: 0xD95926),
+        Color(hex: 0x199E70),
+        Color(hex: 0xC98500),
+        Color(hex: 0xD55181),
+        Color(hex: 0x0CA30C),
+        Color(hex: 0x9085E9),
+        Color(hex: 0xE66767),
     ]
     static let statusGood = Color(hex: 0x0CA30C)
     static let statusWarning = Color(hex: 0xFAB219)
@@ -87,7 +85,6 @@ struct TeslaSectionTitle: View {
     }
 }
 
-/// Big number + small unit + caption, used on stat cards.
 struct TeslaMetric: View {
     var value: String
     var caption: LocalizedStringKey
@@ -114,7 +111,6 @@ struct TeslaMetric: View {
     }
 }
 
-/// Square control tile (Controls screen).
 struct TeslaControlTile: View {
     var icon: String
     var title: LocalizedStringKey
@@ -193,7 +189,6 @@ extension Car {
         isCommandRequested == true && commands.contains(commandType ?? -1)
     }
 
-    /// Minutes until charged, choosing the best estimate the TCU reports.
     var chargeMinutesLeft: Int? {
         let invalid: Set<Int> = [2047, 4097]
         var estimate: Int? = nil
@@ -203,7 +198,7 @@ extension Car {
         return estimate
     }
 
-    /// Usable pack capacity in kWh (80 Wh per GID, scaled by state of health).
+    // 80 Wh per GID
     var packKWh: Double {
         let newWh = Double((evInfo.maxGids ?? 0) * 80)
         return newWh * Double(evInfo.soh ?? 0) / 100.0 / 1000.0
@@ -238,7 +233,6 @@ func formatMinutes(_ minutes: Int) -> String {
     return m == 0 ? "\(h) h" : "\(h) h \(m) min"
 }
 
-/// Long durations (lifetime totals) as whole hours, e.g. "1,284 h".
 func formatHours(_ seconds: Int?) -> String {
     guard let seconds else { return "–" }
     if seconds < 3600 { return "\(seconds / 60) min" }
