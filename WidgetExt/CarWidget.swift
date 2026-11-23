@@ -119,8 +119,9 @@ struct Provider: AppIntentTimelineProvider {
                     km = Int(correctUnits(Measurement(value: Double(carInfo.evInfo.rangeAcoff ?? 0), unit: UnitLength.kilometers)).value)
                 }
             }
-            let entry = CarChargeEntry(date: Date(), chargePercentage: (carInfo.evInfo.socDisplay ?? carInfo.evInfo.soc) ?? 0.0, carName: carInfo.nickname ?? carInfo.vin,
+            var entry = CarChargeEntry(date: Date(), chargePercentage: (carInfo.evInfo.socDisplay ?? carInfo.evInfo.soc) ?? 0.0, carName: carInfo.nickname ?? carInfo.vin,
                                        carType: carInfo.color?.rawValue.starts(with: "l2_") == true ? "LeafZE1" : "Leaf",dispMode: configuration.rangeDisplay, bars: carInfo.evInfo.chargeBars ?? 0, unit: units, range: "\(km)", isCharging: carInfo.evInfo.isCharging ?? carInfo.evInfo.isQuickCharging ?? false)
+            entry.fill(from: carInfo)
             
             return entry
         } catch {
@@ -147,10 +148,11 @@ struct Provider: AppIntentTimelineProvider {
                     km = Int(correctUnits(Measurement(value: Double(carInfo.evInfo.rangeAcoff ?? 0), unit: UnitLength.kilometers)).value)
                 }
             }
-            let entry = CarChargeEntry(date: Date(), chargePercentage: (carInfo.evInfo.socDisplay ?? carInfo.evInfo.soc) ?? 0.0, carName: carInfo.nickname ?? carInfo.vin,
+            var entry = CarChargeEntry(date: Date(), chargePercentage: (carInfo.evInfo.socDisplay ?? carInfo.evInfo.soc) ?? 0.0, carName: carInfo.nickname ?? carInfo.vin,
                                        carType: carInfo.color?.rawValue.starts(with: "l2_") == true ? "LeafZE1" : "Leaf",dispMode: configuration.rangeDisplay, bars: carInfo.evInfo.chargeBars ?? 0, unit: units, range: "\(km)", isCharging: carInfo.evInfo.isCharging ?? carInfo.evInfo.isQuickCharging ?? false)
+            entry.fill(from: carInfo)
             
-            let nextRefresh = Calendar.current.date(byAdding: .minute, value: 60, to: Date())!
+            let nextRefresh = Calendar.current.date(byAdding: .minute, value: entry.isCharging ? 15 : 30, to: Date())!
             return Timeline(entries: [entry], policy: .after(nextRefresh))
         } catch {
             let entry = CarChargeEntry(date: Date(), chargePercentage: 0.0, carName: selectedCar.name, carType: selectedCar.id.contains("ZE1") == true ? "LeafZE1" : "Leaf", dispMode: configuration.rangeDisplay, bars: 0, unit: units, range: "--", isCharging: false)
@@ -193,6 +195,13 @@ struct CarChargeEntry: TimelineEntry {
     var unit: String
     var range: String
     var isCharging: Bool
+    var vin: String = ""
+    var isQuick: Bool = false
+    var pluggedIn: Bool = false
+    var climateOn: Bool = false
+    var rangeKm: Int? = nil
+    var minutesLeft: Int? = nil
+    var updated: Date? = nil
 }
 
 struct CarChargeWidgetEntryView: View {
@@ -267,11 +276,18 @@ struct CarChargeWidget: Widget {
             intent: SelectCarIntent.self,
             provider: Provider()
         ) { entry in
-            CarChargeWidgetEntryView(entry: entry)
+            CarWidgetRouter(entry: entry)
+                .containerBackground(for: .widget) {
+                    LinearGradient(colors: [Color(white: 0.13), Color.black], startPoint: .top, endPoint: .bottom)
+                }
         }
-        .configurationDisplayName("EV Battery")
-        .description("Shows selected car's battery information.")
+        .configurationDisplayName("Carlos Nissan")
+        .description("Battery, range and charging status. The medium size has climate and refresh buttons.")
         .supportedFamilies([
+            .systemSmall,
+            .systemMedium,
+            .accessoryCircular,
+            .accessoryInline,
             .accessoryRectangular
         ])
     }

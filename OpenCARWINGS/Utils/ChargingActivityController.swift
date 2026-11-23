@@ -29,12 +29,18 @@ enum ChargingActivityController {
             if let current {
                 Task { await current.update(content) }
             } else {
-                let attributes = ChargingActivityAttributes(carName: car.nickname ?? car.modelName, vin: car.vin)
+                let image = car.color?.rawValue.starts(with: "l2_") == true || car.tcuVer == "TCU033" ? "LeafZE1" : "Leaf"
+                let attributes = ChargingActivityAttributes(carName: car.nickname ?? car.modelName, vin: car.vin,
+                                                            carImage: image, currency: ChargingPrices.currency)
                 _ = try? Activity.request(attributes: attributes, content: content, pushType: nil)
             }
         } else if let current {
             var state = current.content.state
             state.soc = car.socValue
+            state.costSoFar = ChargingPrices.cost(fromSoc: state.startSoc, toSoc: car.socValue,
+                                                  packKWh: car.packKWh > 1 ? car.packKWh : 20,
+                                                  kind: state.isQuick ? .dc : ChargingPrices.kind(for: car))
+            state.costTotal = state.costSoFar
             state.finished = true
             state.endDate = nil
             state.updatedAt = Date()
@@ -63,8 +69,15 @@ enum ChargingActivityController {
         // Keep the previous estimate if the new one is already in the past.
         if let e = end, e < Date(), let prev = previous?.endDate, prev > Date() { end = prev }
 
+        let startSoc = min(previous?.startSoc ?? soc, soc)
+        let pack = car.packKWh > 1 ? car.packKWh : 20
+        let kind = ChargingPrices.kind(for: car)
+        let soFar = ChargingPrices.cost(fromSoc: startSoc, toSoc: soc, packKWh: pack, kind: kind)
+        let total = ChargingPrices.cost(fromSoc: startSoc, toSoc: max(target, soc), packKWh: pack, kind: kind)
+
         return ChargingActivityAttributes.ContentState(
-            soc: soc, targetSoc: target, isQuick: quick, endDate: end,
-            rangeKm: car.evInfo.rangeAcoff, updatedAt: updated, finished: false)
+            soc: soc, startSoc: startSoc, targetSoc: target, isQuick: quick, endDate: end,
+            rangeKm: car.evInfo.rangeAcoff, updatedAt: updated, finished: false,
+            costSoFar: soFar, costTotal: total)
     }
 }

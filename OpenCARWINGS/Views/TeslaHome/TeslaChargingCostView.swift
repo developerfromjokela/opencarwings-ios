@@ -18,13 +18,20 @@ struct TeslaChargingCostView: View {
     @Binding var serverUrl: String
     @Binding var car: RestAPI.Car?
 
-    @AppStorage("cost.home") private var homePrice = 1.5
-    @AppStorage("cost.publicAC") private var publicACPrice = 3.5
-    @AppStorage("cost.dc") private var dcPrice = 5.0
+    @AppStorage(ChargingPrices.Key.homeMode) private var homeMode = ChargingPrices.Default.homeMode
+    @AppStorage(ChargingPrices.Key.homeFixed) private var homeFixed = ChargingPrices.Default.homeFixed
+    @AppStorage(ChargingPrices.Key.norgespris) private var norgespris = ChargingPrices.Default.norgespris
+    @AppStorage(ChargingPrices.Key.markup) private var markup = ChargingPrices.Default.markup
+    @AppStorage(ChargingPrices.Key.addGrid) private var addGrid = false
+    @AppStorage(ChargingPrices.Key.gridEnergy) private var gridEnergy = ChargingPrices.Default.gridEnergy
+    @AppStorage(ChargingPrices.Key.taxes) private var taxes = ChargingPrices.Default.taxes
+    @AppStorage(ChargingPrices.Key.subscription) private var subscription = ChargingPrices.Default.subscription
+    @AppStorage(ChargingPrices.Key.publicAC) private var publicACPrice = ChargingPrices.Default.publicAC
+    @AppStorage(ChargingPrices.Key.dc) private var dcPrice = ChargingPrices.Default.dc
     @AppStorage("cost.petrolPrice") private var petrolPrice = 21.0
     @AppStorage("cost.petrolUse") private var petrolUse = 6.5
-    @AppStorage("cost.homeLat") private var homeLat = 0.0
-    @AppStorage("cost.homeLon") private var homeLon = 0.0
+    @AppStorage(ChargingPrices.Key.homeLat) private var homeLat = 0.0
+    @AppStorage(ChargingPrices.Key.homeLon) private var homeLon = 0.0
 
     @State private var sessions: [CRMChargeHistory] = []
     @State private var trips: [CRMTrip] = []
@@ -104,10 +111,23 @@ struct TeslaChargingCostView: View {
 
     private func price(_ k: Kind) -> Double {
         switch k {
-        case .home: return homePrice
+        case .home: return homePerKWh
         case .publicAC: return publicACPrice
         case .dc: return dcPrice
         }
+    }
+
+    private var homePerKWh: Double {
+        ChargingPrices.homePerKWh(mode: homeMode, fixed: homeFixed, norgespris: norgespris, markup: markup,
+                                  addGrid: addGrid, grid: gridEnergy, taxes: taxes)
+    }
+
+    /// Elaway's monthly fee, counted once for every calendar month with home charging.
+    private func subscriptionCost(_ list: [PricedSession]) -> (months: Int, cost: Double) {
+        guard homeMode == 0, subscription > 0 else { return (0, 0) }
+        let cal = Calendar.current
+        let months = Set(list.filter { $0.kind == .home }.map { cal.dateComponents([.year, .month], from: $0.date) })
+        return (months.count, Double(months.count) * subscription)
     }
 
     private var priced: [PricedSession] {
@@ -115,7 +135,7 @@ struct TeslaChargingCostView: View {
             guard let kwh = s.addedKWh, kwh > 0.1 else { return nil }
             let k = kind(of: s)
             // Energy from the grid is more than what reaches the pack.
-            let grid = kwh * (k == .dc ? 1.07 : 1.12)
+            let grid = kwh * ChargingPrices.lossFactor(k == .dc ? .dc : .home)
             return PricedSession(id: "\(s.id ?? 0)-\(s.startTime.timeIntervalSince1970)", date: s.startTime, kind: k,
                                  packKWh: kwh, gridKWh: grid, cost: grid * price(k), minutes: s.minutes)
         }
@@ -129,7 +149,8 @@ struct TeslaChargingCostView: View {
 
     var body: some View {
         let list = priced
-        let totalCost = list.reduce(0) { $0 + $1.cost }
+        let sub = subscriptionCost(list)
+        let totalCost = list.reduce(0) { $0 + $1.cost } + sub.cost
         let totalKWh = list.reduce(0) { $0 + $1.gridKWh }
         let km = TripTotals(trips).km
 
@@ -156,7 +177,7 @@ struct TeslaChargingCostView: View {
                     summarySection(list, totalCost: totalCost, totalKWh: totalKWh, km: km)
                     petrolSection(totalCost: totalCost, km: km)
                     chartSection(list)
-                    breakdownSection(list, totalCost: totalCost)
+                    breakdownSection(list, totalCost: totalCost, subscription: sub)
                     tableSection(list)
                 }
                 pricesSection
@@ -284,7 +305,7 @@ struct TeslaChargingCostView: View {
         }
     }
 
-    private func breakdownSection(_ list: [PricedSession], totalCost: Double) -> some View {
+    private func breakdownSection(_ list: [PricedSession], totalCost: Double, subscription sub: (months: Int, cost: Double)) -> some View {
         let rows: [KindRow] = Kind.allCases.compactMap { k in
             let part = list.filter { $0.kind == k }
             guard !part.isEmpty else { return nil }
@@ -310,6 +331,18 @@ struct TeslaChargingCostView: View {
                                 Text("\(Int((r.cost / max(totalCost, 0.01) * 100).rounded()))%")
                                     .font(.caption.monospacedDigit()).foregroundStyle(TeslaTheme.secondary)
                             }
+                        }
+                    }
+                    if sub.cost > 0 {
+                        HStack(spacing: 8) {
+                            RoundedRectangle(cornerRadius: 2).fill(TeslaTheme.series[3]).frame(width: 10, height: 10)
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text("Elaway subscription").font(.subheadline)
+                                Text(String(format: NSLocalizedString("%d month(s) × %@", comment: ""), sub.months, money(subscription)))
+                                    .font(.caption).foregroundStyle(TeslaTheme.secondary)
+                            }
+                            Spacer()
+                            Text(money(sub.cost)).font(.subheadline.monospacedDigit())
                         }
                     }
                     if !hasHome {
@@ -376,7 +409,8 @@ struct TeslaChargingCostView: View {
             TeslaSectionTitle(text: "Prices")
             TeslaCard {
                 VStack(alignment: .leading, spacing: 12) {
-                    priceField("Home, per kWh", value: $homePrice)
+                    homePricing
+                    Divider().overlay(TeslaTheme.hairline)
                     priceField("Public AC, per kWh", value: $publicACPrice)
                     priceField("Rapid CHAdeMO, per kWh", value: $dcPrice)
                     Divider().overlay(TeslaTheme.hairline)
@@ -402,6 +436,44 @@ struct TeslaChargingCostView: View {
                         .tint(.white)
                     }
                 }
+            }
+        }
+    }
+
+    private var homePricing: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Picker("Home charging", selection: $homeMode) {
+                Text("Norgespris + Elaway").tag(0)
+                Text("Fixed price").tag(1)
+            }
+            .pickerStyle(.segmented)
+            if homeMode == 1 {
+                priceField("Home, per kWh", value: $homeFixed)
+            } else {
+                priceField("Norgespris incl. VAT, per kWh", value: $norgespris)
+                priceField("Elaway markup, per kWh", value: $markup)
+                Toggle(isOn: $addGrid) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Add grid rent and taxes").font(.subheadline)
+                        Text("Turn on only if your Elaway price doesn't already include them")
+                            .font(.caption).foregroundStyle(TeslaTheme.secondary)
+                    }
+                }
+                .tint(TeslaTheme.active)
+                if addGrid {
+                    priceField("Grid rent (energiledd), per kWh", value: $gridEnergy)
+                    priceField("Elavgift + Enova incl. VAT, per kWh", value: $taxes)
+                }
+                priceField("Elaway subscription, per month", value: $subscription)
+                HStack {
+                    Text("Home price").font(.subheadline.weight(.semibold))
+                    Spacer()
+                    Text(String(format: NSLocalizedString("%@ per kWh", comment: ""), money(homePerKWh)))
+                        .font(.subheadline.weight(.semibold).monospacedDigit())
+                }
+                Text("Norgespris is 40 øre/kWh + 25% VAT (50 øre) in 2026; without VAT in Nord-Norge. Your housing association sets the Elaway markup – it's shown in the Elaway app and on your invoice.")
+                    .font(.caption)
+                    .foregroundStyle(TeslaTheme.secondary)
             }
         }
     }

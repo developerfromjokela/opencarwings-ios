@@ -2,7 +2,8 @@
 //  ChargingLiveActivity.swift
 //  WidgetExt
 //
-//  Lock screen and Dynamic Island view while the car is charging.
+//  Lock screen and Dynamic Island view while the car is charging: the car
+//  with a charging bolt, %, range, time left, ready time and what it costs.
 //
 
 import ActivityKit
@@ -20,27 +21,28 @@ struct ChargingLiveActivity: Widget {
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    HStack(spacing: 6) {
-                        Image(systemName: context.state.finished ? "checkmark.circle.fill" : "bolt.fill")
-                            .foregroundStyle(chargeGreen)
-                        Text("\(Int(context.state.soc))%")
-                            .font(.title2.weight(.semibold).monospacedDigit())
-                    }
-                    .padding(.leading, 4)
+                    CarWithBolt(image: context.attributes.carImage, finished: context.state.finished, height: 44)
+                        .padding(.leading, 4)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    RemainingText(state: context.state)
-                        .font(.title3.weight(.medium).monospacedDigit())
-                        .multilineTextAlignment(.trailing)
-                        .padding(.trailing, 4)
+                    VStack(alignment: .trailing, spacing: 0) {
+                        Text("\(Int(context.state.soc))%")
+                            .font(.title2.weight(.semibold).monospacedDigit())
+                        RemainingText(state: context.state)
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                    }
+                    .padding(.trailing, 4)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     VStack(spacing: 6) {
                         SocBar(soc: context.state.soc, target: context.state.targetSoc)
                         HStack {
-                            Text(context.attributes.carName)
-                            Spacer()
                             Text(subtitle(context.state))
+                            Spacer()
+                            if let cost = costLine(context.state, currency: context.attributes.currency) {
+                                Text(cost)
+                            }
                         }
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -48,7 +50,7 @@ struct ChargingLiveActivity: Widget {
                     .padding(.horizontal, 4)
                 }
             } compactLeading: {
-                Image(systemName: "bolt.fill").foregroundStyle(chargeGreen)
+                CarWithBolt(image: context.attributes.carImage, finished: context.state.finished, height: 20)
             } compactTrailing: {
                 Text("\(Int(context.state.soc))%")
                     .monospacedDigit()
@@ -65,6 +67,41 @@ private func subtitle(_ state: ChargingActivityAttributes.ContentState) -> Strin
     if state.finished { return NSLocalizedString("Charging stopped", comment: "") }
     let kind = state.isQuick ? NSLocalizedString("Quick charging", comment: "") : NSLocalizedString("Charging", comment: "")
     return String(format: NSLocalizedString("%@ to %d%%", comment: ""), kind, Int(state.targetSoc))
+}
+
+private func money(_ v: Double, _ currency: String) -> String {
+    v.formatted(.currency(code: currency).precision(.fractionLength(v >= 100 ? 0 : 2)))
+}
+
+/// "12,40 kr so far · ≈ 31 kr total", or the final cost when finished.
+private func costLine(_ state: ChargingActivityAttributes.ContentState, currency: String) -> String? {
+    guard let soFar = state.costSoFar else { return nil }
+    if state.finished {
+        return String(format: NSLocalizedString("Cost %@", comment: ""), money(soFar, currency))
+    }
+    guard let total = state.costTotal, total > soFar + 0.5 else {
+        return String(format: NSLocalizedString("%@ so far", comment: ""), money(soFar, currency))
+    }
+    return String(format: NSLocalizedString("%@ so far · ≈ %@ total", comment: ""), money(soFar, currency), money(total, currency))
+}
+
+/// The car picture with a charging bolt badge on its corner.
+private struct CarWithBolt: View {
+    var image: String
+    var finished: Bool
+    var height: CGFloat
+
+    var body: some View {
+        HStack(alignment: .center, spacing: height * 0.15) {
+            Image(image)
+                .resizable()
+                .scaledToFit()
+                .frame(height: height)
+            Image(systemName: finished ? "checkmark.circle.fill" : "bolt.fill")
+                .font(.system(size: height * 0.62, weight: .bold))
+                .foregroundStyle(chargeGreen)
+        }
+    }
 }
 
 private struct RemainingText: View {
@@ -108,11 +145,11 @@ private struct ChargingLockScreenView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline) {
-                Image(systemName: state.finished ? "checkmark.circle.fill" : "bolt.car.fill")
-                    .foregroundStyle(chargeGreen)
+            HStack(alignment: .center) {
+                CarWithBolt(image: attributes.carImage, finished: state.finished, height: 44)
                 Text(attributes.carName)
                     .font(.headline)
+                    .lineLimit(1)
                 Spacer()
                 Text(subtitle(state))
                     .font(.caption)
@@ -139,10 +176,17 @@ private struct ChargingLockScreenView: View {
                 }
             }
             SocBar(soc: state.soc, target: state.targetSoc)
-            Text(String(format: NSLocalizedString("Updated %@", comment: ""),
-                        state.updatedAt.formatted(date: .omitted, time: .shortened)))
-                .font(.caption2)
-                .foregroundStyle(.tertiary)
+            HStack {
+                if let cost = costLine(state, currency: attributes.currency) {
+                    Label(cost, systemImage: "creditcard")
+                        .font(.caption.weight(.medium))
+                }
+                Spacer()
+                Text(String(format: NSLocalizedString("Updated %@", comment: ""),
+                            state.updatedAt.formatted(date: .omitted, time: .shortened)))
+                    .font(.caption2)
+                    .foregroundStyle(.tertiary)
+            }
         }
         .padding(16)
         .foregroundStyle(.white)
