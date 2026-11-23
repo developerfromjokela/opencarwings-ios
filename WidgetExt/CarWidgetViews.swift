@@ -98,6 +98,7 @@ private struct SmallCarWidget: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .top) {
                 Image(entry.carType)
+                    .renderingMode(.template)
                     .resizable()
                     .scaledToFit()
                     .frame(height: 38)
@@ -144,6 +145,7 @@ private struct MediumCarWidget: View {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 6) {
                     Image(entry.carType)
+                        .renderingMode(.template)
                         .resizable()
                         .scaledToFit()
                         .frame(height: 26)

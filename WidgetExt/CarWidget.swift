@@ -217,6 +217,7 @@ struct CarChargeWidgetEntryView: View {
                     // Top section with icon and percentage
                     HStack(spacing: 6) {
                         Image(entry.carType)
+                            .renderingMode(.template)
                             .resizable()
                             .scaledToFit()
                             .frame(height: 20)

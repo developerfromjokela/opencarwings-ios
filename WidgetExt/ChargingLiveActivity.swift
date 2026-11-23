@@ -94,9 +94,11 @@ private struct CarWithBolt: View {
     var body: some View {
         HStack(alignment: .center, spacing: height * 0.15) {
             Image(image)
+                .renderingMode(.template)
                 .resizable()
                 .scaledToFit()
                 .frame(height: height)
+                .foregroundStyle(.white)
             Image(systemName: finished ? "checkmark.circle.fill" : "bolt.fill")
                 .font(.system(size: height * 0.62, weight: .bold))
                 .foregroundStyle(chargeGreen)
