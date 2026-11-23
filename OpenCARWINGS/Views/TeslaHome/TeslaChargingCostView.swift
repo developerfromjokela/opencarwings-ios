@@ -1,0 +1,443 @@
+//
+//  TeslaChargingCostView.swift
+//  OpenCARWINGS
+//
+//  What charging costs: each session priced as home, public AC or rapid
+//  (CHAdeMO), monthly totals, cost per 100 km and a comparison with a petrol
+//  car. Prices are the user's own, stored on the device.
+//
+
+import SwiftUI
+import Charts
+import RestAPI
+import CoreLocation
+
+struct TeslaChargingCostView: View {
+    @Binding var token: String
+    @Binding var refreshToken: String
+    @Binding var serverUrl: String
+    @Binding var car: RestAPI.Car?
+
+    @AppStorage("cost.home") private var homePrice = 1.5
+    @AppStorage("cost.publicAC") private var publicACPrice = 3.5
+    @AppStorage("cost.dc") private var dcPrice = 5.0
+    @AppStorage("cost.petrolPrice") private var petrolPrice = 21.0
+    @AppStorage("cost.petrolUse") private var petrolUse = 6.5
+    @AppStorage("cost.homeLat") private var homeLat = 0.0
+    @AppStorage("cost.homeLon") private var homeLon = 0.0
+
+    @State private var sessions: [CRMChargeHistory] = []
+    @State private var trips: [CRMTrip] = []
+    @State private var loading = true
+    @State private var failed = false
+    @State private var period: Period = .days90
+    @State private var showPrices = false
+    @State private var showAll = false
+
+    private var session: SessionBindings {
+        SessionBindings(token: $token, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $car)
+    }
+
+    enum Period: String, CaseIterable, Identifiable {
+        case days30, days90, year, all
+        var id: String { rawValue }
+        var title: LocalizedStringKey {
+            switch self {
+            case .days30: return "30 days"
+            case .days90: return "90 days"
+            case .year: return "12 months"
+            case .all: return "All"
+            }
+        }
+        var since: Date? {
+            let cal = Calendar.current
+            switch self {
+            case .days30: return cal.date(byAdding: .day, value: -30, to: Date())
+            case .days90: return cal.date(byAdding: .day, value: -90, to: Date())
+            case .year: return cal.date(byAdding: .month, value: -12, to: Date())
+            case .all: return nil
+            }
+        }
+        var bucket: Calendar.Component { self == .days30 ? .weekOfYear : .month }
+    }
+
+    enum Kind: String, CaseIterable {
+        case home, publicAC, dc
+        var label: String {
+            switch self {
+            case .home: return NSLocalizedString("Home", comment: "")
+            case .publicAC: return NSLocalizedString("Public AC", comment: "")
+            case .dc: return NSLocalizedString("Rapid (CHAdeMO)", comment: "")
+            }
+        }
+        var color: Color {
+            switch self {
+            case .home: return TeslaTheme.series[0]
+            case .publicAC: return TeslaTheme.series[1]
+            case .dc: return TeslaTheme.series[2]
+            }
+        }
+    }
+
+    struct PricedSession: Identifiable {
+        let id: String
+        let date: Date
+        let kind: Kind
+        let packKWh: Double
+        let gridKWh: Double
+        let cost: Double
+        let minutes: Int
+    }
+
+    // MARK: Pricing
+
+    private var currency: String { Locale.current.currency?.identifier ?? "NOK" }
+    private var hasHome: Bool { homeLat != 0 || homeLon != 0 }
+
+    private func kind(of s: CRMChargeHistory) -> Kind {
+        if s.isQuick { return .dc }
+        guard hasHome else { return .home }
+        guard let lat = s.latitude, let lon = s.longitude, lat != 0 || lon != 0 else { return .home }
+        let d = CLLocation(latitude: lat, longitude: lon).distance(from: CLLocation(latitude: homeLat, longitude: homeLon))
+        return d <= 300 ? .home : .publicAC
+    }
+
+    private func price(_ k: Kind) -> Double {
+        switch k {
+        case .home: return homePrice
+        case .publicAC: return publicACPrice
+        case .dc: return dcPrice
+        }
+    }
+
+    private var priced: [PricedSession] {
+        sessions.compactMap { s in
+            guard let kwh = s.addedKWh, kwh > 0.1 else { return nil }
+            let k = kind(of: s)
+            // Energy from the grid is more than what reaches the pack.
+            let grid = kwh * (k == .dc ? 1.07 : 1.12)
+            return PricedSession(id: "\(s.id ?? 0)-\(s.startTime.timeIntervalSince1970)", date: s.startTime, kind: k,
+                                 packKWh: kwh, gridKWh: grid, cost: grid * price(k), minutes: s.minutes)
+        }
+    }
+
+    private func money(_ v: Double) -> String {
+        v.formatted(.currency(code: currency).precision(.fractionLength(v >= 100 ? 0 : 2)))
+    }
+
+    // MARK: Body
+
+    var body: some View {
+        let list = priced
+        let totalCost = list.reduce(0) { $0 + $1.cost }
+        let totalKWh = list.reduce(0) { $0 + $1.gridKWh }
+        let km = TripTotals(trips).km
+
+        return ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
+                Picker("Period", selection: $period) {
+                    ForEach(Period.allCases) { p in Text(p.title).tag(p) }
+                }
+                .pickerStyle(.segmented)
+
+                if loading {
+                    ProgressView().tint(.white).frame(maxWidth: .infinity).padding(.vertical, 40)
+                } else if failed {
+                    TeslaCard {
+                        Label("Could not load charging history. Pull to try again.", systemImage: "exclamationmark.triangle")
+                            .foregroundStyle(TeslaTheme.statusSerious)
+                    }
+                } else if list.isEmpty {
+                    TeslaCard {
+                        Text("No charging sessions with energy data in this period.")
+                            .foregroundStyle(TeslaTheme.secondary)
+                    }
+                } else {
+                    summarySection(list, totalCost: totalCost, totalKWh: totalKWh, km: km)
+                    petrolSection(totalCost: totalCost, km: km)
+                    chartSection(list)
+                    breakdownSection(list, totalCost: totalCost)
+                    tableSection(list)
+                }
+                pricesSection
+                Text("Energy is worked out from the battery's GIDs, plus about 12% charging losses on AC and 7% on rapid chargers. Your own prices are stored only on this phone.")
+                    .font(.caption2)
+                    .foregroundStyle(TeslaTheme.tertiary)
+                    .padding(.horizontal, 4)
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
+            .padding(.bottom, 40)
+        }
+        .background(TeslaTheme.background.ignoresSafeArea())
+        .navigationTitle(Text("Charging costs"))
+        .navigationBarTitleDisplayMode(.inline)
+        .refreshable { await load() }
+        .task(id: period) { await load() }
+    }
+
+    // MARK: Sections
+
+    private func summarySection(_ list: [PricedSession], totalCost: Double, totalKWh: Double, km: Double) -> some View {
+        let per100: String = km > 10
+            ? money(totalCost / distanceValue(km) * 100)
+            : "–"
+        return TeslaCard {
+            VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(money(totalCost))
+                        .font(.system(size: 40, weight: .semibold, design: .rounded).monospacedDigit())
+                    Text(String(format: NSLocalizedString("Spent on %d charging sessions", comment: ""), list.count))
+                        .font(.subheadline).foregroundStyle(TeslaTheme.secondary)
+                }
+                HStack(alignment: .top) {
+                    TeslaMetric(value: String(format: "%.0f kWh", totalKWh), caption: "From the grid")
+                    TeslaMetric(value: totalKWh > 0 ? money(totalCost / totalKWh) : "–", caption: "Average per kWh")
+                    TeslaMetric(value: per100, caption: usingMile() ? "Per 100 mi" : "Per 100 km")
+                }
+            }
+        }
+    }
+
+    private func petrolSection(totalCost: Double, km: Double) -> some View {
+        let petrolCost = km / 100 * petrolUse * petrolPrice
+        let saved = petrolCost - totalCost
+        return Group {
+            if km > 10 {
+                TeslaCard {
+                    HStack(spacing: 14) {
+                        Image(systemName: "fuelpump")
+                            .font(.system(size: 24, weight: .light))
+                            .foregroundStyle(saved >= 0 ? TeslaTheme.statusGood : TeslaTheme.statusSerious)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(saved >= 0
+                                 ? String(format: NSLocalizedString("You saved about %@", comment: ""), money(saved))
+                                 : String(format: NSLocalizedString("A petrol car would have been %@ cheaper", comment: ""), money(-saved)))
+                                .font(.headline)
+                            Text(String(format: NSLocalizedString("vs. %@ in petrol for %.0f %@ at %.1f l/100 km", comment: ""),
+                                        money(petrolCost), distanceValue(km), distanceUnit(), petrolUse))
+                                .font(.caption)
+                                .foregroundStyle(TeslaTheme.secondary)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private struct KindRow: Identifiable {
+        let kind: Kind
+        let cost: Double
+        let kwh: Double
+        let count: Int
+        var id: String { kind.rawValue }
+    }
+
+    private struct Bucket: Identifiable {
+        let id: String
+        let start: Date
+        let kind: Kind
+        let cost: Double
+    }
+
+    private func chartSection(_ list: [PricedSession]) -> some View {
+        let cal = Calendar.current
+        var sums: [String: Bucket] = [:]
+        for s in list {
+            let start = cal.dateInterval(of: period.bucket, for: s.date)?.start ?? s.date
+            let key = "\(start.timeIntervalSince1970)-\(s.kind.rawValue)"
+            let old = sums[key]?.cost ?? 0
+            sums[key] = Bucket(id: key, start: start, kind: s.kind, cost: old + s.cost)
+        }
+        let buckets = sums.values.sorted { $0.start < $1.start }
+        let kinds = Kind.allCases.filter { k in list.contains { $0.kind == k } }
+
+        return VStack(alignment: .leading, spacing: 10) {
+            TeslaSectionTitle(text: period == .days30 ? "Cost per week" : "Cost per month")
+            TeslaCard {
+                VStack(alignment: .leading, spacing: 10) {
+                    Chart(buckets) { b in
+                        BarMark(x: .value("Period", b.start, unit: period.bucket),
+                                y: .value("Cost", b.cost))
+                            .foregroundStyle(by: .value("Type", b.kind.label))
+                            .cornerRadius(3)
+                    }
+                    .chartForegroundStyleScale(domain: kinds.map(\.label), range: kinds.map(\.color))
+                    .chartLegend(.hidden)
+                    .chartYAxis {
+                        AxisMarks { v in
+                            AxisGridLine().foregroundStyle(TeslaTheme.hairline)
+                            AxisValueLabel { Text(money(v.as(Double.self) ?? 0)) }
+                        }
+                    }
+                    .frame(height: 200)
+                    HStack(spacing: 14) {
+                        ForEach(kinds, id: \.self) { k in
+                            HStack(spacing: 6) {
+                                RoundedRectangle(cornerRadius: 2).fill(k.color).frame(width: 10, height: 10)
+                                Text(k.label).font(.caption).foregroundStyle(TeslaTheme.secondary)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private func breakdownSection(_ list: [PricedSession], totalCost: Double) -> some View {
+        let rows: [KindRow] = Kind.allCases.compactMap { k in
+            let part = list.filter { $0.kind == k }
+            guard !part.isEmpty else { return nil }
+            return KindRow(kind: k, cost: part.reduce(0) { $0 + $1.cost }, kwh: part.reduce(0) { $0 + $1.gridKWh }, count: part.count)
+        }
+        return VStack(alignment: .leading, spacing: 10) {
+            TeslaSectionTitle(text: "Where you charge")
+            TeslaCard {
+                VStack(alignment: .leading, spacing: 12) {
+                    ShareBar(parts: rows.map { ShareBar.Part(id: $0.kind.rawValue, value: $0.cost, color: $0.kind.color) })
+                    ForEach(rows) { r in
+                        HStack(spacing: 8) {
+                            RoundedRectangle(cornerRadius: 2).fill(r.kind.color).frame(width: 10, height: 10)
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(r.kind.label).font(.subheadline)
+                                Text(String(format: NSLocalizedString("%d sessions · %.0f kWh · %@/kWh", comment: ""),
+                                            r.count, r.kwh, money(price(r.kind))))
+                                    .font(.caption).foregroundStyle(TeslaTheme.secondary)
+                            }
+                            Spacer()
+                            VStack(alignment: .trailing, spacing: 1) {
+                                Text(money(r.cost)).font(.subheadline.monospacedDigit())
+                                Text("\(Int((r.cost / max(totalCost, 0.01) * 100).rounded()))%")
+                                    .font(.caption.monospacedDigit()).foregroundStyle(TeslaTheme.secondary)
+                            }
+                        }
+                    }
+                    if !hasHome {
+                        Text("Set your home location under Prices to tell home charging apart from public AC.")
+                            .font(.caption).foregroundStyle(TeslaTheme.tertiary)
+                    }
+                }
+            }
+        }
+    }
+
+    private func tableSection(_ list: [PricedSession]) -> some View {
+        let sorted = list.sorted { $0.date > $1.date }
+        let shown = showAll ? sorted : Array(sorted.prefix(15))
+        return VStack(alignment: .leading, spacing: 10) {
+            TeslaSectionTitle(text: "Sessions")
+            TeslaCard(padding: 0) {
+                VStack(spacing: 0) {
+                    HStack {
+                        Text("Date").frame(maxWidth: .infinity, alignment: .leading)
+                        Text("Type").frame(width: 70, alignment: .leading)
+                        Text("kWh").frame(width: 50, alignment: .trailing)
+                        Text("Cost").frame(width: 80, alignment: .trailing)
+                    }
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(TeslaTheme.tertiary)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 10)
+                    ForEach(shown) { s in
+                        Divider().overlay(TeslaTheme.hairline)
+                        HStack {
+                            Text(s.date.formatted(date: .abbreviated, time: .shortened))
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .lineLimit(1)
+                            HStack(spacing: 4) {
+                                Circle().fill(s.kind.color).frame(width: 7, height: 7)
+                                Text(s.kind == .dc ? "DC" : (s.kind == .home ? NSLocalizedString("Home", comment: "") : "AC"))
+                            }
+                            .frame(width: 70, alignment: .leading)
+                            Text(String(format: "%.1f", s.gridKWh)).frame(width: 50, alignment: .trailing)
+                            Text(money(s.cost)).frame(width: 80, alignment: .trailing)
+                        }
+                        .font(.caption.monospacedDigit())
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 9)
+                    }
+                    if sorted.count > 15 {
+                        Divider().overlay(TeslaTheme.hairline)
+                        Button(showAll
+                               ? NSLocalizedString("Show fewer", comment: "")
+                               : String(format: NSLocalizedString("Show all %d sessions", comment: ""), sorted.count)) {
+                            showAll.toggle()
+                        }
+                        .font(.caption.weight(.semibold))
+                        .padding(12)
+                    }
+                }
+            }
+        }
+    }
+
+    private var pricesSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            TeslaSectionTitle(text: "Prices")
+            TeslaCard {
+                VStack(alignment: .leading, spacing: 12) {
+                    priceField("Home, per kWh", value: $homePrice)
+                    priceField("Public AC, per kWh", value: $publicACPrice)
+                    priceField("Rapid CHAdeMO, per kWh", value: $dcPrice)
+                    Divider().overlay(TeslaTheme.hairline)
+                    priceField("Petrol, per litre", value: $petrolPrice)
+                    priceField("Petrol car use, l/100 km", value: $petrolUse, isMoney: false)
+                    Divider().overlay(TeslaTheme.hairline)
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Home location").font(.subheadline)
+                            (hasHome ? Text("Set – AC charging within 300 m counts as home") : Text("Not set – all AC charging counts as home"))
+                                .font(.caption).foregroundStyle(TeslaTheme.secondary)
+                        }
+                        Spacer()
+                        Button(hasHome ? NSLocalizedString("Update", comment: "") : NSLocalizedString("Use car's location", comment: "")) {
+                            if let lat = Double(car?.location.lat ?? ""), let lon = Double(car?.location.lon ?? "") {
+                                homeLat = lat
+                                homeLon = lon
+                                Haptics.success()
+                            }
+                        }
+                        .font(.caption.weight(.semibold))
+                        .buttonStyle(.bordered)
+                        .tint(.white)
+                    }
+                }
+            }
+        }
+    }
+
+    private func priceField(_ title: LocalizedStringKey, value: Binding<Double>, isMoney: Bool = true) -> some View {
+        HStack {
+            Text(title).font(.subheadline)
+            Spacer()
+            TextField("0", value: value, format: .number.precision(.fractionLength(0...2)))
+                .keyboardType(.decimalPad)
+                .multilineTextAlignment(.trailing)
+                .font(.subheadline.monospacedDigit())
+                .frame(width: 80)
+                .padding(.vertical, 6)
+                .padding(.horizontal, 8)
+                .background(RoundedRectangle(cornerRadius: 8).fill(TeslaTheme.surfaceRaised))
+            if isMoney {
+                Text(currency).font(.caption).foregroundStyle(TeslaTheme.secondary).frame(width: 36, alignment: .leading)
+            } else {
+                Spacer().frame(width: 36)
+            }
+        }
+    }
+
+    // MARK: Loading
+
+    private func load() async {
+        guard let vin = car?.vin else { return }
+        loading = sessions.isEmpty
+        failed = false
+        do {
+            sessions = try await ProbeLoader.chargeSessions(session, vin: vin, since: period.since, maxPages: 10)
+            trips = try await ProbeLoader.trips(session, vin: vin, since: period.since, maxPages: 10).trips
+        } catch {
+            failed = sessions.isEmpty
+        }
+        loading = false
+    }
+}

@@ -12,5 +12,6 @@ import SwiftUI
 struct WidgetExtBundle: WidgetBundle {
     var body: some Widget {
         CarChargeWidget()
+        ChargingLiveActivity()
     }
 }

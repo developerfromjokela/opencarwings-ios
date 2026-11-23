@@ -14,6 +14,7 @@ struct TeslaControlsView: View {
 
     @State private var confirmUnlock = false
     @State private var confirmHorn = false
+    @State private var confirmHonkOnly = false
 
     private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
 
@@ -22,7 +23,7 @@ struct TeslaControlsView: View {
             VStack(alignment: .leading, spacing: 22) {
                 lastCommand
 
-                if car?.supports(7) == true || car?.supports(8) == true || car?.supports(11) == true {
+                if [7, 8, 9, 10, 11].contains(where: { car?.supports($0) == true }) {
                     TeslaSectionTitle(text: "Security")
                     LazyVGrid(columns: columns, spacing: 12) {
                         if car?.supports(8) == true {
@@ -36,6 +37,18 @@ struct TeslaControlsView: View {
                         if car?.supports(11) == true {
                             TeslaControlTile(icon: "light.beacon.max", title: "Flash & honk", subtitle: "Find your car",
                                              isLoading: car?.isBusy(11) == true) { confirmHorn = true }
+                        }
+                        if car?.supports(10) == true {
+                            TeslaControlTile(icon: "headlight.high.beam", title: "Flash lights", subtitle: "No horn",
+                                             isLoading: car?.isBusy(10) == true) { run(10) }
+                        }
+                        if car?.supports(9) == true {
+                            TeslaControlTile(icon: "horn", title: "Honk", subtitle: "Horn only",
+                                             isLoading: car?.isBusy(9) == true) { confirmHonkOnly = true }
+                        }
+                        if car?.supports(12) == true {
+                            TeslaControlTile(icon: "stop.circle", title: "Stop horn & lights",
+                                             isLoading: car?.isBusy(12) == true) { run(12) }
                         }
                     }
                 }
@@ -82,6 +95,10 @@ struct TeslaControlsView: View {
         }
         .confirmationDialog(Text("Flash lights and honk?"), isPresented: $confirmHorn, titleVisibility: .visible) {
             Button("Flash & honk") { run(11) }
+            Button("Cancel", role: .cancel) {}
+        }
+        .confirmationDialog(Text("Sound the horn?"), isPresented: $confirmHonkOnly, titleVisibility: .visible) {
+            Button("Honk") { run(9) }
             Button("Cancel", role: .cancel) {}
         }
     }

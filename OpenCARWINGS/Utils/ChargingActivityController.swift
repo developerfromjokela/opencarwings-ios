@@ -1,0 +1,70 @@
+//
+//  ChargingActivityController.swift
+//  OpenCARWINGS
+//
+//  Starts a Live Activity when the car starts charging, keeps it updated
+//  while the app receives car data, and ends it when charging stops.
+//  Sideloaded builds have no push notifications, so between app updates the
+//  countdown keeps ticking on its own from the estimated end time.
+//
+
+import Foundation
+import ActivityKit
+import RestAPI
+
+@MainActor
+enum ChargingActivityController {
+    private static var lastState: ChargingActivityAttributes.ContentState? = nil
+
+    static func sync(_ car: Car?) {
+        guard let car, ActivityAuthorizationInfo().areActivitiesEnabled else { return }
+        let current = Activity<ChargingActivityAttributes>.activities.first { $0.attributes.vin == car.vin }
+
+        if car.isChargingNow {
+            let state = makeState(car, previous: current?.content.state)
+            if state == lastState, current != nil { return }
+            lastState = state
+            let stale = (state.endDate ?? Date()).addingTimeInterval(45 * 60)
+            let content = ActivityContent(state: state, staleDate: stale)
+            if let current {
+                Task { await current.update(content) }
+            } else {
+                let attributes = ChargingActivityAttributes(carName: car.nickname ?? car.modelName, vin: car.vin)
+                _ = try? Activity.request(attributes: attributes, content: content, pushType: nil)
+            }
+        } else if let current {
+            var state = current.content.state
+            state.soc = car.socValue
+            state.finished = true
+            state.endDate = nil
+            state.updatedAt = Date()
+            lastState = nil
+            let content = ActivityContent(state: state, staleDate: nil)
+            Task { await current.end(content, dismissalPolicy: .after(Date().addingTimeInterval(20 * 60))) }
+        }
+    }
+
+    private static func makeState(_ car: Car, previous: ChargingActivityAttributes.ContentState?) -> ChargingActivityAttributes.ContentState {
+        let quick = car.evInfo.isQuickCharging == true
+        let soc = car.socValue
+        let target: Double = quick ? 80 : 100
+        var end: Date? = nil
+        let updated = car.evInfo.lastUpdated ?? Date()
+
+        if !quick, let minutes = car.chargeMinutesLeft, minutes > 0 {
+            end = updated.addingTimeInterval(Double(minutes) * 60)
+        } else if soc < target {
+            let pack = car.packKWh > 1 ? car.packKWh : 20
+            let onboard = car.evInfo.isObc6kwAvail == true ? 6.6 : 3.6
+            let minutes = TripPlanner.chargeMinutes(from: soc, to: target, packKWh: pack, chargerKW: quick ? 50 : onboard,
+                                                    dc: quick, onboardKW: onboard)
+            end = updated.addingTimeInterval(minutes * 60)
+        }
+        // Keep the previous estimate if the new one is already in the past.
+        if let e = end, e < Date(), let prev = previous?.endDate, prev > Date() { end = prev }
+
+        return ChargingActivityAttributes.ContentState(
+            soc: soc, targetSoc: target, isQuick: quick, endDate: end,
+            rangeKm: car.evInfo.rangeAcoff, updatedAt: updated, finished: false)
+    }
+}
