@@ -16,6 +16,8 @@ struct TimerEditView: View {
     @Binding var car: Car?
     
     let timer: CommandTimerSetting?
+    /// Pre-filled values for a new timer (used by the schedule templates).
+    var preset: CommandTimerSetting? = nil
     @State private var timerName: String = ""
     @State private var timerEnabled = true
     @State private var command: Int = 1
@@ -136,7 +138,7 @@ struct TimerEditView: View {
                                    Text("Delete this timer?")
                                }
         }.alert(errorMsg, isPresented: $showError) {}.onAppear {
-            if let timer = timer {
+            if let timer = timer ?? preset {
                 timerName = timer.name
                 timerEnabled = timer.isEnabled == true
                 command = timer.commandType ?? 1
@@ -228,7 +230,7 @@ struct TimerEditView: View {
                 token = newToken?.access ?? ""
                 refreshToken = newToken?.refresh ?? ""
                 WSClient.shared.updateAuthInfo(token: newToken?.access ?? "")
-                await deleteTimer()
+                await addOrUpdateTimer()
                 break
             case let .error(error):
                 showError = true

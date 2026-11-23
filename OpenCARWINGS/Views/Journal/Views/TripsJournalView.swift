@@ -29,7 +29,7 @@ struct TripsJournalView: View {
         ScrollView {
             LazyVStack(alignment: .center, spacing: 16) {
                 ForEach(viewModel.items) { trip in
-                    NavigationLink(destination: TripInfoView(trip: trip, car: viewModel.session.car)) {
+                    NavigationLink(destination: TripInfoView(trip: trip, car: viewModel.session.car, session: viewModel.session)) {
                         TripPreview(trip: trip)
                     }.buttonStyle(.plain).navigationLinkIndicatorVisibility(.visible).onAppear { loadMoreIfNeeded(current: trip) }
                 }

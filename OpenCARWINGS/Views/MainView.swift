@@ -710,7 +710,8 @@ struct MainView: View {
             HomeItemData(icon: "location.fill", text: "Location", subText: $geocodedLoc, destination: LocationView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, carLocation: $selectedCar)),
             HomeItemData(icon: "point.bottomleft.forward.to.point.topright.scurvepath", text: "Journeys & Charging", subText: .constant(nil), destination: JournalMainView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar)),
             HomeItemData(icon: "chart.bar.xaxis", text: "Insights", subText: .constant(nil), destination: TeslaInsightsView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar)),
-            HomeItemData(icon: "timer", text: "Timers", subText: $timerText, destination: TimersView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar)),
+            HomeItemData(icon: "timer", text: "Schedule", subText: $timerText, destination: TeslaScheduleView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar, sendCommand: sendTCUCommand)),
+            HomeItemData(icon: "wrench.and.screwdriver.fill", text: "Service", subText: .constant(nil), destination: TeslaServiceView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar)),
             HomeItemData(icon: "bell.fill", text: "Notifications", subText: .constant(nil), destination: AlertsView(alerts: $alerts)),
         ]
         // Wide screens only
@@ -734,16 +735,13 @@ struct MainView: View {
             HomeItemData(icon: "fan", text: "Climate", subText: .constant(nil), destination: TeslaClimateView(car: $selectedCar, sendCommand: sendTCUCommand)),
             HomeItemData(icon: "bolt", text: "Charging", subText: .constant(nil), destination: TeslaChargingView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar, sendCommand: sendTCUCommand)),
             HomeItemData(icon: "location", text: "Location", subText: $geocodedLoc, destination: LocationView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, carLocation: $selectedCar)),
-            HomeItemData(icon: "calendar.badge.clock", text: "Schedule", subText: $timerText, destination: TimersView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar)),
+            HomeItemData(icon: "calendar.badge.clock", text: "Schedule", subText: $timerText, destination: TeslaScheduleView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar, sendCommand: sendTCUCommand)),
             HomeItemData(icon: "point.topleft.down.to.point.bottomright.curvepath", text: "Trips", subText: .constant(nil), destination: JournalMainView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar)),
             HomeItemData(icon: "chart.bar.xaxis", text: "Insights", subText: .constant(nil), destination: TeslaInsightsView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar)),
             HomeItemData(icon: "battery.75", text: "Battery", subText: .constant(nil), destination: EVInfoView(car: $selectedCar, sendCommand: sendTCUCommand)),
+            HomeItemData(icon: "wrench.and.screwdriver", text: "Service", subText: .constant(nil), destination: TeslaServiceView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar)),
             HomeItemData(icon: "bell", text: "Notifications", subText: .constant(nil), destination: AlertsView(alerts: $alerts)),
         ]
-        if (selectedCar?.tcuType == .ficosa2016) {
-            pages.append(
-                HomeItemData(icon: "wrench.and.screwdriver", text: "Service", subText: .constant(nil), destination: VehicleHealthView(car: $selectedCar)))
-        }
         if (selectedCar?.tcuType == .continental2012) {
             pages.append(
                 HomeItemData(icon: "antenna.radiowaves.left.and.right", text: "TCU Settings", subText: .constant(nil), destination: TCUSettingsView(car: $selectedCar, sendCommand: sendTCUCommand)))

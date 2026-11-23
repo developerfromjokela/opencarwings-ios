@@ -22,6 +22,31 @@ enum TeslaTheme {
     static let charging = Color(red: 0.20, green: 0.84, blue: 0.42)
     static let warning = Color(red: 1.0, green: 0.27, blue: 0.23)
     static let climateHot = Color(red: 1.0, green: 0.45, blue: 0.20)
+
+    /// Categorical chart colours, stepped for a dark surface. Always assign in this
+    /// order and keep a colour on the same entity across charts.
+    static let series: [Color] = [
+        Color(hex: 0x3987E5), // blue
+        Color(hex: 0xD95926), // orange
+        Color(hex: 0x199E70), // aqua
+        Color(hex: 0xC98500), // yellow
+        Color(hex: 0xD55181), // magenta
+        Color(hex: 0x0CA30C), // green
+        Color(hex: 0x9085E9), // violet
+        Color(hex: 0xE66767), // red
+    ]
+    static let statusGood = Color(hex: 0x0CA30C)
+    static let statusWarning = Color(hex: 0xFAB219)
+    static let statusSerious = Color(hex: 0xEC835A)
+    static let statusCritical = Color(hex: 0xD03B3B)
+}
+
+extension Color {
+    init(hex: UInt32) {
+        self.init(red: Double((hex >> 16) & 0xFF) / 255,
+                  green: Double((hex >> 8) & 0xFF) / 255,
+                  blue: Double(hex & 0xFF) / 255)
+    }
 }
 
 // MARK: - Haptics
