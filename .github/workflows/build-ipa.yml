@@ -9,16 +9,16 @@ jobs:
   ipa:
     runs-on: macos-26
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: latest-stable
 
       - name: Build IPA
-        run: ./scripts/package-ipa.sh
+        run: bash ./scripts/package-ipa.sh
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: OpenCARWINGS-ipa
           path: build/ipa/*.ipa
