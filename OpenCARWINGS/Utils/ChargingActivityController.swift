@@ -20,11 +20,14 @@ enum ChargingActivityController {
         guard let car, ActivityAuthorizationInfo().areActivitiesEnabled else { return }
         let current = Activity<ChargingActivityAttributes>.activities.first { $0.attributes.vin == car.vin }
 
-        if car.isChargingNow {
+        // A full battery on AC counts as done even if the car still says charging.
+        let full = car.evInfo.isQuickCharging != true && car.socValue >= 100
+        if car.isChargingNow && !full {
             let state = makeState(car, previous: current?.content.state)
             if state == lastState, current != nil { return }
             lastState = state
-            let stale = (state.endDate ?? Date()).addingTimeInterval(45 * 60)
+            // Past this time without new data the lock screen says it's waiting for an update.
+            let stale = (state.endDate ?? Date()).addingTimeInterval(10 * 60)
             let content = ActivityContent(state: state, staleDate: stale)
             if let current {
                 Task { await current.update(content) }

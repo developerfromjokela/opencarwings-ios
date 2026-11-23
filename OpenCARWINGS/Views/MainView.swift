@@ -68,6 +68,7 @@ struct MainView: View {
     @State private var pendingCmdArgs: [String:AnyJSON]? = nil
     @State private var pinErrorMsg: String? = nil
     @State private var toolbarWidth: CGFloat = 0
+    @Environment(\.scenePhase) private var scenePhase
     
     var body: some View {
         if initialLoading {
@@ -255,7 +256,8 @@ struct MainView: View {
             }
         }
         .onAppear(perform: constructPages).onChange(of: hSizeClass) { _, _ in constructPages() }
-        .onChange(of: liveActivityKey) { _, _ in ChargingActivityController.sync(selectedCar) }.loadingDialog(isPresented: $signOutProgress, message: "Signing in...").alert(errorMsg, isPresented: $showError) {}
+        .onChange(of: liveActivityKey, initial: true) { _, _ in ChargingActivityController.sync(selectedCar) }
+        .onChange(of: scenePhase) { _, phase in if phase == .active { ChargingActivityController.sync(selectedCar) } }.loadingDialog(isPresented: $signOutProgress, message: "Signing in...").alert(errorMsg, isPresented: $showError) {}
     }
     
     // MARK: - Networking / state

@@ -15,7 +15,7 @@ private let chargeGreen = Color(red: 0.20, green: 0.84, blue: 0.42)
 struct ChargingLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: ChargingActivityAttributes.self) { context in
-            ChargingLockScreenView(attributes: context.attributes, state: context.state)
+            ChargingLockScreenView(attributes: context.attributes, state: context.state, stale: context.isStale)
                 .activityBackgroundTint(Color.black.opacity(0.85))
                 .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { context in
@@ -28,7 +28,7 @@ struct ChargingLiveActivity: Widget {
                     VStack(alignment: .trailing, spacing: 0) {
                         Text("\(Int(context.state.soc))%")
                             .font(.title2.weight(.semibold).monospacedDigit())
-                        RemainingText(state: context.state)
+                        RemainingText(state: context.state, stale: context.isStale)
                             .font(.caption.monospacedDigit())
                             .foregroundStyle(.secondary)
                     }
@@ -108,10 +108,13 @@ private struct CarWithBolt: View {
 
 private struct RemainingText: View {
     var state: ChargingActivityAttributes.ContentState
+    var stale: Bool = false
 
     var body: some View {
         if state.finished {
             Text("Done")
+        } else if stale {
+            Text("Open app to update")
         } else if let end = state.endDate, end > Date() {
             Text(timerInterval: Date()...end, countsDown: true, showsHours: true)
         } else {
@@ -144,6 +147,7 @@ private struct SocBar: View {
 private struct ChargingLockScreenView: View {
     var attributes: ChargingActivityAttributes
     var state: ChargingActivityAttributes.ContentState
+    var stale: Bool = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -167,9 +171,9 @@ private struct ChargingLockScreenView: View {
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 2) {
-                    RemainingText(state: state)
+                    RemainingText(state: state, stale: stale)
                         .font(.title3.weight(.medium).monospacedDigit())
-                    if !state.finished, let end = state.endDate {
+                    if !state.finished, !stale, let end = state.endDate {
                         Text(String(format: NSLocalizedString("Ready around %@", comment: ""),
                                     end.formatted(date: .omitted, time: .shortened)))
                             .font(.caption)
