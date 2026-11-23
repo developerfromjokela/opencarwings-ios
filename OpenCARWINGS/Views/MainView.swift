@@ -708,6 +708,7 @@ struct MainView: View {
         pages = [
             HomeItemData(icon: "bolt.car.fill", text: "EV Info", subText: .constant(nil), destination: EVInfoView(car: $selectedCar, sendCommand: sendTCUCommand)),
             HomeItemData(icon: "location.fill", text: "Location", subText: $geocodedLoc, destination: LocationView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, carLocation: $selectedCar)),
+            HomeItemData(icon: "map.fill", text: "Trip planner", subText: .constant(nil), destination: TeslaTripPlannerView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar)),
             HomeItemData(icon: "point.bottomleft.forward.to.point.topright.scurvepath", text: "Journeys & Charging", subText: .constant(nil), destination: JournalMainView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar)),
             HomeItemData(icon: "chart.bar.xaxis", text: "Insights", subText: .constant(nil), destination: TeslaInsightsView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar)),
             HomeItemData(icon: "timer", text: "Schedule", subText: $timerText, destination: TeslaScheduleView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar, sendCommand: sendTCUCommand)),
@@ -735,6 +736,7 @@ struct MainView: View {
             HomeItemData(icon: "fan", text: "Climate", subText: .constant(nil), destination: TeslaClimateView(car: $selectedCar, sendCommand: sendTCUCommand)),
             HomeItemData(icon: "bolt", text: "Charging", subText: .constant(nil), destination: TeslaChargingView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar, sendCommand: sendTCUCommand)),
             HomeItemData(icon: "location", text: "Location", subText: $geocodedLoc, destination: LocationView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, carLocation: $selectedCar)),
+            HomeItemData(icon: "map", text: "Trip planner", subText: .constant(nil), destination: TeslaTripPlannerView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar)),
             HomeItemData(icon: "calendar.badge.clock", text: "Schedule", subText: $timerText, destination: TeslaScheduleView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar, sendCommand: sendTCUCommand)),
             HomeItemData(icon: "point.topleft.down.to.point.bottomright.curvepath", text: "Trips", subText: .constant(nil), destination: JournalMainView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar)),
             HomeItemData(icon: "chart.bar.xaxis", text: "Insights", subText: .constant(nil), destination: TeslaInsightsView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar)),
