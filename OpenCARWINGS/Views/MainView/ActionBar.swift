@@ -299,6 +299,7 @@ struct ScalableActionButton: View {
     @State private var rotationAngle: Double = 0
     @State private var animationToken = UUID()
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.teslaActionStyle) private var teslaStyle
 
     var body: some View {
         buttonContent
@@ -330,10 +331,17 @@ struct ScalableActionButton: View {
                 }
             }
             .frame(width: size, height: size)
-            .foregroundColor(.white)
+            .foregroundColor(teslaStyle ? nil : .white)
         }
         
-        if #available(iOS 26.0, *) {
+        if teslaStyle {
+            // Flat icon on a faint disc; "on" states light up in the accent colour
+            let isOn = background != .gray
+            baseBtn.buttonStyle(.plain)
+                .foregroundStyle(isOn ? Color.accentColor : Color.primary.opacity(0.85))
+                .background(Circle().fill(Color.primary.opacity(isOn ? 0.14 : 0.06)))
+                .contentShape(Circle())
+        } else if #available(iOS 26.0, *) {
             baseBtn.buttonStyle(.plain)
                 .glassEffect(.regular.tint(background).interactive(), in: .ellipse)
                 .buttonBorderShape(.circle)
@@ -375,4 +383,18 @@ struct ScalableActionButton: View {
 
 #Preview {
     ActionBar(inToolbar: false, sendCommand: { _, _, _ in }, car: .constant(nil))
+}
+
+// MARK: - Tesla-style switch
+
+private struct TeslaActionStyleKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    /// When true, action buttons render as flat icons instead of tinted glass circles.
+    var teslaActionStyle: Bool {
+        get { self[TeslaActionStyleKey.self] }
+        set { self[TeslaActionStyleKey.self] = newValue }
+    }
 }

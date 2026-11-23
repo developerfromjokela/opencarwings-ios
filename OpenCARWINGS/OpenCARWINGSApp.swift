@@ -15,7 +15,7 @@ struct OpenCARWINGSApp: App {
     
     var body: some Scene {
         WindowGroup {
-            ContentView().dynamicTypeSize(.xSmall ... .accessibility1).onAppear {
+            ContentView().dynamicTypeSize(.xSmall ... .accessibility1).preferredColorScheme(.dark).onAppear {
                 updateWidgets()
             }
         }.onChange(of: scenePhase) { newPhase in

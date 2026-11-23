@@ -125,15 +125,16 @@ struct MainView: View {
         GeometryReader { geo in
             ScrollView {
                 if showStatus {
-                    CarStatusView(car: $selectedCar, sendCommand: sendTCUCommand, embedded: true)
+                    // Phone layout: Tesla-style, car-first home screen
+                    TeslaHomeView(car: $selectedCar, pages: $pages, outside: $ctxOutside, sendCommand: sendTCUCommand)
+                } else {
+                    // Control sections
+                    PagesList(pages: $pages, outside: $ctxOutside)
+                    
+                    Spacer().padding(.bottom, 20)
+                    
+                    CarInfoBlock(car: $selectedCar).padding().padding(.horizontal, 11)
                 }
-                
-                // Control sections
-                PagesList(pages: $pages, outside: $ctxOutside)
-                
-                Spacer().padding(.bottom, 20)
-                
-                CarInfoBlock(car: $selectedCar).padding().padding(.horizontal, 11)
             }.onAppear { toolbarWidth = geo.size.width }
             .onChange(of: geo.size.width) { _, newWidth in
                 toolbarWidth = newWidth
