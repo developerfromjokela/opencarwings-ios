@@ -8,6 +8,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 BUILD="$ROOT/build"
 OUT="$BUILD/ipa"
 rm -rf "$OUT" && mkdir -p "$OUT"
+xcodebuild -version
 
 xcodebuild \
   -project "$ROOT/OpenCARWINGS.xcodeproj" \
@@ -17,7 +18,13 @@ xcodebuild \
   -destination 'generic/platform=iOS' \
   -derivedDataPath "$BUILD/DerivedData" \
   CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" \
-  build
+  ${OCW_EXTRA_BUILD_SETTINGS:-} \
+  build > "$BUILD/xcodebuild.log" 2>&1 || {
+    echo "::group::Last 60 log lines"; tail -n 60 "$BUILD/xcodebuild.log"; echo "::endgroup::"
+    echo "===== BUILD ERRORS ====="
+    grep -E "error:|\*\* BUILD FAILED" "$BUILD/xcodebuild.log" | sort -u | head -n 40
+    exit 1
+  }
 
 APP="$(find "$BUILD/DerivedData/Build/Products/Release-iphoneos" -maxdepth 1 -name '*.app' | head -n1)"
 [ -d "$APP" ] || { echo "No .app produced" >&2; exit 1; }
