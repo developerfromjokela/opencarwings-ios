@@ -2,7 +2,7 @@
 //  TeslaChargingCostView.swift
 //  OpenCARWINGS
 //
-//  Created by Carlos Policarpo on 23.11.2026.
+//  Created by Tenaya Masai on 23.11.2026.
 //
 
 import SwiftUI

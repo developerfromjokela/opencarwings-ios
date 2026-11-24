@@ -94,3 +94,6 @@ DerivedData/
 /*.gcno
 **/xcshareddata/WorkspaceSettings.xcsettings
 .DS_STORE
+
+# local Claude Code settings
+.claude/
