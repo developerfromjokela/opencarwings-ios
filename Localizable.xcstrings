@@ -6155,6 +6155,3496 @@
           }
         }
       }
+    },
+    " – about %@ left" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " – omtrent %@ igjen"
+          }
+        }
+      }
+    },
+    "%.1f %@ off the route" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%.1f %@ fra ruten"
+          }
+        }
+      }
+    },
+    "%@ is at %d%%" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ er på %d%%"
+          }
+        }
+      }
+    },
+    "%@ per kWh" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ per kWh"
+          }
+        }
+      }
+    },
+    "%@ sent to the car." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ sendt til bilen."
+          }
+        }
+      }
+    },
+    "%@ so far" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ hittil"
+          }
+        }
+      }
+    },
+    "%@ so far · ≈ %@ total" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ hittil · ≈ %@ totalt"
+          }
+        }
+      }
+    },
+    "%@ to %d%%" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ til %d%%"
+          }
+        }
+      }
+    },
+    "%d charging stops" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d ladestopp"
+          }
+        }
+      }
+    },
+    "%d locations sent to the car." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d steder sendt til bilen."
+          }
+        }
+      }
+    },
+    "%d month(s) × %@" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d måned(er) × %@"
+          }
+        }
+      }
+    },
+    "%d sessions · %.0f kWh · %@/kWh" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d ladinger · %.0f kWh · %@/kWh"
+          }
+        }
+      }
+    },
+    ", about %d %@ of range" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", omtrent %d %@ rekkevidde"
+          }
+        }
+      }
+    },
+    ", and charging" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", og lader"
+          }
+        }
+      }
+    },
+    ", plugged in" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", koblet til"
+          }
+        }
+      }
+    },
+    "1 charging stop" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 ladestopp"
+          }
+        }
+      }
+    },
+    "12 months" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12 måneder"
+          }
+        }
+      }
+    },
+    "30 days" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 dager"
+          }
+        }
+      }
+    },
+    "90 days" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "90 dager"
+          }
+        }
+      }
+    },
+    "A petrol car would have been %@ cheaper" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En bensinbil ville vært %@ billigere"
+          }
+        }
+      }
+    },
+    "A/C on · Mon–Fri 07:00" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klima på · man–fre 07:00"
+          }
+        }
+      }
+    },
+    "ABS activations" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ABS-aktiveringer"
+          }
+        }
+      }
+    },
+    "AC %.0f kW (car takes %.1f kW) · %d plug(s)" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AC %.0f kW (bilen tar %.1f kW) · %d kontakt(er)"
+          }
+        }
+      }
+    },
+    "AC sessions" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AC-ladinger"
+          }
+        }
+      }
+    },
+    "Add grid rent and taxes" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legg til nettleie og avgifter"
+          }
+        }
+      }
+    },
+    "Address or place" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adresse eller sted"
+          }
+        }
+      }
+    },
+    "After about %.0f %@ – a charge is needed before this point" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etter omtrent %.0f %@ – du må lade før dette punktet"
+          }
+        }
+      }
+    },
+    "All" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle"
+          }
+        }
+      }
+    },
+    "All doors" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle dører"
+          }
+        }
+      }
+    },
+    "Allow slow AC chargers" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tillat trege AC-ladere"
+          }
+        }
+      }
+    },
+    "Almost done" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snart ferdig"
+          }
+        }
+      }
+    },
+    "Already ran or date passed" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allerede kjørt eller dato passert"
+          }
+        }
+      }
+    },
+    "Always keep at least" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Behold alltid minst"
+          }
+        }
+      }
+    },
+    "An Open Charge Map API key is needed to find chargers." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du trenger en API-nøkkel fra Open Charge Map for å finne ladere."
+          }
+        }
+      }
+    },
+    "Arrive %@ · charge %.1f kWh · leave %@" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ankomst %@ · lad %.1f kWh · kjør %@"
+          }
+        }
+      }
+    },
+    "Arrive around %@ with %d%%" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fremme rundt %@ med %d%%"
+          }
+        }
+      }
+    },
+    "Arrive around %@ with %d%% battery" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fremme rundt %@ med %d%% batteri"
+          }
+        }
+      }
+    },
+    "As usual" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Som vanlig"
+          }
+        }
+      }
+    },
+    "Ask the car for new data" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Be bilen om nye data"
+          }
+        }
+      }
+    },
+    "Asked the car for new data." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ba bilen om nye data."
+          }
+        }
+      }
+    },
+    "Asked the car to start charging." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ba bilen starte ladingen."
+          }
+        }
+      }
+    },
+    "Auxiliary" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilleggsutstyr"
+          }
+        }
+      }
+    },
+    "Average consumption" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gjennomsnittlig forbruk"
+          }
+        }
+      }
+    },
+    "Average for the period" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snitt for perioden"
+          }
+        }
+      }
+    },
+    "Average per kWh" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snitt per kWh"
+          }
+        }
+      }
+    },
+    "Average session" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gjennomsnittlig lading"
+          }
+        }
+      }
+    },
+    "Average trip" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gjennomsnittlig tur"
+          }
+        }
+      }
+    },
+    "Battery along the way" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batteri underveis"
+          }
+        }
+      }
+    },
+    "Battery health" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batterihelse"
+          }
+        }
+      }
+    },
+    "Battery heater" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batterivarmer"
+          }
+        }
+      }
+    },
+    "Battery metric" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batterimål"
+          }
+        }
+      }
+    },
+    "Battery now" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batteri nå"
+          }
+        }
+      }
+    },
+    "Battery plan" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batteriplan"
+          }
+        }
+      }
+    },
+    "Battery reaches your reserve" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batteriet når reserven din"
+          }
+        }
+      }
+    },
+    "Battery status" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batteristatus"
+          }
+        }
+      }
+    },
+    "Biometrics" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Biometri"
+          }
+        }
+      }
+    },
+    "By month" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per måned"
+          }
+        }
+      }
+    },
+    "CHAdeMO %.0f kW · %d plug(s)" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CHAdeMO %.0f kW · %d kontakt(er)"
+          }
+        }
+      }
+    },
+    "Can't reach the destination" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Når ikke frem"
+          }
+        }
+      }
+    },
+    "Car command" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bilkommando"
+          }
+        }
+      }
+    },
+    "Car's location" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bilens posisjon"
+          }
+        }
+      }
+    },
+    "Cell spread" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cellespredning"
+          }
+        }
+      }
+    },
+    "Change Open Charge Map key" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bytt Open Charge Map-nøkkel"
+          }
+        }
+      }
+    },
+    "Change in period" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endring i perioden"
+          }
+        }
+      }
+    },
+    "Charge %d %@" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lad %d %@"
+          }
+        }
+      }
+    },
+    "Charge start · every day 01:00" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ladestart · hver dag 01:00"
+          }
+        }
+      }
+    },
+    "Charge to 100%" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lad til 100%"
+          }
+        }
+      }
+    },
+    "Charge to 80%" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lad til 80%"
+          }
+        }
+      }
+    },
+    "Charge up to" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lad opp til"
+          }
+        }
+      }
+    },
+    "Charged" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ladet"
+          }
+        }
+      }
+    },
+    "Charger" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lader"
+          }
+        }
+      }
+    },
+    "Charger data" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laderdata"
+          }
+        }
+      }
+    },
+    "Charger data © Open Charge Map contributors. Consumption is an estimate from your recent trips; hills, wind and speed change it." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laderdata © Open Charge Map-bidragsytere. Forbruket er et anslag ut fra de siste turene dine; bakker, vind og fart endrer det."
+          }
+        }
+      }
+    },
+    "Charging complete" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ladingen er ferdig"
+          }
+        }
+      }
+    },
+    "Charging costs" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ladekostnader"
+          }
+        }
+      }
+    },
+    "Charging sessions" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ladinger"
+          }
+        }
+      }
+    },
+    "Charging stopped" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ladingen stoppet"
+          }
+        }
+      }
+    },
+    "Charging · %@ left" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lader · %@ igjen"
+          }
+        }
+      }
+    },
+    "Charging · %@ remaining" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lader · %@ igjen"
+          }
+        }
+      }
+    },
+    "Choose start" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velg start"
+          }
+        }
+      }
+    },
+    "Climate" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klima"
+          }
+        }
+      }
+    },
+    "Climate cost" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klimakostnad"
+          }
+        }
+      }
+    },
+    "Climate is starting. It can take a minute to reach the car." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klimaet starter. Det kan ta et minutt før beskjeden når bilen."
+          }
+        }
+      }
+    },
+    "Climate off" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klima av"
+          }
+        }
+      }
+    },
+    "Climate on" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klima på"
+          }
+        }
+      }
+    },
+    "Climate runs from the main battery. On older TCUs it stops by itself after about 15 minutes or when the car is unlocked." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klimaet går på hovedbatteriet. På eldre TCU-er stopper det av seg selv etter omtrent 15 minutter, eller når bilen låses opp."
+          }
+        }
+      }
+    },
+    "Colder" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaldere"
+          }
+        }
+      }
+    },
+    "Comfort & charging" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Komfort og lading"
+          }
+        }
+      }
+    },
+    "Connected!" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilkoblet!"
+          }
+        }
+      }
+    },
+    "Connection" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilkobling"
+          }
+        }
+      }
+    },
+    "Connection lost, reconnecting..." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mistet tilkoblingen, kobler til igjen …"
+          }
+        }
+      }
+    },
+    "Controls" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontroller"
+          }
+        }
+      }
+    },
+    "Cost" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kostnad"
+          }
+        }
+      }
+    },
+    "Cost %@" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kostnad %@"
+          }
+        }
+      }
+    },
+    "Cost per month" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kostnad per måned"
+          }
+        }
+      }
+    },
+    "Cost per week" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kostnad per uke"
+          }
+        }
+      }
+    },
+    "Could not delete the timer. Please try again later." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunne ikke slette timeren. Prøv igjen senere."
+          }
+        }
+      }
+    },
+    "Could not establish connection to real-time update server" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fikk ikke kontakt med serveren for sanntidsoppdateringer"
+          }
+        }
+      }
+    },
+    "Could not get a driving route. Check your connection and try again." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fant ingen kjørerute. Sjekk tilkoblingen og prøv igjen."
+          }
+        }
+      }
+    },
+    "Could not load charging history. Pull to try again." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunne ikke laste ladehistorikken. Dra ned for å prøve igjen."
+          }
+        }
+      }
+    },
+    "Could not load insights from the server. Pull down to try again." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunne ikke laste innsikt fra serveren. Dra ned for å prøve igjen."
+          }
+        }
+      }
+    },
+    "Could not send the route. Please try again later." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunne ikke sende ruten. Prøv igjen senere."
+          }
+        }
+      }
+    },
+    "Could not send to the car. Please try again later." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunne ikke sende til bilen. Prøv igjen senere."
+          }
+        }
+      }
+    },
+    "Could not update the timer. Please try again later." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunne ikke oppdatere timeren. Prøv igjen senere."
+          }
+        }
+      }
+    },
+    "Defaults to the car's current charge" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standard er bilens nåværende ladenivå"
+          }
+        }
+      }
+    },
+    "Destination" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mål"
+          }
+        }
+      }
+    },
+    "Difference between the highest and lowest cell voltage (mV). A growing gap can point to a weak cell." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forskjellen mellom høyeste og laveste cellespenning (mV). En økende forskjell kan tyde på en svak celle."
+          }
+        }
+      }
+    },
+    "Distance" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distanse"
+          }
+        }
+      }
+    },
+    "Doors" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dører"
+          }
+        }
+      }
+    },
+    "Drive %.0f %@ · %@ · uses about %d%%" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kjør %.0f %@ · %@ · bruker omtrent %d%%"
+          }
+        }
+      }
+    },
+    "Driven" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kjørt"
+          }
+        }
+      }
+    },
+    "Driving style" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kjørestil"
+          }
+        }
+      }
+    },
+    "Each dot is a trip of 2 km or more." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvert punkt er en tur på 2 km eller mer."
+          }
+        }
+      }
+    },
+    "Efficiency and temperature" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effektivitet og temperatur"
+          }
+        }
+      }
+    },
+    "Elaway subscription" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elaway-abonnement"
+          }
+        }
+      }
+    },
+    "Energy added is estimated from the battery GID counter." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilført energi er anslått ut fra batteriets GID-teller."
+          }
+        }
+      }
+    },
+    "Energy is worked out from the battery's GIDs, plus about 12% charging losses on AC and 7% on rapid chargers. Your own prices are stored only on this phone." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Energien regnes ut fra batteriets GID-er, pluss omtrent 12 prosent ladetap på AC og 7 prosent på hurtigladere. Prisene dine lagres bare på denne telefonen."
+          }
+        }
+      }
+    },
+    "Fault codes" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feilkoder"
+          }
+        }
+      }
+    },
+    "Find your car" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finn bilen"
+          }
+        }
+      }
+    },
+    "Fixed price" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fast pris"
+          }
+        }
+      }
+    },
+    "Flash & honk" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blink og tut"
+          }
+        }
+      }
+    },
+    "Flash lights" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blink med lysene"
+          }
+        }
+      }
+    },
+    "Flash lights and honk?" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blinke og tute?"
+          }
+        }
+      }
+    },
+    "From" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fra"
+          }
+        }
+      }
+    },
+    "From the grid" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fra strømnettet"
+          }
+        }
+      }
+    },
+    "Front left" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Venstre foran"
+          }
+        }
+      }
+    },
+    "Front right" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Høyre foran"
+          }
+        }
+      }
+    },
+    "General road" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vanlig vei"
+          }
+        }
+      }
+    },
+    "Hard accelerations / 100 km" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kraftige akselerasjoner / 100 km"
+          }
+        }
+      }
+    },
+    "Hard accelerations / 100 mi" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kraftige akselerasjoner / 100 mi"
+          }
+        }
+      }
+    },
+    "Hard braking / 100 km" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kraftige nedbremsinger / 100 km"
+          }
+        }
+      }
+    },
+    "Hard braking / 100 mi" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kraftige nedbremsinger / 100 mi"
+          }
+        }
+      }
+    },
+    "Headlights on" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frontlys på"
+          }
+        }
+      }
+    },
+    "Highway" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Motorvei"
+          }
+        }
+      }
+    },
+    "Home charging" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hjemmelading"
+          }
+        }
+      }
+    },
+    "Home location" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hjemmeposisjon"
+          }
+        }
+      }
+    },
+    "Home price" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hjemmepris"
+          }
+        }
+      }
+    },
+    "Honk" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tut"
+          }
+        }
+      }
+    },
+    "Horn only" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bare horn"
+          }
+        }
+      }
+    },
+    "Idle" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tomgang"
+          }
+        }
+      }
+    },
+    "Idling" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tomgangskjøring"
+          }
+        }
+      }
+    },
+    "Insights" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Innsikt"
+          }
+        }
+      }
+    },
+    "Insights appear once the car has uploaded probe (CARWINGS driving) data." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Innsikt vises når bilen har lastet opp kjøredata (CARWINGS probe-data)."
+          }
+        }
+      }
+    },
+    "Interior" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kupé"
+          }
+        }
+      }
+    },
+    "Internal resistance (Hx, %). Falling values usually mean an ageing pack." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indre motstand (Hx, %). Synkende verdier betyr vanligvis et aldrende batteri."
+          }
+        }
+      }
+    },
+    "Kinder to the battery" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skånsomt for batteriet"
+          }
+        }
+      }
+    },
+    "Last connection" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siste tilkobling"
+          }
+        }
+      }
+    },
+    "Last run %@ · %@" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sist kjørt %@ · %@"
+          }
+        }
+      }
+    },
+    "Learned from your last %d trips" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lært fra de siste %d turene dine"
+          }
+        }
+      }
+    },
+    "Least efficient" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minst effektiv"
+          }
+        }
+      }
+    },
+    "Leave %@ with %d%%" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kjør %@ med %d%%"
+          }
+        }
+      }
+    },
+    "Leave with" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kjør med"
+          }
+        }
+      }
+    },
+    "Lifetime" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Totalt"
+          }
+        }
+      }
+    },
+    "Lifetime average consumption" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gjennomsnittlig forbruk totalt"
+          }
+        }
+      }
+    },
+    "Live fault codes need a Ficosa TCU" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feilkoder i sanntid krever en Ficosa-TCU"
+          }
+        }
+      }
+    },
+    "Loading..." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laster …"
+          }
+        }
+      }
+    },
+    "Lock" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lås"
+          }
+        }
+      }
+    },
+    "Longest" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lengst"
+          }
+        }
+      }
+    },
+    "Maintenance" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vedlikehold"
+          }
+        }
+      }
+    },
+    "Map version" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kartversjon"
+          }
+        }
+      }
+    },
+    "Metric" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mål"
+          }
+        }
+      }
+    },
+    "Mobile network" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mobilnett"
+          }
+        }
+      }
+    },
+    "Model" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modell"
+          }
+        }
+      }
+    },
+    "Month" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Måned"
+          }
+        }
+      }
+    },
+    "Monthly totals computed by the CARWINGS server." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Månedssummer regnet ut av CARWINGS-serveren."
+          }
+        }
+      }
+    },
+    "Morning refresh" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Morgenoppdatering"
+          }
+        }
+      }
+    },
+    "Most efficient" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mest effektiv"
+          }
+        }
+      }
+    },
+    "Most recent" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nyeste"
+          }
+        }
+      }
+    },
+    "Much colder" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mye kaldere"
+          }
+        }
+      }
+    },
+    "Navi ID: " : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navi-ID: "
+          }
+        }
+      }
+    },
+    "Navigation software" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navigasjonsprogramvare"
+          }
+        }
+      }
+    },
+    "Next 7 days" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neste 7 dager"
+          }
+        }
+      }
+    },
+    "Next up" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neste"
+          }
+        }
+      }
+    },
+    "Night charge" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nattlading"
+          }
+        }
+      }
+    },
+    "No active fault codes" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen aktive feilkoder"
+          }
+        }
+      }
+    },
+    "No charging needed" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen lading nødvendig"
+          }
+        }
+      }
+    },
+    "No charging sessions with energy data in this period." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen ladinger med energidata i denne perioden."
+          }
+        }
+      }
+    },
+    "No compatible charger in range after %.0f %@. Try leaving with more charge or allowing AC chargers." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen passende lader innen rekkevidde etter %.0f %@. Prøv å kjøre med mer strøm, eller tillat AC-ladere."
+          }
+        }
+      }
+    },
+    "No compatible chargers found near this route." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fant ingen passende ladere langs ruten."
+          }
+        }
+      }
+    },
+    "No driving data in this period" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen kjøredata i denne perioden"
+          }
+        }
+      }
+    },
+    "No driving route found." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fant ingen kjørerute."
+          }
+        }
+      }
+    },
+    "No enabled timers in the next 7 days." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen aktive timere de neste 7 dagene."
+          }
+        }
+      }
+    },
+    "No horn" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uten horn"
+          }
+        }
+      }
+    },
+    "No timers yet" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen timere ennå"
+          }
+        }
+      }
+    },
+    "Non-eco deceleration" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lite økonomisk nedbremsing"
+          }
+        }
+      }
+    },
+    "Norgespris is 40 øre/kWh + 25% VAT (50 øre) in 2026; without VAT in Nord-Norge. Your housing association sets the Elaway markup – it's shown in the Elaway app and on your invoice." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Norgespris er 40 øre/kWh + 25 prosent mva. (50 øre) i 2026, uten mva. i Nord-Norge. Borettslaget ditt bestemmer Elaway-påslaget – det står i Elaway-appen og på fakturaen."
+          }
+        }
+      }
+    },
+    "Not enough trip data for a trend yet." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikke nok turdata for en trend ennå."
+          }
+        }
+      }
+    },
+    "Not plugged in" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikke tilkoblet"
+          }
+        }
+      }
+    },
+    "Not set – all AC charging counts as home" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikke satt – all AC-lading regnes som hjemme"
+          }
+        }
+      }
+    },
+    "Nothing scheduled this week" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingenting planlagt denne uken"
+          }
+        }
+      }
+    },
+    "Odometer" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kilometerstand"
+          }
+        }
+      }
+    },
+    "Off" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Av"
+          }
+        }
+      }
+    },
+    "On" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "På"
+          }
+        }
+      }
+    },
+    "Only used when no CHAdeMO rapid charger is in range" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brukes bare når ingen CHAdeMO-hurtiglader er innen rekkevidde"
+          }
+        }
+      }
+    },
+    "Open Charge Map rejected the API key." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Charge Map avviste API-nøkkelen."
+          }
+        }
+      }
+    },
+    "Open Charge Map returned error %d." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Charge Map svarte med feil %d."
+          }
+        }
+      }
+    },
+    "Open app to update" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åpne appen for å oppdatere"
+          }
+        }
+      }
+    },
+    "Other roads" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andre veier"
+          }
+        }
+      }
+    },
+    "Period" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Periode"
+          }
+        }
+      }
+    },
+    "Phone contacts in car" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Telefonkontakter i bilen"
+          }
+        }
+      }
+    },
+    "Plan trip" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planlegg tur"
+          }
+        }
+      }
+    },
+    "Planning…" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planlegger …"
+          }
+        }
+      }
+    },
+    "Plugged in" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilkoblet"
+          }
+        }
+      }
+    },
+    "Plugged in · no power" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilkoblet · ingen strøm"
+          }
+        }
+      }
+    },
+    "Plugged in · ready to charge" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilkoblet · klar til lading"
+          }
+        }
+      }
+    },
+    "Pressure over recent trips" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trykk de siste turene"
+          }
+        }
+      }
+    },
+    "Prices" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Priser"
+          }
+        }
+      }
+    },
+    "Public AC" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offentlig AC"
+          }
+        }
+      }
+    },
+    "Quick charge" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hurtiglading"
+          }
+        }
+      }
+    },
+    "Quick charges" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hurtigladinger"
+          }
+        }
+      }
+    },
+    "Quick charging" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hurtiglading"
+          }
+        }
+      }
+    },
+    "Quick-charge sessions" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hurtigladinger"
+          }
+        }
+      }
+    },
+    "Quick-charge share" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andel hurtiglading"
+          }
+        }
+      }
+    },
+    "Range, climate off" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rekkevidde, klima av"
+          }
+        }
+      }
+    },
+    "Range, climate on" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rekkevidde, klima på"
+          }
+        }
+      }
+    },
+    "Rapid (CHAdeMO)" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hurtig (CHAdeMO)"
+          }
+        }
+      }
+    },
+    "Rapid charging slows down a lot above 80%" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hurtiglading går mye saktere over 80%"
+          }
+        }
+      }
+    },
+    "Read TCU config" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les TCU-oppsett"
+          }
+        }
+      }
+    },
+    "Ready around %@" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ferdig rundt %@"
+          }
+        }
+      }
+    },
+    "Rear left" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Venstre bak"
+          }
+        }
+      }
+    },
+    "Rear right" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Høyre bak"
+          }
+        }
+      }
+    },
+    "Recent sessions" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siste ladinger"
+          }
+        }
+      }
+    },
+    "Recorded" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrert"
+          }
+        }
+      }
+    },
+    "Recovered by regen" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gjenvunnet ved regenerering"
+          }
+        }
+      }
+    },
+    "Refresh car data" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oppdater bildata"
+          }
+        }
+      }
+    },
+    "Refresh data · every day 06:30" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oppdater data · hver dag 06:30"
+          }
+        }
+      }
+    },
+    "Resistance" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Motstand"
+          }
+        }
+      }
+    },
+    "Resistance (Hx)" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Motstand (Hx)"
+          }
+        }
+      }
+    },
+    "Route" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rute"
+          }
+        }
+      }
+    },
+    "Route plan sent to the car." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruteplanen er sendt til bilen."
+          }
+        }
+      }
+    },
+    "Run now" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kjør nå"
+          }
+        }
+      }
+    },
+    "Safety margin when arriving at a charger or the destination" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sikkerhetsmargin ved ankomst til lader eller mål"
+          }
+        }
+      }
+    },
+    "Saved navigation points" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lagrede navigasjonspunkter"
+          }
+        }
+      }
+    },
+    "Schedule" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidsplan"
+          }
+        }
+      }
+    },
+    "Schedule climate, charging or data refreshes. Start from a template below or tap +." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planlegg klima, lading eller dataoppdateringer. Start fra en mal under, eller trykk +."
+          }
+        }
+      }
+    },
+    "Search destination" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Søk etter mål"
+          }
+        }
+      }
+    },
+    "Security" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sikkerhet"
+          }
+        }
+      }
+    },
+    "Send destination" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send mål"
+          }
+        }
+      }
+    },
+    "Send route plan" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send ruteplan"
+          }
+        }
+      }
+    },
+    "Send route plan with stops" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send ruteplan med stopp"
+          }
+        }
+      }
+    },
+    "Send stops and destination as locations" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send stopp og mål som steder"
+          }
+        }
+      }
+    },
+    "Send the destination to the car's navigation through OpenCARWINGS." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send målet til bilens navigasjon via OpenCARWINGS."
+          }
+        }
+      }
+    },
+    "Send the trip to the car's navigation through OpenCARWINGS, with the charging stops as waypoints." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send turen til bilens navigasjon via OpenCARWINGS, med ladestoppene som veipunkter."
+          }
+        }
+      }
+    },
+    "Send to car" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send til bilen"
+          }
+        }
+      }
+    },
+    "Sessions" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ladinger"
+          }
+        }
+      }
+    },
+    "Set your home location under Prices to tell home charging apart from public AC." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angi hjemmeposisjonen under Priser for å skille hjemmelading fra offentlig AC."
+          }
+        }
+      }
+    },
+    "Set – AC charging within 300 m counts as home" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satt – AC-lading innenfor 300 m regnes som hjemme"
+          }
+        }
+      }
+    },
+    "Show all %d points" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vis alle %d punkter"
+          }
+        }
+      }
+    },
+    "Show all %d sessions" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vis alle %d ladinger"
+          }
+        }
+      }
+    },
+    "Show fewer" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vis færre"
+          }
+        }
+      }
+    },
+    "Sign In" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logg inn"
+          }
+        }
+      }
+    },
+    "Signing in..." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logger inn …"
+          }
+        }
+      }
+    },
+    "Sort" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sorter"
+          }
+        }
+      }
+    },
+    "Sound the horn?" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tute med hornet?"
+          }
+        }
+      }
+    },
+    "Spent on %d charging sessions" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brukt på %d ladinger"
+          }
+        }
+      }
+    },
+    "Start climate" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start klima"
+          }
+        }
+      }
+    },
+    "State of health (%) reported at the end of each trip." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batterihelse (%) rapportert ved slutten av hver tur."
+          }
+        }
+      }
+    },
+    "State of health as reported by the battery controller at the end of each trip." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batterihelse slik batterikontrolleren rapporterer den ved slutten av hver tur."
+          }
+        }
+      }
+    },
+    "Step by step" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steg for steg"
+          }
+        }
+      }
+    },
+    "Stop climate" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopp klima"
+          }
+        }
+      }
+    },
+    "Stop horn & lights" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopp horn og lys"
+          }
+        }
+      }
+    },
+    "Sudden acceleration" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brå akselerasjon"
+          }
+        }
+      }
+    },
+    "Sudden starts" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brå starter"
+          }
+        }
+      }
+    },
+    "Summary" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oppsummering"
+          }
+        }
+      }
+    },
+    "TCU ID: " : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TCU-ID: "
+          }
+        }
+      }
+    },
+    "TCU serial" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TCU-serienummer"
+          }
+        }
+      }
+    },
+    "Tap a trip for its route, energy profile and battery details." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trykk på en tur for rute, energiprofil og batteridetaljer."
+          }
+        }
+      }
+    },
+    "Templates" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maler"
+          }
+        }
+      }
+    },
+    "The car did not upload GPS track points for this trip." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bilen lastet ikke opp GPS-spor for denne turen."
+          }
+        }
+      }
+    },
+    "The car keeps up to 5 route plans. If you already have 5, the oldest one is replaced." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bilen lagrer opptil 5 ruteplaner. Har du allerede 5, erstattes den eldste."
+          }
+        }
+      }
+    },
+    "The navigation unit must be connected to OpenCARWINGS (see the Navi setup guide). The car downloads them the next time it connects." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navigasjonsenheten må være koblet til OpenCARWINGS (se oppsettsguiden for navi). Bilen laster dem ned neste gang den kobler seg til."
+          }
+        }
+      }
+    },
+    "Time" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tid"
+          }
+        }
+      }
+    },
+    "Time behind the wheel" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tid bak rattet"
+          }
+        }
+      }
+    },
+    "Time driving" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kjøretid"
+          }
+        }
+      }
+    },
+    "Timers run on the OpenCARWINGS server, so they work even when this app is closed. Times are shown in your local time zone." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timere kjører på OpenCARWINGS-serveren, så de virker selv når appen er lukket. Tidene vises i din lokale tidssone."
+          }
+        }
+      }
+    },
+    "To" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Til"
+          }
+        }
+      }
+    },
+    "To find CHAdeMO chargers along the way, paste a free Open Charge Map API key. Without it the planner still tells you when you need to charge, but not where." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For å finne CHAdeMO-ladere underveis, lim inn en gratis API-nøkkel fra Open Charge Map. Uten den sier planleggeren fortsatt når du må lade, men ikke hvor."
+          }
+        }
+      }
+    },
+    "Today" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I dag"
+          }
+        }
+      }
+    },
+    "Toll road" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bomvei"
+          }
+        }
+      }
+    },
+    "Tomorrow" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I morgen"
+          }
+        }
+      }
+    },
+    "Top speed" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toppfart"
+          }
+        }
+      }
+    },
+    "Total" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Totalt"
+          }
+        }
+      }
+    },
+    "Total for the period" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Totalt for perioden"
+          }
+        }
+      }
+    },
+    "Touch and hold the chart to see a single day." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold fingeren på diagrammet for å se én dag."
+          }
+        }
+      }
+    },
+    "Touch and hold the chart to see a single month." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold fingeren på diagrammet for å se én måned."
+          }
+        }
+      }
+    },
+    "Touch and hold the chart to see a single week." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold fingeren på diagrammet for å se én uke."
+          }
+        }
+      }
+    },
+    "Trip length" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turlengde"
+          }
+        }
+      }
+    },
+    "Trip planner" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turplanlegger"
+          }
+        }
+      }
+    },
+    "Trips below 5 °C use %.0f%% less energy than trips above 15 °C." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turer under 5 °C bruker %.0f%% mindre energi enn turer over 15 °C."
+          }
+        }
+      }
+    },
+    "Trips below 5 °C use %.0f%% more energy than trips above 15 °C." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turer under 5 °C bruker %.0f%% mer energi enn turer over 15 °C."
+          }
+        }
+      }
+    },
+    "Trips by start time" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turer etter starttid"
+          }
+        }
+      }
+    },
+    "Trips by weekday" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turer etter ukedag"
+          }
+        }
+      }
+    },
+    "Turn on only if your Elaway price doesn't already include them" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slå på bare hvis Elaway-prisen din ikke allerede inkluderer dem"
+          }
+        }
+      }
+    },
+    "Turning climate off." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slår av klimaet."
+          }
+        }
+      }
+    },
+    "Typical value – not enough trips with energy data yet" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Typisk verdi – ikke nok turer med energidata ennå"
+          }
+        }
+      }
+    },
+    "Tyre pressure warning" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dekktrykkvarsel"
+          }
+        }
+      }
+    },
+    "Tyres" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dekk"
+          }
+        }
+      }
+    },
+    "Unknown Time" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukjent tid"
+          }
+        }
+      }
+    },
+    "Unknown road" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukjent vei"
+          }
+        }
+      }
+    },
+    "Unlock" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lås opp"
+          }
+        }
+      }
+    },
+    "Unlock the car?" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Låse opp bilen?"
+          }
+        }
+      }
+    },
+    "Upcoming" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kommende"
+          }
+        }
+      }
+    },
+    "Update" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oppdater"
+          }
+        }
+      }
+    },
+    "Updated %@" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oppdatert %@"
+          }
+        }
+      }
+    },
+    "Updated %@." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oppdatert %@."
+          }
+        }
+      }
+    },
+    "Urban highway" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bymotorvei"
+          }
+        }
+      }
+    },
+    "Usable capacity" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brukbar kapasitet"
+          }
+        }
+      }
+    },
+    "Usable when full" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brukbart når fullt"
+          }
+        }
+      }
+    },
+    "Use car's location" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bruk bilens posisjon"
+          }
+        }
+      }
+    },
+    "Used" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brukt"
+          }
+        }
+      }
+    },
+    "Vehicle" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kjøretøy"
+          }
+        }
+      }
+    },
+    "Vehicle and TCU" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kjøretøy og TCU"
+          }
+        }
+      }
+    },
+    "Vehicle health report" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Helserapport for bilen"
+          }
+        }
+      }
+    },
+    "Waiting for the car…" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Venter på bilen …"
+          }
+        }
+      }
+    },
+    "Wake & refresh" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vekk og oppdater"
+          }
+        }
+      }
+    },
+    "Warmer" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varmere"
+          }
+        }
+      }
+    },
+    "Weather" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vær"
+          }
+        }
+      }
+    },
+    "Weather compared to your recent trips" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vær sammenlignet med de siste turene dine"
+          }
+        }
+      }
+    },
+    "Week of %@" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uke fra %@"
+          }
+        }
+      }
+    },
+    "Weekday pre-heat" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forvarming på hverdager"
+          }
+        }
+      }
+    },
+    "When and how far" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Når og hvor langt"
+          }
+        }
+      }
+    },
+    "Where the energy went" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvor energien gikk"
+          }
+        }
+      }
+    },
+    "Where to" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvor skal du"
+          }
+        }
+      }
+    },
+    "Where you charge" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvor du lader"
+          }
+        }
+      }
+    },
+    "You need to charge before %.0f %@. Add an Open Charge Map key to find chargers." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du må lade før %.0f %@. Legg til en Open Charge Map-nøkkel for å finne ladere."
+          }
+        }
+      }
+    },
+    "You saved about %@" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du sparte omtrent %@"
+          }
+        }
+      }
+    },
+    "Your car" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bilen din"
+          }
+        }
+      }
+    },
+    "Your reserve" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reserven din"
+          }
+        }
+      }
+    },
+    "estimated range" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "beregnet rekkevidde"
+          }
+        }
+      }
+    },
+    "in " : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "om "
+          }
+        }
+      }
+    },
+    "in %d d" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "om %d d"
+          }
+        }
+      }
+    },
+    "just now" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "akkurat nå"
+          }
+        }
+      }
+    },
+    "vs. %@ in petrol for %.0f %@ at %.1f l/100 km" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mot %@ i bensin for %.0f %@ ved %.1f l/100 km"
+          }
+        }
+      }
+    },
+    "≈ %.0f %@ on a full charge" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "≈ %.0f %@ på full lading"
+          }
+        }
+      }
+    },
+    "Service due" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Service forfaller"
+          }
+        }
+      }
+    },
+    "No reminder" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen påminnelse"
+          }
+        }
+      }
+    },
+    "No data" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen data"
+          }
+        }
+      }
+    },
+    "Light on" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lyser"
+          }
+        }
+      }
+    },
+    "Pressures differ" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ulikt trykk"
+          }
+        }
+      }
+    },
+    "None reported" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen rapportert"
+          }
+        }
+      }
+    },
+    "Capacity bars %lld/12" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kapasitetsstreker %lld/12"
+          }
+        }
+      }
+    },
+    "Next: %@" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neste: %@"
+          }
+        }
+      }
+    },
+    "Pressures differ by %@. Check the tyres when cold." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trykket varierer med %@. Sjekk dekkene når de er kalde."
+          }
+        }
+      }
+    },
+    "Read %@" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lest %@"
+          }
+        }
+      }
+    },
+    "Showing the most recent %lld trips." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viser de %lld siste turene."
+          }
+        }
+      }
+    },
+    "Started %@" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Startet %@"
+          }
+        }
+      }
+    },
+    "Trouble record history (%lld)" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feilhistorikk (%lld)"
+          }
+        }
+      }
+    },
+    "%lld → %lld bars" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld → %lld streker"
+          }
+        }
+      }
+    },
+    "%lld active" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld aktive"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

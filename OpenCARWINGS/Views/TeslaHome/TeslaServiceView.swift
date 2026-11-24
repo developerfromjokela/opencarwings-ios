@@ -92,13 +92,9 @@ struct TeslaServiceView: View {
             TeslaSectionTitle(text: "Status")
             VStack(spacing: 0) {
                 if car?.tcuType == .ficosa2016 {
-                    StatusRow(level: health?.isMaintenanceAlert == true ? .warning : .good,
-                              title: "Maintenance",
-                              detail: health?.isMaintenanceAlert == true ? "Service due" : "No reminder")
+                    StatusRow(level: maintenanceStatus.level, title: "Maintenance", detail: maintenanceStatus.detail)
                     Divider().overlay(TeslaTheme.hairline).padding(.leading, 52)
-                    StatusRow(level: health?.isTpmsLight == true ? .warning : .good,
-                              title: "Tyre pressure warning",
-                              detail: health?.isTpmsLight == true ? "Light on" : "Off")
+                    StatusRow(level: tyreStatus.level, title: "Tyre pressure warning", detail: tyreStatus.detail)
                     Divider().overlay(TeslaTheme.hairline).padding(.leading, 52)
                 }
                 StatusRow(level: liveCodes.isEmpty ? .good : .serious,
@@ -113,6 +109,23 @@ struct TeslaServiceView: View {
             }
             .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(TeslaTheme.surface))
         }
+    }
+
+    private var maintenanceStatus: (level: StatusRow.Level, detail: LocalizedStringKey) {
+        switch car?.vehHealth?.isMaintenanceAlert {
+        case true?: return (.warning, "Service due")
+        case false?: return (.good, "No reminder")
+        case nil: return (.unknown, "No data")
+        }
+    }
+
+    // a missing value is not the same as the light being off
+    private var tyreStatus: (level: StatusRow.Level, detail: LocalizedStringKey) {
+        let light = car?.vehHealth?.isTpmsLight
+        if light == true { return (.warning, "Light on") }
+        if let t = currentTyres, (t.max() ?? 0) - (t.min() ?? 0) > 20 { return (.warning, "Pressures differ") }
+        if light == nil { return (.unknown, "No data") }
+        return (.good, "Off")
     }
 
     private var sohLevel: StatusRow.Level {
