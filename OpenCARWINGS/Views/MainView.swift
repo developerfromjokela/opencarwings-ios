@@ -51,6 +51,17 @@ struct MainView: View {
     
     @State private var notInitialWSConnect = false
     @State private var showSettings = false
+    @State private var languageChanged = false
+    @AppStorage(AppLanguage.storageKey) private var languageCode = AppLanguage.norwegian.rawValue
+
+    private var languageBinding: Binding<String> {
+        Binding(get: { languageCode }, set: { code in
+            guard code != languageCode else { return }
+            AppLanguage.apply(AppLanguage(rawValue: code) ?? .norwegian)
+            languageCode = code
+            languageChanged = true
+        })
+    }
     @State private var signOutProgress = false
     
     @State private var geocodedLoc: String? = ""
@@ -155,6 +166,20 @@ struct MainView: View {
                                 Text("App Version")
                                 Text("\(Bundle.main.releaseVersionNumber ?? "??") (\(Bundle.main.buildVersionNumber ?? "0"))")
                             }
+                            VStack(alignment: .leading) {
+                                Picker(selection: languageBinding) {
+                                    ForEach(AppLanguage.allCases) { language in
+                                        Text(verbatim: language.name).tag(language.rawValue)
+                                    }
+                                } label: {
+                                    Text(verbatim: "Språk / Language")
+                                }
+                                if languageChanged {
+                                    Text("Close and reopen the app to change all text.")
+                                        .font(.footnote)
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
                             Button(action: {
                                 showSettings.toggle()
                                 signOutProgress = true
@@ -180,6 +205,20 @@ struct MainView: View {
                             VStack(alignment: .leading) {
                                 Text("App Version")
                                 Text("\(Bundle.main.releaseVersionNumber) (\(Bundle.main.buildVersionNumber))")
+                            }
+                            VStack(alignment: .leading) {
+                                Picker(selection: languageBinding) {
+                                    ForEach(AppLanguage.allCases) { language in
+                                        Text(verbatim: language.name).tag(language.rawValue)
+                                    }
+                                } label: {
+                                    Text(verbatim: "Språk / Language")
+                                }
+                                if languageChanged {
+                                    Text("Close and reopen the app to change all text.")
+                                        .font(.footnote)
+                                        .foregroundStyle(.secondary)
+                                }
                             }
                             Button(action: {
                                 showSettings.toggle()

@@ -6145,6 +6145,16 @@
     },
     "OK" : {
       "shouldTranslate" : false
+    },
+    "Close and reopen the app to change all text." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lukk og åpne appen igjen for å bytte all tekst."
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

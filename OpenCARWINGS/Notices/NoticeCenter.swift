@@ -34,10 +34,7 @@ struct ServiceNotice: Identifiable, Equatable, Decodable {
     var windowStart: Date? { window?.start.flatMap(ServiceNotice.parseDate) }
     var windowEnd: Date? { window?.end.flatMap(ServiceNotice.parseDate) }
 
-    static var prefersNorwegian: Bool {
-        let code = Locale.preferredLanguages.first.map { Locale(identifier: $0).language.languageCode?.identifier ?? "" } ?? ""
-        return ["nb", "no", "nn"].contains(code)
-    }
+    static var prefersNorwegian: Bool { AppLanguage.current == .norwegian }
 
     private static func parseDate(_ value: String) -> Date? {
         let f = ISO8601DateFormatter()

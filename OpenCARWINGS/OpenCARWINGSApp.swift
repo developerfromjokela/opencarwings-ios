@@ -13,6 +13,11 @@ import WidgetKit
 struct OpenCARWINGSApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     @StateObject private var notices = NoticeCenter()
+    @AppStorage(AppLanguage.storageKey) private var languageCode = AppLanguage.norwegian.rawValue
+
+    init() {
+        AppLanguage.apply()
+    }
     
     var body: some Scene {
         WindowGroup {
@@ -20,6 +25,7 @@ struct OpenCARWINGSApp: App {
                 updateWidgets()
             }
             .overlay { NoticeOverlay(center: notices) }
+            .environment(\.locale, (AppLanguage(rawValue: languageCode) ?? .norwegian).locale)
         }.onChange(of: scenePhase) { newPhase in
             if newPhase == .active {
                 updateWidgets()
