@@ -12,15 +12,18 @@ import WidgetKit
 @main
 struct OpenCARWINGSApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
+    @StateObject private var notices = NoticeCenter()
     
     var body: some Scene {
         WindowGroup {
             ContentView().dynamicTypeSize(.xSmall ... .accessibility1).preferredColorScheme(.dark).onAppear {
                 updateWidgets()
             }
+            .overlay { NoticeOverlay(center: notices) }
         }.onChange(of: scenePhase) { newPhase in
             if newPhase == .active {
                 updateWidgets()
+                Task { await notices.refresh() }
             }
         }
     }

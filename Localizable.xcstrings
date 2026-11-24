@@ -6092,6 +6092,59 @@
           }
         }
       }
+    },
+    "Planned maintenance" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planlagt vedlikehold"
+          }
+        }
+      }
+    },
+    "Service outage" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Driftsavbrudd"
+          }
+        }
+      }
+    },
+    "Information" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Informasjon"
+          }
+        }
+      }
+    },
+    "Starts" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starter"
+          }
+        }
+      }
+    },
+    "Ends" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slutter"
+          }
+        }
+      }
+    },
+    "OK" : {
+      "shouldTranslate" : false
     }
   },
   "version" : "1.1"
