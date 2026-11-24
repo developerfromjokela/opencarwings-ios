@@ -5,6 +5,6 @@
 	<key>AppIdentifierPrefix</key>
 	<string>$(AppIdentifierPrefix)</string>
 	<key>NoticeServiceURL</key>
-	<string>https://status.policarpo.no</string>
+	<string>https://notices.policarpo.no</string>
 </dict>
 </plist>
