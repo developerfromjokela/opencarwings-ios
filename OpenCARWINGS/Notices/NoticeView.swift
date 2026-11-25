@@ -143,7 +143,7 @@ private struct NoticeCard: View {
             Text(label)
                 .foregroundStyle(TeslaTheme.secondary)
             Spacer()
-            Text(date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute()))
+            Text(date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute().locale(AppLanguage.current.locale)))
                 .monospacedDigit()
                 .foregroundStyle(.white)
         }
