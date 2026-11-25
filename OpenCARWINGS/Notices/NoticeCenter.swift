@@ -13,6 +13,11 @@ struct ServiceNotice: Identifiable, Equatable, Decodable {
         case info, maintenance, outage
     }
 
+    /// How serious the notice is, set in the admin. Older servers don't send it.
+    enum Severity: String {
+        case low, medium, high, critical
+    }
+
     struct Localized: Equatable, Decodable {
         let nb: String
         let en: String
@@ -25,9 +30,19 @@ struct ServiceNotice: Identifiable, Equatable, Decodable {
 
     let id: String
     let kind: Kind
+    private let severity: String?
     let title: Localized
     let body: Localized
     let window: Window?
+
+    var level: Severity {
+        if let severity, let level = Severity(rawValue: severity) { return level }
+        switch kind {
+        case .info: return .low
+        case .maintenance: return .medium
+        case .outage: return .high
+        }
+    }
 
     var localizedTitle: String { ServiceNotice.prefersNorwegian ? title.nb : title.en }
     var localizedBody: String { ServiceNotice.prefersNorwegian ? body.nb : body.en }

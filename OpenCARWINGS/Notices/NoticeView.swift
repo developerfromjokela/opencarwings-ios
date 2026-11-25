@@ -34,6 +34,7 @@ struct NoticeOverlay: View {
 }
 
 /// Small round button on the home screen while a notice is active, so it can be read again after OK.
+/// It takes the colour of the most serious notice and pulses, faster the more serious it is.
 struct NoticeButton: View {
     @EnvironmentObject private var center: NoticeCenter
 
@@ -46,23 +47,7 @@ struct NoticeButton: View {
                         center.reopen()
                     }
                 } label: {
-                    Image(systemName: notice.kind.icon)
-                        .font(.system(size: 15, weight: .regular))
-                        .foregroundStyle(notice.kind.tint)
-                        .frame(width: 36, height: 36)
-                        .background(Circle().fill(TeslaTheme.surfaceRaised))
-                        .overlay(Circle().stroke(notice.kind.tint.opacity(0.45), lineWidth: 1))
-                        .overlay(alignment: .topTrailing) {
-                            if center.active.count > 1 {
-                                Text(verbatim: String(center.active.count))
-                                    .font(.caption2.weight(.bold))
-                                    .monospacedDigit()
-                                    .foregroundStyle(.white)
-                                    .frame(minWidth: 16, minHeight: 16)
-                                    .background(Circle().fill(notice.kind.tint))
-                                    .offset(x: 4, y: -4)
-                            }
-                        }
+                    NoticeBadge(notice: notice, count: center.active.count)
                 }
                 .buttonStyle(TeslaPressStyle())
                 .accessibilityLabel(Text("Show service notice"))
@@ -73,15 +58,80 @@ struct NoticeButton: View {
     }
 }
 
-extension ServiceNotice.Kind {
-    var tint: Color {
-        switch self {
-        case .maintenance: return TeslaTheme.statusWarning
-        case .outage: return TeslaTheme.warning
-        case .info: return TeslaTheme.active
+private struct NoticeBadge: View {
+    let notice: ServiceNotice
+    let count: Int
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var pulsing = false
+
+    private var tint: Color { notice.level.tint }
+
+    private var period: Double {
+        switch notice.level {
+        case .critical: return 0.9
+        case .high: return 1.3
+        case .medium: return 1.9
+        case .low: return 2.6
         }
     }
 
+    var body: some View {
+        Image(systemName: notice.kind.icon)
+            .font(.system(size: 15, weight: .regular))
+            .foregroundStyle(tint)
+            .symbolEffect(.pulse, options: .repeating, isActive: !reduceMotion && notice.level == .critical)
+            .frame(width: 36, height: 36)
+            .background(Circle().fill(TeslaTheme.surfaceRaised))
+            .overlay(Circle().stroke(tint.opacity(0.55), lineWidth: 1))
+            .background {
+                // a ring that grows and fades out, over and over
+                Circle()
+                    .stroke(tint, lineWidth: 2)
+                    .scaleEffect(pulsing ? 1.7 : 1)
+                    .opacity(pulsing ? 0 : 0.6)
+            }
+            .overlay(alignment: .topTrailing) {
+                if count > 1 {
+                    Text(verbatim: String(count))
+                        .font(.caption2.weight(.bold))
+                        .monospacedDigit()
+                        .foregroundStyle(.white)
+                        .frame(minWidth: 16, minHeight: 16)
+                        .background(Circle().fill(tint))
+                        .offset(x: 4, y: -4)
+                }
+            }
+            .onAppear(perform: start)
+            .onChange(of: reduceMotion) { _, _ in start() }
+            .onChange(of: notice.level) { _, _ in
+                pulsing = false
+                start()
+            }
+    }
+
+    private func start() {
+        guard !reduceMotion else {
+            pulsing = false
+            return
+        }
+        withAnimation(.easeOut(duration: period).repeatForever(autoreverses: false)) {
+            pulsing = true
+        }
+    }
+}
+
+extension ServiceNotice.Severity {
+    var tint: Color {
+        switch self {
+        case .low: return TeslaTheme.active
+        case .medium: return TeslaTheme.statusWarning
+        case .high: return TeslaTheme.statusSerious
+        case .critical: return TeslaTheme.statusCritical
+        }
+    }
+}
+
+extension ServiceNotice.Kind {
     var icon: String {
         switch self {
         case .maintenance: return "wrench.and.screwdriver"
@@ -95,7 +145,7 @@ private struct NoticeCard: View {
     let notice: ServiceNotice
     let onConfirm: () -> Void
 
-    private var tint: Color { notice.kind.tint }
+    private var tint: Color { notice.level.tint }
     private var icon: String { notice.kind.icon }
 
     private var kindLabel: LocalizedStringKey {
@@ -169,7 +219,8 @@ private struct NoticeCard: View {
         )
         .overlay(
             RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .stroke(TeslaTheme.hairline, lineWidth: 1)
+                .stroke(notice.level == .high || notice.level == .critical ? tint.opacity(0.7) : TeslaTheme.hairline,
+                        lineWidth: notice.level == .critical ? 2 : 1)
         )
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isModal)
