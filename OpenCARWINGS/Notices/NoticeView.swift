@@ -33,25 +33,70 @@ struct NoticeOverlay: View {
     }
 }
 
-private struct NoticeCard: View {
-    let notice: ServiceNotice
-    let onConfirm: () -> Void
+/// Small round button on the home screen while a notice is active, so it can be read again after OK.
+struct NoticeButton: View {
+    @EnvironmentObject private var center: NoticeCenter
 
-    private var tint: Color {
-        switch notice.kind {
+    var body: some View {
+        ZStack {
+            if let notice = center.active.first, center.current == nil {
+                Button {
+                    Haptics.tap()
+                    withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) {
+                        center.reopen()
+                    }
+                } label: {
+                    Image(systemName: notice.kind.icon)
+                        .font(.system(size: 15, weight: .regular))
+                        .foregroundStyle(notice.kind.tint)
+                        .frame(width: 36, height: 36)
+                        .background(Circle().fill(TeslaTheme.surfaceRaised))
+                        .overlay(Circle().stroke(notice.kind.tint.opacity(0.45), lineWidth: 1))
+                        .overlay(alignment: .topTrailing) {
+                            if center.active.count > 1 {
+                                Text(verbatim: String(center.active.count))
+                                    .font(.caption2.weight(.bold))
+                                    .monospacedDigit()
+                                    .foregroundStyle(.white)
+                                    .frame(minWidth: 16, minHeight: 16)
+                                    .background(Circle().fill(notice.kind.tint))
+                                    .offset(x: 4, y: -4)
+                            }
+                        }
+                }
+                .buttonStyle(TeslaPressStyle())
+                .accessibilityLabel(Text("Show service notice"))
+                .transition(.scale(scale: 0.6).combined(with: .opacity))
+            }
+        }
+        .animation(.spring(response: 0.35, dampingFraction: 0.85), value: center.active.isEmpty || center.current != nil)
+    }
+}
+
+extension ServiceNotice.Kind {
+    var tint: Color {
+        switch self {
         case .maintenance: return TeslaTheme.statusWarning
         case .outage: return TeslaTheme.warning
         case .info: return TeslaTheme.active
         }
     }
 
-    private var icon: String {
-        switch notice.kind {
+    var icon: String {
+        switch self {
         case .maintenance: return "wrench.and.screwdriver"
         case .outage: return "exclamationmark.triangle"
         case .info: return "info.circle"
         }
     }
+}
+
+private struct NoticeCard: View {
+    let notice: ServiceNotice
+    let onConfirm: () -> Void
+
+    private var tint: Color { notice.kind.tint }
+    private var icon: String { notice.kind.icon }
 
     private var kindLabel: LocalizedStringKey {
         switch notice.kind {

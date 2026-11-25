@@ -81,6 +81,8 @@ struct TeslaStatusLine: View {
                     .monospacedDigit()
 
                 Spacer()
+
+                NoticeButton()
             }
 
             HStack(spacing: 6) {

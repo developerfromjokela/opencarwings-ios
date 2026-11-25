@@ -50,6 +50,8 @@ struct ServiceNotice: Identifiable, Equatable, Decodable {
 @MainActor
 final class NoticeCenter: ObservableObject {
     @Published private(set) var current: ServiceNotice?
+    /// Every notice that is active right now, also the ones this install has confirmed.
+    @Published private(set) var active: [ServiceNotice] = []
 
     private var queue: [ServiceNotice] = []
     private var refreshing = false
@@ -109,22 +111,36 @@ final class NoticeCenter: ObservableObject {
             guard (response as? HTTPURLResponse)?.statusCode == 200 else { return }
             let notices = try JSONDecoder().decode([ServiceNotice].self, from: data)
             let done = Set(acked)
-            queue = notices.filter { !done.contains($0.id) }
-            if let current, !queue.contains(current) {
+            let live = Set(notices.map(\.id))
+            active = notices
+            if let current, !live.contains(current.id) {
                 self.current = nil
             }
             if self.current == nil {
+                queue = notices.filter { !done.contains($0.id) }
                 self.current = queue.first
+            } else {
+                // a notice opened again from the home screen stays open; new ones line up behind it
+                queue.removeAll { !live.contains($0.id) }
+                queue.append(contentsOf: notices.filter { !done.contains($0.id) && !queue.contains($0) })
             }
         } catch {
             print("Notices unavailable: \(error)")
         }
     }
 
+    /// Shows the active notices again, after the user has confirmed them.
+    func reopen() {
+        guard current == nil, !active.isEmpty else { return }
+        queue = active
+        current = queue.first
+    }
+
     func confirm(_ notice: ServiceNotice) {
-        acked.append(notice.id)
         queue.removeAll { $0.id == notice.id }
         current = queue.first
+        guard !acked.contains(notice.id) else { return }
+        acked.append(notice.id)
 
         guard let host = serverHost else { return }
         var p = pending

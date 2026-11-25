@@ -798,4 +798,5 @@ struct MainView: View {
 
 #Preview {
     MainView(refreshToken: .constant(""))
+        .environmentObject(NoticeCenter())
 }

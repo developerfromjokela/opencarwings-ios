@@ -25,6 +25,7 @@ struct OpenCARWINGSApp: App {
                 updateWidgets()
             }
             .overlay { NoticeOverlay(center: notices) }
+            .environmentObject(notices)
             .environment(\.locale, (AppLanguage(rawValue: languageCode) ?? .norwegian).locale)
         }.onChange(of: scenePhase) { newPhase in
             if newPhase == .active {
