@@ -9885,6 +9885,146 @@
           }
         }
       }
+    },
+    "Unlock the app" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lås opp appen"
+          }
+        }
+      }
+    },
+    "Remove the app PIN" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fjern PIN-koden for appen"
+          }
+        }
+      }
+    },
+    "Enter PIN" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skriv inn PIN-kode"
+          }
+        }
+      }
+    },
+    "Too many tries. Wait %d seconds." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For mange forsøk. Vent %d sekunder."
+          }
+        }
+      }
+    },
+    "Wrong PIN" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feil PIN-kode"
+          }
+        }
+      }
+    },
+    "Forgot PIN?" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glemt PIN-koden?"
+          }
+        }
+      }
+    },
+    "Lock the app with a PIN" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lås appen med PIN-kode"
+          }
+        }
+      }
+    },
+    "Unlock with %@" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lås opp med %@"
+          }
+        }
+      }
+    },
+    "Change PIN" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bytt PIN-kode"
+          }
+        }
+      }
+    },
+    "The app asks for the PIN when it opens, and when it has been in the background for more than a minute. If you forget the PIN, you can remove it on the lock screen with the iPhone's passcode." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appen ber om PIN-koden når den åpnes, og når den har vært i bakgrunnen i mer enn ett minutt. Glemmer du PIN-koden, kan du fjerne den på låseskjermen med iPhone-koden."
+          }
+        }
+      }
+    },
+    "App lock" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Applås"
+          }
+        }
+      }
+    },
+    "Choose a 4-digit PIN" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velg en firesifret PIN-kode"
+          }
+        }
+      }
+    },
+    "Enter the PIN again" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skriv inn PIN-koden på nytt"
+          }
+        }
+      }
+    },
+    "The PINs didn't match. Try again." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PIN-kodene var ikke like. Prøv igjen."
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

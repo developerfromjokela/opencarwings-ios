@@ -180,6 +180,11 @@ struct MainView: View {
                                         .foregroundStyle(.secondary)
                                 }
                             }
+                            NavigationLink {
+                                AppLockSettingsView()
+                            } label: {
+                                Text("App lock")
+                            }
                             Button(action: {
                                 showSettings.toggle()
                                 signOutProgress = true
@@ -219,6 +224,11 @@ struct MainView: View {
                                         .font(.footnote)
                                         .foregroundStyle(.secondary)
                                 }
+                            }
+                            NavigationLink {
+                                AppLockSettingsView()
+                            } label: {
+                                Text("App lock")
                             }
                             Button(action: {
                                 showSettings.toggle()
@@ -392,6 +402,7 @@ struct MainView: View {
     private func logoutViewState() {
         WSClient.shared.disconnect()
         CommandNotifier.shared.clear()
+        AppLock.shared.disable()
         initialLoading = true
         signOutProgress = false
         cars = []

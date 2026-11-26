@@ -23,11 +23,14 @@ struct OpenCARWINGSApp: App {
         WindowGroup {
             ContentView().dynamicTypeSize(.xSmall ... .accessibility1).preferredColorScheme(.dark).onAppear {
                 updateWidgets()
+                // onChange(of: scenePhase) doesn't fire for the first launch
+                AppLock.shared.scenePhaseChanged(.active)
             }
             .overlay { NoticeOverlay(center: notices) }
             .environmentObject(notices)
             .environment(\.locale, (AppLanguage(rawValue: languageCode) ?? .norwegian).locale)
         }.onChange(of: scenePhase) { newPhase in
+            AppLock.shared.scenePhaseChanged(newPhase)
             if newPhase == .active {
                 updateWidgets()
                 Task { await notices.refresh() }
