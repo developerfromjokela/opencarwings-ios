@@ -56,6 +56,39 @@ enum Haptics {
     static func warning() { UINotificationFeedbackGenerator().notificationOccurred(.warning) }
 }
 
+// MARK: - Battery
+
+enum BatteryLevel {
+    static let low = 20.0
+
+    // charging wins over low, so a car on the plug never shows red
+    static func color(soc: Double, charging: Bool) -> Color {
+        if charging { return TeslaTheme.charging }
+        if soc < low { return TeslaTheme.warning }
+        return .white
+    }
+}
+
+// light sweeping through a battery fill while the car charges
+struct ChargeSweep: View {
+    var duration: Double = 1.6
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        if !reduceMotion {
+            TimelineView(.animation) { context in
+                let t = context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: duration) / duration
+                GeometryReader { geo in
+                    LinearGradient(colors: [.clear, .white.opacity(0.55), .clear], startPoint: .leading, endPoint: .trailing)
+                        .frame(width: geo.size.width * 0.4)
+                        .offset(x: (t * 1.4 - 0.4) * geo.size.width)
+                }
+            }
+            .allowsHitTesting(false)
+        }
+    }
+}
+
 // MARK: - Surfaces
 
 struct TeslaCard<Content: View>: View {

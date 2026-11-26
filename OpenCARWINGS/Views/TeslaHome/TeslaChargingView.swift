@@ -52,6 +52,7 @@ struct TeslaChargingView: View {
                 .font(.system(size: 54, weight: .thin, design: .rounded))
                 .monospacedDigit()
                 .contentTransition(.numericText(value: soc))
+                .foregroundStyle(soc < BatteryLevel.low && !charging ? TeslaTheme.warning : .white)
             Text(statusLine)
                 .font(.subheadline)
                 .foregroundStyle(charging ? TeslaTheme.charging : TeslaTheme.secondary)
@@ -91,16 +92,13 @@ struct TeslaChargingView: View {
                 ZStack(alignment: .leading) {
                     Capsule().fill(TeslaTheme.surface)
                     Capsule()
-                        .fill(LinearGradient(colors: charging
-                                             ? [TeslaTheme.charging.opacity(0.7), TeslaTheme.charging]
-                                             : [Color.white.opacity(0.65), .white],
+                        .fill(LinearGradient(colors: [barColor.opacity(0.7), barColor],
                                              startPoint: .leading, endPoint: .trailing))
-                        .frame(width: max(14, w * min(soc, 100) / 100))
-                        .overlay(alignment: .trailing) {
-                            if charging {
-                                ChargingShimmer().clipShape(Capsule())
-                            }
+                        .overlay {
+                            if charging { ChargeSweep().clipShape(Capsule()) }
                         }
+                        .frame(width: max(14, w * min(soc, 100) / 100))
+                        .shadow(color: charging || soc < BatteryLevel.low ? barColor.opacity(0.45) : .clear, radius: 10)
                     Rectangle()
                         .fill(Color.white.opacity(0.35))
                         .frame(width: 1.5, height: 26)
@@ -118,7 +116,10 @@ struct TeslaChargingView: View {
             .foregroundStyle(TeslaTheme.tertiary)
         }
         .animation(.easeInOut(duration: 0.5), value: soc)
+        .animation(.easeInOut(duration: 0.4), value: charging)
     }
+
+    private var barColor: Color { BatteryLevel.color(soc: soc, charging: charging) }
 
     // MARK: Actions
 
@@ -248,23 +249,5 @@ struct TeslaChargingView: View {
             print("Charging history unavailable: \(error)")
         }
         loadedSessions = true
-    }
-}
-
-private struct ChargingShimmer: View {
-    @State private var phase: CGFloat = -1
-
-    var body: some View {
-        GeometryReader { geo in
-            LinearGradient(colors: [.clear, .white.opacity(0.45), .clear], startPoint: .leading, endPoint: .trailing)
-                .frame(width: geo.size.width * 0.35)
-                .offset(x: phase * geo.size.width)
-        }
-        .onAppear {
-            withAnimation(.linear(duration: 1.6).repeatForever(autoreverses: false)) {
-                phase = 1.2
-            }
-        }
-        .allowsHitTesting(false)
     }
 }

@@ -76,9 +76,12 @@ struct TeslaStatusLine: View {
                     .contentTransition(.numericText())
 
                 Text(formatPercentageValue(value: car?.socValue ?? 0))
-                    .font(.subheadline)
-                    .foregroundStyle(TeslaTheme.secondary)
+                    .font(.system(.title3, design: .rounded).weight(.medium))
+                    .foregroundStyle(car?.isChargingNow == true || (car?.socValue ?? 100) < BatteryLevel.low
+                                     ? BatteryLevel.color(soc: car?.socValue ?? 0, charging: car?.isChargingNow == true)
+                                     : .white.opacity(0.85))
                     .monospacedDigit()
+                    .contentTransition(.numericText())
 
                 Spacer()
 
@@ -113,11 +116,7 @@ struct TeslaBatteryGauge: View {
     var level: Double
     var charging: Bool
 
-    private var fillColor: Color {
-        if charging { return TeslaTheme.charging }
-        if level < 0.2 { return TeslaTheme.warning }
-        return .white
-    }
+    private var fillColor: Color { BatteryLevel.color(soc: level * 100, charging: charging) }
 
     var body: some View {
         GeometryReader { geo in
@@ -128,6 +127,10 @@ struct TeslaBatteryGauge: View {
                         .stroke(Color.white.opacity(0.45), lineWidth: 1.2)
                     RoundedRectangle(cornerRadius: 2)
                         .fill(fillColor)
+                        .overlay {
+                            if charging { ChargeSweep(duration: 1.8) }
+                        }
+                        .clipShape(RoundedRectangle(cornerRadius: 2))
                         .frame(width: max(0, (geo.size.width - 6) * clamped))
                         .padding(2)
                     if charging {
@@ -143,6 +146,7 @@ struct TeslaBatteryGauge: View {
             }
         }
         .animation(.easeInOut(duration: 0.4), value: level)
+        .animation(.easeInOut(duration: 0.4), value: charging)
     }
 }
 
