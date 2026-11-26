@@ -67,19 +67,13 @@ struct TeslaStatusLine: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 10) {
-                TeslaBatteryGauge(level: (car?.socValue ?? 0) / 100.0, charging: car?.isChargingNow == true)
-                    .frame(width: 34, height: 15)
+                TeslaBatteryGauge(level: (car?.socValue ?? 0) / 100.0, charging: car?.isChargingNow == true, showsPercent: true)
+                    .frame(width: 58, height: 26)
+                    .accessibilityElement()
+                    .accessibilityLabel(Text(formatPercentageValue(value: car?.socValue ?? 0)))
 
                 Text(formatDistance(Measurement(value: Double(car?.evInfo.rangeAcoff ?? 0), unit: UnitLength.kilometers)))
                     .font(.system(.title3, design: .rounded).weight(.semibold))
-                    .monospacedDigit()
-                    .contentTransition(.numericText())
-
-                Text(formatPercentageValue(value: car?.socValue ?? 0))
-                    .font(.system(.title3, design: .rounded).weight(.medium))
-                    .foregroundStyle(car?.isChargingNow == true || (car?.socValue ?? 100) < BatteryLevel.low
-                                     ? BatteryLevel.color(soc: car?.socValue ?? 0, charging: car?.isChargingNow == true)
-                                     : .white.opacity(0.85))
                     .monospacedDigit()
                     .contentTransition(.numericText())
 
@@ -115,38 +109,63 @@ struct TeslaStatusLine: View {
 struct TeslaBatteryGauge: View {
     var level: Double
     var charging: Bool
+    var showsPercent = false
 
     private var fillColor: Color { BatteryLevel.color(soc: level * 100, charging: charging) }
 
     var body: some View {
         GeometryReader { geo in
             let clamped = min(max(level, 0), 1)
+            let h = geo.size.height
+            // body is the width minus the 2 pt cap and 1.5 pt gap, the fill sits 2 pt inside it
+            let fillWidth = max(0, (geo.size.width - 3.5 - 4) * clamped)
             HStack(spacing: 1.5) {
                 ZStack(alignment: .leading) {
-                    RoundedRectangle(cornerRadius: 3.5)
+                    RoundedRectangle(cornerRadius: h * 0.24)
                         .stroke(Color.white.opacity(0.45), lineWidth: 1.2)
-                    RoundedRectangle(cornerRadius: 2)
+                    RoundedRectangle(cornerRadius: h * 0.14)
                         .fill(fillColor)
                         .overlay {
                             if charging { ChargeSweep(duration: 1.8) }
                         }
-                        .clipShape(RoundedRectangle(cornerRadius: 2))
-                        .frame(width: max(0, (geo.size.width - 6) * clamped))
+                        .clipShape(RoundedRectangle(cornerRadius: h * 0.14))
+                        .frame(width: fillWidth)
                         .padding(2)
-                    if charging {
+                    if showsPercent {
+                        // white over the empty part, black over the fill
+                        label(h).foregroundStyle(.white)
+                        label(h).foregroundStyle(.black)
+                            .mask(alignment: .leading) {
+                                Rectangle().frame(width: fillWidth + 2)
+                            }
+                    } else if charging {
                         Image(systemName: "bolt.fill")
-                            .font(.system(size: geo.size.height * 0.6, weight: .bold))
+                            .font(.system(size: h * 0.6, weight: .bold))
                             .foregroundStyle(.black)
                             .frame(maxWidth: .infinity)
                     }
                 }
                 Capsule()
                     .fill(Color.white.opacity(0.45))
-                    .frame(width: 2, height: geo.size.height * 0.4)
+                    .frame(width: 2, height: h * 0.4)
             }
         }
         .animation(.easeInOut(duration: 0.4), value: level)
         .animation(.easeInOut(duration: 0.4), value: charging)
+    }
+
+    private func label(_ h: CGFloat) -> some View {
+        HStack(spacing: 1) {
+            if charging {
+                Image(systemName: "bolt.fill")
+                    .font(.system(size: h * 0.46, weight: .bold))
+            }
+            Text("\(Int((level * 100).rounded()))")
+                .font(.system(size: h * 0.62, weight: .bold, design: .rounded))
+                .monospacedDigit()
+                .contentTransition(.numericText())
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 
