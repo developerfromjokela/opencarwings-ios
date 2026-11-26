@@ -10025,6 +10025,49 @@
           }
         }
       }
+    },
+    "A Better Routeplanner" : {
+      "shouldTranslate" : false
+    },
+    "Compare the trip in ABRP. It plans with the car saved in your ABRP account." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sammenlign turen i ABRP. Den planlegger med bilen som er lagret i ABRP-kontoen din."
+          }
+        }
+      }
+    },
+    "Open the trip in ABRP" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åpne turen i ABRP"
+          }
+        }
+      }
+    },
+    "Connect the car to ABRP" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koble bilen til ABRP"
+          }
+        }
+      }
+    },
+    "Connecting sends the battery level and position to ABRP, so its plans start from the real charge, and a LEAF ZE1 with the navigation online can show ABRP's charging stops on the car's screen. Copy your car's live data token in ABRP, then paste it as ABRP Token on the car's page in OpenCARWINGS." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Når bilen er koblet til, får ABRP batterinivå og posisjon, så planene starter fra den faktiske ladingen, og en LEAF ZE1 med navigasjonen på nett kan vise ABRP sine ladestopp på bilens skjerm. Kopier bilens token for live-data i ABRP, og lim det inn som ABRP Token på bilens side i OpenCARWINGS."
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

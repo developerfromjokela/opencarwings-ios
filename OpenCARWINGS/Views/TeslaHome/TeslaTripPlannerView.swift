@@ -50,6 +50,7 @@ struct TeslaTripPlannerView: View {
     @Binding var token: String
     @Binding var refreshToken: String
     @Binding var serverUrl: String
+    @Environment(\.openURL) private var openURL
     @Binding var car: RestAPI.Car?
 
     @AppStorage("planner.ocmKey") private var ocmKey = ""
@@ -163,6 +164,7 @@ struct TeslaTripPlannerView: View {
                     batterySection(plan)
                     timelineSection(plan)
                     sendSection(plan)
+                    abrpSection
                     Text("Charger data © Open Charge Map contributors. Consumption is an estimate from your recent trips; hills, wind and speed change it.")
                         .font(.caption2)
                         .foregroundStyle(TeslaTheme.tertiary)
@@ -628,6 +630,61 @@ struct TeslaTripPlannerView: View {
                 }
             }
         }
+    }
+
+    // abrp deep links are free as long as the link text names abrp; there is no charge level parameter
+    private var abrpSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            TeslaSectionTitle(text: "A Better Routeplanner")
+            TeslaCard {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("Compare the trip in ABRP. It plans with the car saved in your ABRP account.")
+                        .font(.subheadline)
+                        .foregroundStyle(TeslaTheme.secondary)
+                    if let url = abrpTripURL {
+                        linkButton(icon: "arrow.up.right.square", title: "Open the trip in ABRP") { openURL(url) }
+                    }
+                    if let url = portalCarURL {
+                        linkButton(icon: "link", title: "Connect the car to ABRP") { openURL(url) }
+                    }
+                    Text("Connecting sends the battery level and position to ABRP, so its plans start from the real charge, and a LEAF ZE1 with the navigation online can show ABRP's charging stops on the car's screen. Copy your car's live data token in ABRP, then paste it as ABRP Token on the car's page in OpenCARWINGS.")
+                        .font(.caption)
+                        .foregroundStyle(TeslaTheme.tertiary)
+                }
+            }
+        }
+    }
+
+    private var abrpTripURL: URL? {
+        guard let start = startPlace, let dest = toPlace else { return nil }
+        let places: [[String: Any]] = [start, dest].map { ["address": $0.name, "lat": $0.latitude, "lon": $0.longitude] }
+        guard let data = try? JSONSerialization.data(withJSONObject: places),
+              let json = String(data: data, encoding: .utf8) else { return nil }
+        var components = URLComponents(string: "https://abetterrouteplanner.com/")
+        components?.queryItems = [URLQueryItem(name: "destinations", value: json)]
+        return components?.url
+    }
+
+    // the abrp token can only be set in the web portal, not through the api
+    private var portalCarURL: URL? {
+        guard let vin = car?.vin, !vin.isEmpty else { return nil }
+        let base = serverUrl.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        return URL(string: "\(base)/car/\(vin)/")
+    }
+
+    private func linkButton(icon: String, title: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack {
+                Image(systemName: icon)
+                Text(title).font(.subheadline.weight(.semibold))
+                Spacer()
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 12)
+            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(TeslaTheme.surfaceRaised))
+            .foregroundStyle(.white)
+        }
+        .buttonStyle(.plain)
     }
 
     private func sendButton(icon: String, title: LocalizedStringKey, action: @escaping () -> Void) -> some View {
