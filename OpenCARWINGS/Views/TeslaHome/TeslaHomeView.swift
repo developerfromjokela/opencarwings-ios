@@ -111,7 +111,10 @@ struct TeslaBatteryGauge: View {
     var charging: Bool
     var showsPercent = false
 
-    private var fillColor: Color { BatteryLevel.color(soc: level * 100, charging: charging) }
+    private var fillColor: Color {
+        showsPercent ? BatteryLevel.homeColor(soc: level * 100, charging: charging)
+                     : BatteryLevel.color(soc: level * 100, charging: charging)
+    }
 
     var body: some View {
         GeometryReader { geo in

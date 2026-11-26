@@ -67,6 +67,14 @@ enum BatteryLevel {
         if soc < low { return TeslaTheme.warning }
         return .white
     }
+
+    // home screen: red below 20 %, orange up to 40 %, green above
+    static func homeColor(soc: Double, charging: Bool) -> Color {
+        if charging { return TeslaTheme.charging }
+        if soc < low { return TeslaTheme.warning }
+        if soc <= 40 { return Color(hex: 0xFF9F0A) }
+        return TeslaTheme.charging
+    }
 }
 
 // light sweeping through a battery fill while the car charges
