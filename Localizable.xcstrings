@@ -10068,6 +10068,66 @@
           }
         }
       }
+    },
+    "Service status" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Driftsstatus"
+          }
+        }
+      }
+    },
+    "Working" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Virker"
+          }
+        }
+      }
+    },
+    "Down" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nede"
+          }
+        }
+      }
+    },
+    "Checking" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sjekkes"
+          }
+        }
+      }
+    },
+    "Open the status page" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åpne statussiden"
+          }
+        }
+      }
+    },
+    "Status page unavailable" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Statussiden svarer ikke"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

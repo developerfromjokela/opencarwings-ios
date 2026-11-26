@@ -21,5 +21,7 @@
 	<string>To reach an OpenCARWINGS server on your home network.</string>
 	<key>NoticeServiceURL</key>
 	<string>https://notices.policarpo.no</string>
+	<key>StatusPageURL</key>
+	<string>https://status.policarpo.no/status/nissan</string>
 </dict>
 </plist>

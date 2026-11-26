@@ -27,6 +27,13 @@ struct OpenCARWINGSApp: App {
                 AppLock.shared.scenePhaseChanged(.active)
             }
             .overlay { NoticeOverlay(center: notices) }
+            .task {
+                // notices from the status page come and go while the app is open
+                while !Task.isCancelled {
+                    try? await Task.sleep(nanoseconds: 60_000_000_000)
+                    if UIApplication.shared.applicationState == .active { await notices.refresh() }
+                }
+            }
             .environmentObject(notices)
             .environment(\.locale, (AppLanguage(rawValue: languageCode) ?? .norwegian).locale)
         }.onChange(of: scenePhase) { newPhase in

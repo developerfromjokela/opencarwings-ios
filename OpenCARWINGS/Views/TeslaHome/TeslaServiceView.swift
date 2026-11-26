@@ -22,6 +22,7 @@ struct TeslaServiceView: View {
     @State private var absEvents: [CRMABSHistoryRecord] = []
     @State private var absCount = 0
     @State private var loading = true
+    @StateObject private var serviceStatus = ServiceStatus()
 
     @State private var batteryMetric: BatteryMetric = .soh
 
@@ -47,6 +48,7 @@ struct TeslaServiceView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 statusSection
+                if ServiceStatus.pageURL != nil { operatorSection }
                 tyreSection
                 batterySection
                 faultSection
@@ -76,8 +78,12 @@ struct TeslaServiceView: View {
         .background(TeslaTheme.background.ignoresSafeArea())
         .navigationTitle(Text("Service"))
         .navigationBarTitleDisplayMode(.inline)
-        .refreshable { await load() }
+        .refreshable {
+            await load()
+            await serviceStatus.refresh()
+        }
         .task { await load() }
+        .task { await serviceStatus.refresh() }
     }
 
     // MARK: Status
@@ -108,6 +114,62 @@ struct TeslaServiceView: View {
                           detail: LocalizedStringKey(relativeTime(car?.lastConnection) ?? "–"))
             }
             .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(TeslaTheme.surface))
+        }
+    }
+
+    // our servers and the car's connection, from the public status page
+    private var operatorSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            TeslaSectionTitle(text: "Service status")
+            VStack(spacing: 0) {
+                if let incident = serviceStatus.incident, !incident.isEmpty {
+                    StatusRow(level: .warning, title: LocalizedStringKey(incident), detail: "")
+                    Divider().overlay(TeslaTheme.hairline).padding(.leading, 52)
+                }
+                if serviceStatus.failed && serviceStatus.services.isEmpty {
+                    StatusRow(level: .unknown, title: "Status page unavailable", detail: "")
+                    Divider().overlay(TeslaTheme.hairline).padding(.leading, 52)
+                }
+                ForEach(serviceStatus.services) { service in
+                    StatusRow(level: level(service.state), title: LocalizedStringKey(service.name), detail: detail(service.state))
+                    Divider().overlay(TeslaTheme.hairline).padding(.leading, 52)
+                }
+                if let url = ServiceStatus.pageURL {
+                    Link(destination: url) {
+                        HStack(spacing: 14) {
+                            Image(systemName: "waveform.path.ecg")
+                                .font(.system(size: 18))
+                                .frame(width: 24)
+                            Text("Open the status page").font(.system(size: 15, weight: .medium))
+                            Spacer()
+                            Image(systemName: "arrow.up.right").foregroundStyle(TeslaTheme.tertiary)
+                        }
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 12)
+                    }
+                    .foregroundStyle(.white)
+                }
+            }
+            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(TeslaTheme.surface))
+        }
+    }
+
+    private func level(_ state: ServiceStatus.Service.State) -> StatusRow.Level {
+        switch state {
+        case .up: return .good
+        case .down: return .serious
+        case .pending, .maintenance: return .warning
+        case .unknown: return .unknown
+        }
+    }
+
+    private func detail(_ state: ServiceStatus.Service.State) -> LocalizedStringKey {
+        switch state {
+        case .up: return "Working"
+        case .down: return "Down"
+        case .pending: return "Checking"
+        case .maintenance: return "Maintenance"
+        case .unknown: return "Unknown"
         }
     }
 
