@@ -28,10 +28,12 @@ final class ServiceStatus: ObservableObject {
     }
 
     private struct Page: Decodable {
-        struct Incident: Decodable { let title: String? }
+        struct Incident: Decodable { let title: String?; let pin: Bool?; let active: Bool? }
         struct Group: Decodable { let monitorList: [Monitor] }
         struct Monitor: Decodable { let id: Int; let name: String }
+        // kuma 2 sends a list of incidents, older versions a single pinned one
         let incident: Incident?
+        let incidents: [Incident]?
         let publicGroupList: [Group]
     }
 
@@ -72,7 +74,8 @@ final class ServiceStatus: ObservableObject {
                 }
                 return Service(id: String(m.id), name: norwegian ? name : (Self.english[name.lowercased()] ?? name), state: state)
             }
-            incident = p.incident?.title?.trimmingCharacters(in: .whitespaces)
+            let shown = (p.incidents ?? [p.incident].compactMap { $0 }).first { $0.pin != false && $0.active != false }
+            incident = shown?.title?.trimmingCharacters(in: .whitespaces)
             failed = false
         } catch {
             failed = true
