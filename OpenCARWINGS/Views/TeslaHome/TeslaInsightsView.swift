@@ -18,6 +18,7 @@ struct TeslaInsightsView: View {
 
     @State private var lifetime: CRMLifetime? = nil
     @State private var months: [CRMMonthly] = []
+    @State private var monthRows: [MonthRow] = []
     @State private var trips: [CRMTrip] = []
     @State private var charges: [CRMChargeHistory] = []
     @State private var loadingSummary = true
@@ -121,7 +122,7 @@ struct TeslaInsightsView: View {
                 }
 
                 if let lifetime { lifetimeSection(lifetime) }
-                if !months.isEmpty { monthlySection }
+                if !monthRows.isEmpty { monthlySection }
             }
             .padding(.horizontal, 16)
             .padding(.top, 8)
@@ -827,25 +828,59 @@ struct TeslaInsightsView: View {
         }
     }
 
-    // MARK: Monthly (server-computed)
+    // MARK: Monthly
+
+    /// One calendar month. Built from the trips, with the server's monthly summaries filling in
+    /// months that have no trip data.
+    struct MonthRow: Identifiable {
+        let id: Date
+        var km: Double
+        var kwh: Double
+        var trips: Int
+        var whPerKm: Double?
+    }
+
+    static func buildMonths(trips: [CRMTrip], server: [CRMMonthly]) -> [MonthRow] {
+        let cal = Calendar.current
+        let monthStart = { (d: Date) in cal.dateInterval(of: .month, for: d)?.start ?? d }
+        var byMonth: [Date: TripTotals] = [:]
+        for t in trips { byMonth[monthStart(t.startTs), default: TripTotals()].add(t) }
+        var rows = byMonth.map { MonthRow(id: $0.key, km: $0.value.km, kwh: $0.value.kwh, trips: $0.value.count, whPerKm: $0.value.whPerKm) }
+        let covered = Set(rows.map(\.id))
+        for m in server {
+            let key = monthStart(m.start)
+            guard !covered.contains(key) else { continue }
+            let km = m.distance ?? 0
+            let wh = m.consumedTotalWh ?? 0
+            rows.append(MonthRow(id: key, km: km, kwh: wh / 1000, trips: m.tripCount ?? 0, whPerKm: km > 1 && wh > 0 ? wh / km : nil))
+        }
+        return rows.sorted { $0.id < $1.id }
+    }
+
+    private var chartMonths: [MonthRow] { Array(monthRows.suffix(12)) }
 
     private var monthPoints: [TrendPoint] {
-        months
-            .sorted { $0.start < $1.start }
-            .suffix(12)
-            .compactMap { m in
-                switch monthMetric {
-                case .distance:
-                    return TrendPoint(id: m.start, value: distanceValue(m.distance ?? 0))
-                case .energy:
-                    return TrendPoint(id: m.start, value: (m.consumedTotalWh ?? 0) / 1000)
-                case .trips:
-                    return TrendPoint(id: m.start, value: Double(m.tripCount ?? 0))
-                case .efficiency:
-                    guard let d = m.distance, d > 1, let wh = m.consumedTotalWh else { return nil }
-                    return TrendPoint(id: m.start, value: efficiencyValue(wh / d))
-                }
+        chartMonths.compactMap { m in
+            switch monthMetric {
+            case .distance: return TrendPoint(id: m.id, value: distanceValue(m.km))
+            case .energy: return TrendPoint(id: m.id, value: m.kwh)
+            case .trips: return TrendPoint(id: m.id, value: Double(m.trips))
+            case .efficiency: return m.whPerKm.map { TrendPoint(id: m.id, value: efficiencyValue($0)) }
             }
+        }
+    }
+
+    /// Average Wh/km over the months in the chart, weighted by distance.
+    private var monthAverageWhPerKm: Double? {
+        let rated = chartMonths.filter { $0.whPerKm != nil }
+        let km = rated.map(\.km).reduce(0, +)
+        guard km > 1 else { return nil }
+        return rated.map { $0.whPerKm! * $0.km }.reduce(0, +) / km
+    }
+
+    private func monthBarColor(_ value: Double) -> Color {
+        guard monthMetric == .efficiency, let avg = monthAverageWhPerKm else { return TeslaTheme.series[0] }
+        return value <= efficiencyValue(avg) ? TeslaTheme.charging : TeslaTheme.climateHot
     }
 
     private var monthlySection: some View {
@@ -858,13 +893,20 @@ struct TeslaInsightsView: View {
                     }
                     .pickerStyle(.segmented)
 
-                    Chart(monthPoints) { p in
-                        BarMark(
-                            x: .value("Month", p.id, unit: .month),
-                            y: .value("Value", p.value)
-                        )
-                        .foregroundStyle(TeslaTheme.series[0])
-                        .cornerRadius(4)
+                    Chart {
+                        ForEach(monthPoints) { p in
+                            BarMark(
+                                x: .value("Month", p.id, unit: .month),
+                                y: .value("Value", p.value)
+                            )
+                            .foregroundStyle(monthBarColor(p.value))
+                            .cornerRadius(4)
+                        }
+                        if monthMetric == .efficiency, let avg = monthAverageWhPerKm {
+                            RuleMark(y: .value("Average", efficiencyValue(avg)))
+                                .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
+                                .foregroundStyle(.white.opacity(0.6))
+                        }
                     }
                     .chartXAxis {
                         AxisMarks(values: .stride(by: .month)) { _ in
@@ -880,12 +922,17 @@ struct TeslaInsightsView: View {
                     .frame(height: 180)
                     .animation(.easeInOut, value: monthMetric)
 
-                    Text("Monthly totals computed by the CARWINGS server.")
-                        .font(.caption2)
-                        .foregroundStyle(TeslaTheme.tertiary)
+                    if monthMetric == .efficiency, let avg = monthAverageWhPerKm {
+                        Text(String(format: NSLocalizedString("Dashed line: average %@. Green months used less than average, orange more.", comment: ""), formatEfficiency(avg)))
+                            .font(.caption2)
+                            .foregroundStyle(TeslaTheme.tertiary)
+                    }
                 }
             }
-            MonthTable(months: Array(months.sorted { $0.start > $1.start }.prefix(12)))
+            if monthRows.contains(where: { $0.whPerKm != nil }) {
+                MonthEfficiencyCard(months: monthRows)
+            }
+            MonthTable(months: Array(monthRows.reversed().prefix(12)))
         }
     }
 
@@ -908,6 +955,12 @@ struct TeslaInsightsView: View {
         } catch {
             print("Monthly stats unavailable: \(error)")
         }
+        // The months are counted from the trips themselves, the same way as the rest of this screen
+        let cal = Calendar.current
+        let thisMonth = cal.dateInterval(of: .month, for: Date())?.start ?? Date()
+        let since = cal.date(byAdding: .month, value: -12, to: thisMonth)
+        let monthTrips = (try? await ProbeLoader.trips(session, vin: vin, since: since, maxPages: 30).trips) ?? []
+        monthRows = Self.buildMonths(trips: monthTrips, server: months)
         loadingSummary = false
     }
 
@@ -985,7 +1038,7 @@ private struct TripTableRow: View {
 }
 
 private struct MonthTable: View {
-    let months: [CRMMonthly]
+    let months: [TeslaInsightsView.MonthRow]
 
     var body: some View {
         VStack(spacing: 0) {
@@ -1002,15 +1055,15 @@ private struct MonthTable: View {
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
 
-            ForEach(Array(months.enumerated()), id: \.offset) { _, m in
+            ForEach(months) { m in
                 Divider().overlay(TeslaTheme.hairline)
                 HStack(spacing: 8) {
-                    Text(m.start.formatted(.dateTime.month(.abbreviated).year()))
+                    Text(m.id.formatted(.dateTime.month(.abbreviated).year()))
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    Text(fmt(distanceValue(m.distance ?? 0), digits: 0)).frame(width: 52, alignment: .trailing)
-                    Text(fmt(m.tripCount)).frame(width: 40, alignment: .trailing)
-                    Text(fmt((m.consumedTotalWh ?? 0) / 1000, digits: 0)).frame(width: 44, alignment: .trailing)
-                    Text(efficiencyText(m)).frame(width: 58, alignment: .trailing)
+                    Text(fmt(distanceValue(m.km), digits: 0)).frame(width: 52, alignment: .trailing)
+                    Text(fmt(m.trips)).frame(width: 40, alignment: .trailing)
+                    Text(fmt(m.kwh, digits: 0)).frame(width: 44, alignment: .trailing)
+                    Text(fmt(m.whPerKm.map(efficiencyValue), digits: 0)).frame(width: 58, alignment: .trailing)
                 }
                 .font(.system(size: 14).monospacedDigit())
                 .padding(.horizontal, 14)
@@ -1019,9 +1072,124 @@ private struct MonthTable: View {
         }
         .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(TeslaTheme.surface))
     }
+}
 
-    private func efficiencyText(_ m: CRMMonthly) -> String {
-        guard let d = m.distance, d > 1, let wh = m.consumedTotalWh else { return "–" }
-        return fmt(efficiencyValue(wh / d), digits: 0)
+/// Each month's consumption next to the month before it, with the best and worst month.
+private struct MonthEfficiencyCard: View {
+    let months: [TeslaInsightsView.MonthRow]
+
+    private var rated: [TeslaInsightsView.MonthRow] { months.filter { $0.whPerKm != nil } }
+
+    private func previous(_ m: TeslaInsightsView.MonthRow) -> TeslaInsightsView.MonthRow? {
+        rated.last { $0.id < m.id }
+    }
+
+    private func yearBefore(_ m: TeslaInsightsView.MonthRow) -> TeslaInsightsView.MonthRow? {
+        guard let d = Calendar.current.date(byAdding: .year, value: -1, to: m.id) else { return nil }
+        return rated.first { $0.id == d }
+    }
+
+    /// Percent change in Wh/km. Negative means the car used less.
+    private func change(_ now: TeslaInsightsView.MonthRow, _ then: TeslaInsightsView.MonthRow?) -> Double? {
+        guard let a = now.whPerKm, let b = then?.whPerKm, b > 0 else { return nil }
+        return (a - b) / b * 100
+    }
+
+    private func monthName(_ d: Date) -> String {
+        d.formatted(.dateTime.month(.wide).year())
+    }
+
+    var body: some View {
+        let latest = rated.last
+        let shown = Array(rated.suffix(12))
+        let best = shown.min { $0.whPerKm! < $1.whPerKm! }
+        let worst = shown.max { $0.whPerKm! < $1.whPerKm! }
+        let top = shown.compactMap(\.whPerKm).max() ?? 1
+
+        return VStack(alignment: .leading, spacing: 10) {
+            TeslaSectionTitle(text: "Efficiency month by month")
+            TeslaCard {
+                VStack(alignment: .leading, spacing: 18) {
+                    if let latest {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(formatEfficiency(latest.whPerKm))
+                                .font(.system(size: 34, weight: .thin, design: .rounded))
+                                .monospacedDigit()
+                            Text(monthName(latest.id).capitalized)
+                                .font(.caption)
+                                .foregroundStyle(TeslaTheme.secondary)
+                            if let prev = previous(latest), let c = change(latest, prev) {
+                                ChangeLabel(percent: c, against: monthName(prev.id))
+                            }
+                            if let last = yearBefore(latest), let c = change(latest, last) {
+                                ChangeLabel(percent: c, against: monthName(last.id))
+                            }
+                        }
+                    }
+
+                    if shown.count >= 2, let best, let worst {
+                        HStack {
+                            TeslaMetric(value: formatEfficiency(best.whPerKm), caption: "Best month", icon: "leaf")
+                            TeslaMetric(value: formatEfficiency(worst.whPerKm), caption: "Highest use", icon: "thermometer.snowflake")
+                        }
+                        HStack {
+                            Text(monthName(best.id).capitalized).frame(maxWidth: .infinity, alignment: .leading)
+                            Text(monthName(worst.id).capitalized).frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        .font(.caption2)
+                        .foregroundStyle(TeslaTheme.tertiary)
+                    }
+
+                    VStack(spacing: 10) {
+                        ForEach(shown.reversed()) { m in
+                            HStack(spacing: 10) {
+                                Text(m.id.formatted(.dateTime.month(.abbreviated).year(.twoDigits)))
+                                    .frame(width: 64, alignment: .leading)
+                                GeometryReader { geo in
+                                    Capsule()
+                                        .fill(m.id == best?.id ? TeslaTheme.charging : m.id == worst?.id ? TeslaTheme.climateHot : TeslaTheme.series[0])
+                                        .frame(width: max(6, geo.size.width * (m.whPerKm ?? 0) / top))
+                                }
+                                .frame(height: 8)
+                                Text(fmt(m.whPerKm.map(efficiencyValue), digits: 0))
+                                    .frame(width: 40, alignment: .trailing)
+                                Group {
+                                    if let c = change(m, previous(m)) {
+                                        Text(String(format: "%+.0f%%", c))
+                                            .foregroundStyle(c <= 0 ? TeslaTheme.charging : TeslaTheme.climateHot)
+                                    } else {
+                                        Text("–").foregroundStyle(TeslaTheme.tertiary)
+                                    }
+                                }
+                                .frame(width: 48, alignment: .trailing)
+                            }
+                            .font(.system(size: 13).monospacedDigit())
+                        }
+                    }
+
+                    Text("\(efficiencyUnit()) per month, and the change from the month before. Lower is better. Cold months use more for heating and a cold battery.")
+                        .font(.caption2)
+                        .foregroundStyle(TeslaTheme.tertiary)
+                }
+            }
+        }
+    }
+}
+
+private struct ChangeLabel: View {
+    let percent: Double
+    let against: String
+
+    var body: some View {
+        let less = percent <= 0
+        Label {
+            Text(less
+                 ? String(format: NSLocalizedString("%.0f%% less than %@", comment: "Energy use compared with another month"), -percent, against)
+                 : String(format: NSLocalizedString("%.0f%% more than %@", comment: "Energy use compared with another month"), percent, against))
+        } icon: {
+            Image(systemName: less ? "arrow.down.right" : "arrow.up.right")
+        }
+        .font(.footnote)
+        .foregroundStyle(less ? TeslaTheme.charging : TeslaTheme.climateHot)
     }
 }

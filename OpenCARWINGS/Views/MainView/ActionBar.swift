@@ -218,8 +218,9 @@ struct ActionBar: View {
         .popover(isPresented: $showACTempPopup) {
             VStack {
                 let startTemp = correctTemps(Measurement(value: 16, unit: .celsius))
+                let endTemp = correctTemps(Measurement(value: 30, unit: .celsius))
                 let picker = Picker("Temperature", selection: $acTemp) {
-                    ForEach(Int(startTemp.value)...Int(startTemp.value+22), id: \.self) { number in
+                    ForEach(Int(startTemp.value.rounded())...Int(endTemp.value.rounded()), id: \.self) { number in
                         Text(formatTemp(Measurement(value: Double(number), unit: startTemp.unit))).tag(number)
                     }
                 }

@@ -18,6 +18,10 @@ struct TeslaClimateView: View {
     private var busy: Bool { car?.isBusy(3, 4) == true }
     private var supportsSetPoint: Bool { car?.tcuType == .ficosa2016 }
 
+    // The car's own climate panel runs from 16 to 30 °C, and the TCU takes the same range.
+    private static let range = 16.0...30.0
+    private var setPoint: Double { min(max(targetC, Self.range.lowerBound), Self.range.upperBound) }
+
     var body: some View {
         ScrollView {
             VStack(spacing: 28) {
@@ -69,13 +73,15 @@ struct TeslaClimateView: View {
 
     private var temperatureStepper: some View {
         HStack(spacing: 36) {
-            stepButton("chevron.left") { targetC = max(16, targetC - 1) }
-            Text(formatTemp(Measurement(value: targetC, unit: .celsius)))
+            stepButton("chevron.left") { targetC = max(Self.range.lowerBound, setPoint - 1) }
+                .disabled(setPoint <= Self.range.lowerBound)
+            Text(formatTemp(Measurement(value: setPoint, unit: .celsius)))
                 .font(.system(size: 56, weight: .thin, design: .rounded))
                 .monospacedDigit()
-                .contentTransition(.numericText(value: targetC))
+                .contentTransition(.numericText(value: setPoint))
                 .frame(minWidth: 150)
-            stepButton("chevron.right") { targetC = min(32, targetC + 1) }
+            stepButton("chevron.right") { targetC = min(Self.range.upperBound, setPoint + 1) }
+                .disabled(setPoint >= Self.range.upperBound)
         }
         .animation(.snappy, value: targetC)
         .disabled(isOn)
@@ -105,7 +111,7 @@ struct TeslaClimateView: View {
                 if isOn {
                     await sendCommand(4, true, nil)
                 } else if supportsSetPoint {
-                    let local = correctTemps(Measurement(value: targetC, unit: .celsius))
+                    let local = correctTemps(Measurement(value: setPoint, unit: .celsius))
                     await sendCommand(3, true, [
                         "unit": AnyJSON.number(local.unit == UnitTemperature.fahrenheit ? 1 : 0),
                         "temp": AnyJSON.number(local.value.rounded())

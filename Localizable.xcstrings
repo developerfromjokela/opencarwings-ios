@@ -9655,6 +9655,236 @@
           }
         }
       }
+    },
+    "%@ did not work" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ fungerte ikke"
+          }
+        }
+      }
+    },
+    "The car has sent new data" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bilen har sendt nye data"
+          }
+        }
+      }
+    },
+    "Charging has started" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ladingen har startet"
+          }
+        }
+      }
+    },
+    "Climate is on" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klimaanlegget er på"
+          }
+        }
+      }
+    },
+    "Climate is off" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klimaanlegget er av"
+          }
+        }
+      }
+    },
+    "TCU settings have been read" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TCU-innstillingene er lest"
+          }
+        }
+      }
+    },
+    "Charging to 80% has started" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lading til 80 % har startet"
+          }
+        }
+      }
+    },
+    "The doors are unlocked" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dørene er låst opp"
+          }
+        }
+      }
+    },
+    "The doors are locked" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dørene er låst"
+          }
+        }
+      }
+    },
+    "The car honked" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bilen tutet"
+          }
+        }
+      }
+    },
+    "The lights flashed" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lysene blinket"
+          }
+        }
+      }
+    },
+    "The car flashed and honked" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bilen blinket og tutet"
+          }
+        }
+      }
+    },
+    "Horn and lights stopped" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Horn og lys er stoppet"
+          }
+        }
+      }
+    },
+    "The car has answered" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bilen har svart"
+          }
+        }
+      }
+    },
+    "Dashed line: average %@. Green months used less than average, orange more." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stiplet linje: snitt %@. Grønne måneder brukte mindre enn snittet, oransje mer."
+          }
+        }
+      }
+    },
+    "Efficiency month by month" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forbruk måned for måned"
+          }
+        }
+      }
+    },
+    "Best month" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beste måned"
+          }
+        }
+      }
+    },
+    "Highest use" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Høyest forbruk"
+          }
+        }
+      }
+    },
+    "%@ per month, and the change from the month before. Lower is better. Cold months use more for heating and a cold battery." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ per måned, og endringen fra måneden før. Lavere er bedre. Kalde måneder bruker mer til oppvarming og kaldt batteri."
+          }
+        }
+      }
+    },
+    "%.0f%% less than %@" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%.0f %% mindre enn %@"
+          }
+        }
+      }
+    },
+    "%.0f%% more than %@" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%.0f %% mer enn %@"
+          }
+        }
+      }
+    },
+    "Notification" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varsel"
+          }
+        }
+      }
+    },
+    "Average" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snitt"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

@@ -357,12 +357,14 @@ struct MainView: View {
             break
         case let .alert(alert):
             alerts.insert(alert, at: 0)
+            CommandNotifier.shared.alertInBackground(alert)
             let banner = GrowingNotificationBanner(title: "\(alert.car?.nickname ?? alert.car?.vin ?? "Notification"): \(alert.typeDisplay)", subtitle: alert.additionalData, style: .info)
             banner.show(queuePosition: .front, bannerPosition: .top)
             break
         case .serverAck:
             break
         case let .updatedCarInfo(car):
+            CommandNotifier.shared.update(car)
             if car.vin == lastActiveCar {
                 let enabledTimers = car.timerCommands.filter {$0.isEnabled == true};
                 if ctxOutside {
@@ -388,6 +390,7 @@ struct MainView: View {
     
     private func logoutViewState() {
         WSClient.shared.disconnect()
+        CommandNotifier.shared.clear()
         initialLoading = true
         signOutProgress = false
         cars = []
@@ -426,6 +429,7 @@ struct MainView: View {
             let alertResp: Response<[AlertHistoryFull]> = try await client.send(Paths.api.alerts.vin(lastActiveCar).get)
             
             alerts = alertResp.value
+            CommandNotifier.shared.update(carResp.value)
             let enabledTimers = carResp.value.timerCommands.filter {$0.isEnabled == true};
             if ctxOutside {
                 selectedCar = carResp.value
@@ -521,6 +525,7 @@ struct MainView: View {
                 showError = true
                 return
             }
+            CommandNotifier.shared.sent(type, vin: commandResp.value.car.vin)
             
             if (selectedCar?.smsConfig.keys.contains("provider") == true) {
                 let provider = selectedCar!.smsConfig["provider"]?.value as? String
