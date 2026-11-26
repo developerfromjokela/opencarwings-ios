@@ -12,6 +12,13 @@
 	<array>
 		<string>fetch</string>
 	</array>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>To reach an OpenCARWINGS server on your home network.</string>
 	<key>NoticeServiceURL</key>
 	<string>https://notices.policarpo.no</string>
 </dict>

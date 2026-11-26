@@ -180,7 +180,8 @@ struct SignInView: View {
     
     private func isValidURL(_ string: String) -> Bool {
         guard !string.isEmpty else { return true } // Allow empty field
-        let urlPattern = "^(https?://)?([\\w-]+\\.)+[\\w-]+(/[\\w-./?%&=]*)?$"
+        // a host name or an IP address, with an optional port (a home server, e.g. http://192.168.1.20:8090)
+        let urlPattern = "^(https?://)?([\\w-]+\\.)+[\\w-]+(:\\d{1,5})?(/[\\w-./?%&=]*)?$"
         let predicate = NSPredicate(format: "SELF MATCHES %@", urlPattern)
         return predicate.evaluate(with: string)
     }
