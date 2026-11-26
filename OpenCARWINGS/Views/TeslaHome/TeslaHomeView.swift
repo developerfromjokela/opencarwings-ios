@@ -167,7 +167,12 @@ struct TeslaBatteryGauge: View {
                 .font(.system(size: h * 0.62, weight: .bold, design: .rounded))
                 .monospacedDigit()
                 .contentTransition(.numericText())
+            Text(verbatim: "%")
+                .font(.system(size: h * 0.42, weight: .bold, design: .rounded))
         }
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .padding(.horizontal, 3)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
