@@ -31,6 +31,8 @@ struct OpenCARWINGSApp: App {
             if newPhase == .active {
                 updateWidgets()
                 Task { await notices.refresh() }
+            } else if newPhase == .background {
+                BackgroundRefresh.schedule()
             }
         }
     }
@@ -47,6 +49,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         UNUserNotificationCenter.current().delegate = self
+        BackgroundRefresh.register()
         // Request notification authorization
         let center = UNUserNotificationCenter.current()
         center.requestAuthorization(options:[.badge, .alert, .sound]) { (granted, error) in

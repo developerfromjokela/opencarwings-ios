@@ -10,30 +10,32 @@ import UserNotifications
 import NotificationBannerSwift
 import RestAPI
 
-/// Tells the user when the car has answered a command.
-///
-/// The server's own push notifications are sent with the upstream app's Apple key, so they never
-/// reach a sideloaded build. This watches the car updates the app already gets (web socket and
-/// refresh) and reports the result itself: a banner while the app is open, and a local
-/// notification when it is in the background.
+// The server's push notifications go out with the upstream app's Apple key and never reach a
+// sideloaded build, so the app reports command results itself from the car updates it gets.
 @MainActor
 final class CommandNotifier {
     static let shared = CommandNotifier()
 
-    private struct Pending {
+    private struct Pending: Codable {
         let type: Int
         let sent: Date
     }
 
-    private var pending: [String: Pending] = [:]
+    // kept on disk, so a background refresh can still report a command after iOS closed the app
+    private static let pendingKey = "pending_commands"
+    private var pending: [String: Pending] = {
+        guard let data = UserDefaults.standard.data(forKey: CommandNotifier.pendingKey) else { return [:] }
+        return (try? JSONDecoder().decode([String: Pending].self, from: data)) ?? [:]
+    }() {
+        didSet { UserDefaults.standard.set(try? JSONEncoder().encode(pending), forKey: Self.pendingKey) }
+    }
     private var backgroundTask: UIBackgroundTaskIdentifier = .invalid
 
-    /// Commands that never get an answer are forgotten after this long.
-    private let giveUpAfter: TimeInterval = 10 * 60
+    private let giveUpAfter: TimeInterval = 30 * 60
 
     func sent(_ type: Int, vin: String) {
         pending[vin] = Pending(type: type, sent: Date())
-        // Keeps the web socket alive for a little while if the user leaves the app right away
+        // keeps the web socket alive for a little while if the user leaves the app right away
         if backgroundTask == .invalid {
             backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "command-result") {
                 // iOS calls this on the main thread when the time is up
@@ -49,7 +51,7 @@ final class CommandNotifier {
             return
         }
         guard car.isCommandRequested != true else { return }
-        // Another command (a timer, another phone) has replaced ours
+        // another command (a timer, another phone) has replaced ours
         if let type = car.commandType, type != p.type {
             finish(car.vin)
             return
@@ -69,9 +71,13 @@ final class CommandNotifier {
         endBackgroundTask()
     }
 
-    /// Server alerts (charging done, cable reminder…) that arrive while the app is in the background.
+    // server alerts (charging done, cable reminder…) that arrive while the app is in the background
     func alertInBackground(_ alert: AlertHistoryFull) {
         guard UIApplication.shared.applicationState != .active else { return }
+        post(alert)
+    }
+
+    func post(_ alert: AlertHistoryFull) {
         post(title: alert.car?.nickname ?? alert.car?.vin ?? NSLocalizedString("Notification", comment: ""),
              body: [alert.typeDisplay, alert.additionalData].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: "\n"))
     }

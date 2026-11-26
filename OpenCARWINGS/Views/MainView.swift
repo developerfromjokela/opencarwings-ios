@@ -358,6 +358,7 @@ struct MainView: View {
         case let .alert(alert):
             alerts.insert(alert, at: 0)
             CommandNotifier.shared.alertInBackground(alert)
+            BackgroundRefresh.markSeen([alert])
             let banner = GrowingNotificationBanner(title: "\(alert.car?.nickname ?? alert.car?.vin ?? "Notification"): \(alert.typeDisplay)", subtitle: alert.additionalData, style: .info)
             banner.show(queuePosition: .front, bannerPosition: .top)
             break
@@ -429,6 +430,7 @@ struct MainView: View {
             let alertResp: Response<[AlertHistoryFull]> = try await client.send(Paths.api.alerts.vin(lastActiveCar).get)
             
             alerts = alertResp.value
+            BackgroundRefresh.markSeen(alertResp.value)
             CommandNotifier.shared.update(carResp.value)
             let enabledTimers = carResp.value.timerCommands.filter {$0.isEnabled == true};
             if ctxOutside {

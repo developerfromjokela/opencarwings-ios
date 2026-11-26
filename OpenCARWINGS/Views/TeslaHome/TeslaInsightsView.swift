@@ -830,8 +830,7 @@ struct TeslaInsightsView: View {
 
     // MARK: Monthly
 
-    /// One calendar month. Built from the trips, with the server's monthly summaries filling in
-    /// months that have no trip data.
+    // counted from the trips; the server's monthly summaries fill in months without trip data
     struct MonthRow: Identifiable {
         let id: Date
         var km: Double
@@ -870,7 +869,7 @@ struct TeslaInsightsView: View {
         }
     }
 
-    /// Average Wh/km over the months in the chart, weighted by distance.
+    // weighted by distance
     private var monthAverageWhPerKm: Double? {
         let rated = chartMonths.filter { $0.whPerKm != nil }
         let km = rated.map(\.km).reduce(0, +)
@@ -955,7 +954,6 @@ struct TeslaInsightsView: View {
         } catch {
             print("Monthly stats unavailable: \(error)")
         }
-        // The months are counted from the trips themselves, the same way as the rest of this screen
         let cal = Calendar.current
         let thisMonth = cal.dateInterval(of: .month, for: Date())?.start ?? Date()
         let since = cal.date(byAdding: .month, value: -12, to: thisMonth)
@@ -1074,7 +1072,6 @@ private struct MonthTable: View {
     }
 }
 
-/// Each month's consumption next to the month before it, with the best and worst month.
 private struct MonthEfficiencyCard: View {
     let months: [TeslaInsightsView.MonthRow]
 
@@ -1089,7 +1086,7 @@ private struct MonthEfficiencyCard: View {
         return rated.first { $0.id == d }
     }
 
-    /// Percent change in Wh/km. Negative means the car used less.
+    // negative means the car used less
     private func change(_ now: TeslaInsightsView.MonthRow, _ then: TeslaInsightsView.MonthRow?) -> Double? {
         guard let a = now.whPerKm, let b = then?.whPerKm, b > 0 else { return nil }
         return (a - b) / b * 100
