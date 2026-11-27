@@ -10159,12 +10159,12 @@
         }
       }
     },
-    "No tyre sensor reading from the car. Wheels without TPMS sensors, such as some winter wheels, send none." : {
+    "No tyre sensor detected. Detected sensors will display here." : {
       "localizations" : {
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ingen dekktrykkmåling fra bilen. Hjul uten TPMS-sensorer, som noen vinterhjul, sender ingenting."
+            "value" : "Ingen dekksensor funnet. Sensorer som blir funnet, vises her."
           }
         }
       }

@@ -284,7 +284,7 @@ struct TeslaServiceView: View {
                             }
                         }
                         if currentTyres == nil {
-                            Text("No tyre sensor reading from the car. Wheels without TPMS sensors, such as some winter wheels, send none.")
+                            Text("No tyre sensor detected. Detected sensors will display here.")
                                 .font(.footnote)
                                 .foregroundStyle(TeslaTheme.secondary)
                         } else if healthTyres == nil, let date = tripTyres?.date {
