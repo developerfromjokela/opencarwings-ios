@@ -15,6 +15,16 @@ struct TripTyres {
     let date: Date
 }
 
+extension CRMTrip {
+    // the trip keeps the raw tcu byte, a quarter psi per step, not psi as the api title says.
+    // 63 on every wheel is what the car sends when no sensor is heard (e.g. wheels without tpms)
+    var tyresKpa: [Double]? {
+        let raw = [tpmsFl ?? 0, tpmsFr ?? 0, tpmsRl ?? 0, tpmsRr ?? 0]
+        guard raw.contains(where: { $0 > 0 }), !raw.allSatisfy({ $0 == 63 }) else { return nil }
+        return raw.map { Double($0) / 4 * 6.89476 }
+    }
+}
+
 // MARK: - Root screen
 
 struct VehicleHealthView: View {

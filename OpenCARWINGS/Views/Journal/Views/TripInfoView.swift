@@ -214,9 +214,7 @@ private struct TirePressureTab: View {
     let trip: CRMTrip
     @Binding var car: Car?
  
-    private func kpa(_ psi: Int?) -> Double {
-        Double(psi ?? 0) * 6.89476
-    }
+    private var tyres: [Double] { trip.tyresKpa ?? [0, 0, 0, 0] }
  
     var body: some View {
         VStack(spacing: 0) {
@@ -228,10 +226,10 @@ private struct TirePressureTab: View {
                         .frame(width: geo.size.width * 0.50)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
  
-                    pressureLabel(kpa(trip.tpmsFl), alignment: .topLeading, geo: geo)
-                    pressureLabel(kpa(trip.tpmsFr), alignment: .topTrailing, geo: geo)
-                    pressureLabel(kpa(trip.tpmsRl), alignment: .bottomLeading, geo: geo)
-                    pressureLabel(kpa(trip.tpmsRr), alignment: .bottomTrailing, geo: geo)
+                    pressureLabel(tyres[0], alignment: .topLeading, geo: geo)
+                    pressureLabel(tyres[1], alignment: .topTrailing, geo: geo)
+                    pressureLabel(tyres[2], alignment: .bottomLeading, geo: geo)
+                    pressureLabel(tyres[3], alignment: .bottomTrailing, geo: geo)
                 }
             }
             .padding(12)
@@ -239,7 +237,7 @@ private struct TirePressureTab: View {
     }
  
     private func pressureLabel(_ value: Double, alignment: Alignment, geo: GeometryProxy) -> some View {
-        Text(convertTirePressure(valueKpa: value))
+        Text(value > 0 ? convertTirePressure(valueKpa: value) : "–")
             .font(.system(size: 22, weight: .semibold))
             .frame(
                 maxWidth: .infinity, maxHeight: .infinity,

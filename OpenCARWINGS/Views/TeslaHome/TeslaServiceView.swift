@@ -225,10 +225,8 @@ struct TeslaServiceView: View {
         return nil
     }
 
-    // trip records carry psi, the health report kPa
     private var tripTyres: TripTyres? {
-        guard let t = trips.first(where: { ($0.tpmsFl ?? 0) > 0 }) else { return nil }
-        let kpa = [t.tpmsFl, t.tpmsFr, t.tpmsRl, t.tpmsRr].map { Double($0 ?? 0) * 6.89476 }
+        guard let t = trips.first(where: { $0.tyresKpa != nil }), let kpa = t.tyresKpa else { return nil }
         return TripTyres(kpa: kpa, date: t.startTs)
     }
 
@@ -250,11 +248,10 @@ struct TeslaServiceView: View {
         let names = wheelNames
         var out: [TyrePoint] = []
         for t in trips.reversed() {
-            let raw = [t.tpmsFl, t.tpmsFr, t.tpmsRl, t.tpmsRr]
-            for (i, v) in raw.enumerated() {
-                guard let v, v > 0 else { continue }
+            guard let kpa = t.tyresKpa else { continue }
+            for (i, v) in kpa.enumerated() where v > 0 {
                 out.append(TyrePoint(id: "\(t.id ?? 0)-\(i)", date: t.startTs, wheel: names[i],
-                                     value: tyreValue(kpa: Double(v) * 6.89476)))
+                                     value: tyreValue(kpa: v)))
             }
         }
         return out
