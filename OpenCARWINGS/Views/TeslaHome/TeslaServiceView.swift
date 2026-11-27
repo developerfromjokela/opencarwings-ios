@@ -189,7 +189,7 @@ struct TeslaServiceView: View {
     private var tyreStatus: (level: StatusRow.Level, detail: LocalizedStringKey) {
         let light = car?.vehHealth?.isTpmsLight
         if light == true { return (.warning, "Light on") }
-        if let t = currentTyres, (t.max() ?? 0) - (t.min() ?? 0) > 20 { return (.warning, "Pressures differ") }
+        if tyreSpread > 20 { return (.warning, "Pressures differ") }
         if light == nil { return (.unknown, "No data") }
         return (.good, "Off")
     }
@@ -232,6 +232,12 @@ struct TeslaServiceView: View {
 
     private var currentTyres: [Double]? { healthTyres ?? tripTyres?.kpa }
 
+    // wheels with no reading are left out
+    private var tyreSpread: Double {
+        let heard = (currentTyres ?? []).filter { $0 > 0 }
+        return (heard.max() ?? 0) - (heard.min() ?? 0)
+    }
+
     private struct TyrePoint: Identifiable {
         let id: String
         let date: Date
@@ -259,9 +265,10 @@ struct TeslaServiceView: View {
 
     @ViewBuilder
     private var tyreSection: some View {
-        if let tyres = currentTyres {
+        if currentTyres != nil || car?.tcuType != .continental2012 {
+            let tyres = currentTyres ?? [0, 0, 0, 0]
             let names = wheelNames
-            let spread = (tyres.max() ?? 0) - (tyres.min() ?? 0)
+            let spread = tyreSpread
             VStack(alignment: .leading, spacing: 10) {
                 TeslaSectionTitle(text: "Tyres")
                 TeslaCard {
@@ -276,7 +283,11 @@ struct TeslaServiceView: View {
                                 tyreCell(names[3], tyres[3])
                             }
                         }
-                        if healthTyres == nil, let date = tripTyres?.date {
+                        if currentTyres == nil {
+                            Text("No tyre sensor reading from the car. Wheels without TPMS sensors, such as some winter wheels, send none.")
+                                .font(.footnote)
+                                .foregroundStyle(TeslaTheme.secondary)
+                        } else if healthTyres == nil, let date = tripTyres?.date {
                             Text("From the last trip, \(DateUtils.formatToLocalDate(date) ?? "")")
                                 .font(.footnote)
                                 .foregroundStyle(TeslaTheme.secondary)
@@ -309,7 +320,64 @@ struct TeslaServiceView: View {
                         }
                     }
                 }
+                sensorCheck
             }
+        }
+    }
+
+    // MARK: Tyre sensors
+
+    private enum SensorState {
+        case heard
+        case missed(trips: Int, lastHeard: Date)
+        case never(trips: Int)
+    }
+
+    private var sensorStates: [SensorState]? {
+        let recorded = trips.compactMap { t in t.tyreSignal.map { (date: t.startTs, signal: $0) } }
+        guard !recorded.isEmpty else { return nil }
+        return (0..<4).map { wheel in
+            guard let index = recorded.firstIndex(where: { $0.signal[wheel] }) else {
+                return .never(trips: recorded.count)
+            }
+            return index == 0 ? .heard : .missed(trips: index, lastHeard: recorded[index].date)
+        }
+    }
+
+    @ViewBuilder
+    private var sensorCheck: some View {
+        if let states = sensorStates {
+            let names = wheelNames
+            VStack(alignment: .leading, spacing: 10) {
+                TeslaSectionTitle(text: "Sensor check")
+                VStack(spacing: 0) {
+                    ForEach(0..<4, id: \.self) { i in
+                        sensorRow(names[i], states[i])
+                        if i < 3 {
+                            Divider().overlay(TeslaTheme.hairline).padding(.leading, 52)
+                        }
+                    }
+                }
+                .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(TeslaTheme.surface))
+                Text("Based on the tyre sensor signal the car records with each trip.")
+                    .font(.footnote)
+                    .foregroundStyle(TeslaTheme.secondary)
+            }
+            .padding(.top, 14)
+        }
+    }
+
+    private func sensorRow(_ name: String, _ state: SensorState) -> some View {
+        switch state {
+        case .heard:
+            return StatusRow(level: .good, title: LocalizedStringKey(name), detail: "Heard on the last trip")
+        case let .missed(count, last):
+            let when = relativeTime(last) ?? ""
+            return StatusRow(level: .warning, title: LocalizedStringKey(name),
+                             detail: "Not heard on the last \(count) trips, last \(when)")
+        case let .never(count):
+            return StatusRow(level: .serious, title: LocalizedStringKey(name),
+                             detail: "Not heard in \(count) trips")
         }
     }
 

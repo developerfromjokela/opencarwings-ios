@@ -10159,6 +10159,66 @@
         }
       }
     },
+    "No tyre sensor reading from the car. Wheels without TPMS sensors, such as some winter wheels, send none." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen dekktrykkmåling fra bilen. Hjul uten TPMS-sensorer, som noen vinterhjul, sender ingenting."
+          }
+        }
+      }
+    },
+    "Sensor check" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sensorsjekk"
+          }
+        }
+      }
+    },
+    "Heard on the last trip" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hørt på siste tur"
+          }
+        }
+      }
+    },
+    "Not heard on the last %lld trips, last %@" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikke hørt på de siste %lld turene, sist %@"
+          }
+        }
+      }
+    },
+    "Not heard in %lld trips" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikke hørt på %lld turer"
+          }
+        }
+      }
+    },
+    "Based on the tyre sensor signal the car records with each trip." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Basert på signalet fra dekksensorene som bilen lagrer for hver tur."
+          }
+        }
+      }
+    },
     "Open the status page" : {
       "localizations" : {
         "nb" : {

@@ -17,11 +17,19 @@ struct TripTyres {
 
 extension CRMTrip {
     // the trip keeps the raw tcu byte, a quarter psi per step, not psi as the api title says.
-    // 63 on every wheel is what the car sends when no sensor is heard (e.g. wheels without tpms)
+    // 63 is what the car sends for a wheel whose sensor it has not heard (e.g. wheels without tpms)
+    private var rawTyres: [Int] { [tpmsFl ?? 0, tpmsFr ?? 0, tpmsRl ?? 0, tpmsRr ?? 0] }
+
+    // per wheel, whether the sensor was heard. nil when the trip has no tyre data at all
+    var tyreSignal: [Bool]? {
+        let raw = rawTyres
+        guard raw.contains(where: { $0 > 0 }) else { return nil }
+        return raw.map { $0 > 0 && $0 != 63 }
+    }
+
     var tyresKpa: [Double]? {
-        let raw = [tpmsFl ?? 0, tpmsFr ?? 0, tpmsRl ?? 0, tpmsRr ?? 0]
-        guard raw.contains(where: { $0 > 0 }), !raw.allSatisfy({ $0 == 63 }) else { return nil }
-        return raw.map { Double($0) / 4 * 6.89476 }
+        guard let signal = tyreSignal, signal.contains(true) else { return nil }
+        return zip(rawTyres, signal).map { raw, heard in heard ? Double(raw) / 4 * 6.89476 : 0 }
     }
 }
 

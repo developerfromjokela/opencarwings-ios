@@ -31,9 +31,14 @@ final class TripTrackModel: ObservableObject {
     @Published private(set) var isLoading = false
     @Published private(set) var loaded = false
     @Published private(set) var error: String? = nil
+    @Published private(set) var dotPoints: [DotPoint] = []
 
     var coordinates: [CLLocationCoordinate2D] { samples.compactMap(\.coordinate) }
-    var hasRoute: Bool { coordinates.count >= 2 }
+    var dotCoordinates: [CLLocationCoordinate2D] { dotPoints.map(\.coordinate) }
+    // the dot trace has a point every few seconds, the energy records only every few hundred metres
+    var usesDotRoute: Bool { dotPoints.count >= 2 && dotPoints.count > coordinates.count }
+    var routeCoordinates: [CLLocationCoordinate2D] { usesDotRoute ? dotCoordinates : coordinates }
+    var hasRoute: Bool { routeCoordinates.count >= 2 }
 
     func load(_ session: SessionBindings?, trip: CRMTrip) async {
         guard let session, !loaded, !isLoading, let vin = session.car.wrappedValue?.vin else { return }
@@ -49,6 +54,11 @@ final class TripTrackModel: ObservableObject {
         } catch let e {
             error = e.localizedDescription
             loaded = true
+        }
+        do {
+            dotPoints = try await DotRoute.points(session, vin: vin, from: trip.startTs, to: trip.endTs)
+        } catch {
+            print("DOT files unavailable: \(error)")
         }
         isLoading = false
     }
@@ -165,20 +175,25 @@ struct TripRouteTab: View {
         ZStack(alignment: .bottom) {
             if track.hasRoute {
                 Map(initialPosition: .automatic) {
-                    ForEach(segments) { seg in
-                        MapPolyline(coordinates: seg.coordinates)
-                            .stroke(seg.color, style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
+                    if track.usesDotRoute {
+                        MapPolyline(coordinates: track.dotCoordinates)
+                            .stroke(TeslaTheme.series[0], style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
+                    } else {
+                        ForEach(segments) { seg in
+                            MapPolyline(coordinates: seg.coordinates)
+                                .stroke(seg.color, style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
+                        }
                     }
-                    if let first = track.coordinates.first {
+                    if let first = track.routeCoordinates.first {
                         Marker("Start", systemImage: "flag.fill", coordinate: first).tint(.green)
                     }
-                    if let last = track.coordinates.last {
+                    if let last = track.routeCoordinates.last {
                         Marker("End", systemImage: "flag.checkered", coordinate: last).tint(.red)
                     }
                     behaviourAnnotations
                 }
                 .ignoresSafeArea(edges: [.horizontal, .bottom])
-                legend
+                if !track.usesDotRoute { legend }
             } else if track.isLoading {
                 ProgressView("Loading route…")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
