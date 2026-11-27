@@ -10109,6 +10109,56 @@
         }
       }
     },
+    "Status page" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Statusside"
+          }
+        }
+      }
+    },
+    "Couldn't load the status page" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunne ikke laste statussiden"
+          }
+        }
+      }
+    },
+    "Try again" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prøv igjen"
+          }
+        }
+      }
+    },
+    "Open in Safari" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åpne i Safari"
+          }
+        }
+      }
+    },
+    "From the last trip, %@" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fra siste tur, %@"
+          }
+        }
+      }
+    },
     "Open the status page" : {
       "localizations" : {
         "nb" : {

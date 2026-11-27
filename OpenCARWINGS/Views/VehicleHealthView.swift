@@ -9,10 +9,17 @@ import SwiftUI
 import RestAPI
 
 
+// tyre pressures from the latest trip record, in kPa
+struct TripTyres {
+    let kpa: [Double]
+    let date: Date
+}
+
 // MARK: - Root screen
 
 struct VehicleHealthView: View {
     @Binding var car: Car?
+    var tripTyres: TripTyres? = nil
 
     @Environment(\.dismiss) private var dismiss
 
@@ -34,7 +41,7 @@ struct VehicleHealthView: View {
     var body: some View {
         VStack(spacing: 0) {
             TabView(selection: $selectedTab) {
-                TirePressureTab(car: $car)
+                TirePressureTab(car: $car, tripTyres: tripTyres)
                     .tabItem {
                         Label(LocalizedStringKey("Tire Pressure"), systemImage: Tab.tirePressure.icon)
                     }
@@ -55,9 +62,22 @@ struct VehicleHealthView: View {
 
 private struct TirePressureTab: View {
     @Binding var car: Car?
+    var tripTyres: TripTyres?
 
+    // the health report often comes without tpms values, the trip records have them
+    private var healthTyres: [Double]? {
+        guard let h = car?.vehHealth else { return nil }
+        let values = [h.tpmsFl ?? 0, h.tpmsFr ?? 0, h.tpmsRl ?? 0, h.tpmsRr ?? 0]
+        return values.reduce(0, +) > 0 ? values : nil
+    }
+
+    private var tyres: [Double] { healthTyres ?? tripTyres?.kpa ?? [0, 0, 0, 0] }
 
     private var timestampText: String {
+        if healthTyres == nil, let date = tripTyres?.date {
+            return String(format: NSLocalizedString("From the last trip, %@", comment: "Tyre pressure source"),
+                          DateUtils.formatToLocalDate(date) ?? "--")
+        }
         return DateUtils.formatToLocalDate(car?.vehHealth?.lastUpdated) ?? "--"
     }
 
@@ -82,10 +102,10 @@ private struct TirePressureTab: View {
                         .frame(width: geo.size.width * 0.50)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-                    pressureLabel(car?.vehHealth?.tpmsFl ?? 0, alignment: .topLeading, geo: geo)
-                    pressureLabel(car?.vehHealth?.tpmsFr ?? 0, alignment: .topTrailing, geo: geo)
-                    pressureLabel(car?.vehHealth?.tpmsRl ?? 0, alignment: .bottomLeading, geo: geo)
-                    pressureLabel(car?.vehHealth?.tpmsRr ?? 0, alignment: .bottomTrailing, geo: geo)
+                    pressureLabel(tyres[0], alignment: .topLeading, geo: geo)
+                    pressureLabel(tyres[1], alignment: .topTrailing, geo: geo)
+                    pressureLabel(tyres[2], alignment: .bottomLeading, geo: geo)
+                    pressureLabel(tyres[3], alignment: .bottomTrailing, geo: geo)
                     
                     // TPMS warning telltale
                     if car?.vehHealth?.isTpmsLight == true {
@@ -148,7 +168,7 @@ private struct TirePressureTab: View {
 
     private func pressureLabel(_ value: Double, alignment: Alignment, geo: GeometryProxy) -> some View {
         
-        Text(convertTirePressure(valueKpa: value))
+        Text(value > 0 ? convertTirePressure(valueKpa: value) : "–")
             .font(.system(size: 22, weight: .semibold))
             .frame(
                 maxWidth: .infinity, maxHeight: .infinity,

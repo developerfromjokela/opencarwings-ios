@@ -56,7 +56,7 @@ struct TeslaServiceView: View {
                 deviceSection
                 if car?.tcuType == .ficosa2016 {
                     NavigationLink {
-                        VehicleHealthView(car: $car)
+                        VehicleHealthView(car: $car, tripTyres: tripTyres)
                     } label: {
                         HStack {
                             Image(systemName: "car.top.frontleft.arrowtriangle.right")
@@ -135,18 +135,22 @@ struct TeslaServiceView: View {
                     Divider().overlay(TeslaTheme.hairline).padding(.leading, 52)
                 }
                 if let url = ServiceStatus.pageURL {
-                    Link(destination: url) {
+                    NavigationLink {
+                        StatusPageView(url: url)
+                    } label: {
                         HStack(spacing: 14) {
                             Image(systemName: "waveform.path.ecg")
                                 .font(.system(size: 18))
                                 .frame(width: 24)
                             Text("Open the status page").font(.system(size: 15, weight: .medium))
                             Spacer()
-                            Image(systemName: "arrow.up.right").foregroundStyle(TeslaTheme.tertiary)
+                            Image(systemName: "chevron.right").foregroundStyle(TeslaTheme.tertiary)
                         }
                         .padding(.horizontal, 14)
                         .padding(.vertical, 12)
+                        .contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
                     .foregroundStyle(.white)
                 }
             }
@@ -213,16 +217,22 @@ struct TeslaServiceView: View {
 
     private func tyreValue(kpa: Double) -> Double { usingMile() ? kpa * 0.1450377377 : kpa / 100 }
 
-    private var currentTyres: [Double]? {
+    private var healthTyres: [Double]? {
         if let h = car?.vehHealth, let fl = h.tpmsFl, let fr = h.tpmsFr, let rl = h.tpmsRl, let rr = h.tpmsRr,
            fl + fr + rl + rr > 0 {
             return [fl, fr, rl, rr]
         }
-        if let t = trips.first(where: { ($0.tpmsFl ?? 0) > 0 }) {
-            return [t.tpmsFl, t.tpmsFr, t.tpmsRl, t.tpmsRr].map { Double($0 ?? 0) * 6.89476 }
-        }
         return nil
     }
+
+    // trip records carry psi, the health report kPa
+    private var tripTyres: TripTyres? {
+        guard let t = trips.first(where: { ($0.tpmsFl ?? 0) > 0 }) else { return nil }
+        let kpa = [t.tpmsFl, t.tpmsFr, t.tpmsRl, t.tpmsRr].map { Double($0 ?? 0) * 6.89476 }
+        return TripTyres(kpa: kpa, date: t.startTs)
+    }
+
+    private var currentTyres: [Double]? { healthTyres ?? tripTyres?.kpa }
 
     private struct TyrePoint: Identifiable {
         let id: String
@@ -268,6 +278,11 @@ struct TeslaServiceView: View {
                                 tyreCell(names[2], tyres[2])
                                 tyreCell(names[3], tyres[3])
                             }
+                        }
+                        if healthTyres == nil, let date = tripTyres?.date {
+                            Text("From the last trip, \(DateUtils.formatToLocalDate(date) ?? "")")
+                                .font(.footnote)
+                                .foregroundStyle(TeslaTheme.secondary)
                         }
                         if spread > 20 {
                             Label("Pressures differ by \(convertTirePressure(valueKpa: spread)). Check the tyres when cold.",
