@@ -30,6 +30,7 @@ struct TeslaChargingCostView: View {
     @AppStorage("cost.petrolUse") private var petrolUse = 6.5
     @AppStorage(ChargingPrices.Key.homeLat) private var homeLat = 0.0
     @AppStorage(ChargingPrices.Key.homeLon) private var homeLon = 0.0
+    @AppStorage(HomeCharger.key) private var homeCharger = HomeCharger.auto.rawValue
 
     @State private var sessions: [CRMChargeHistory] = []
     @State private var trips: [CRMTrip] = []
@@ -406,6 +407,20 @@ struct TeslaChargingCostView: View {
             TeslaCard {
                 VStack(alignment: .leading, spacing: 12) {
                     homePricing
+                    Divider().overlay(TeslaTheme.hairline)
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Home charger").font(.subheadline)
+                            Text("For the finish time until the app has measured how fast the car charges")
+                                .font(.caption).foregroundStyle(TeslaTheme.secondary)
+                        }
+                        Spacer()
+                        Picker("Home charger", selection: $homeCharger) {
+                            ForEach(HomeCharger.allCases) { c in Text(c.title).tag(c.rawValue) }
+                        }
+                        .pickerStyle(.menu)
+                        .tint(.white)
+                    }
                     Divider().overlay(TeslaTheme.hairline)
                     priceField("Public AC, per kWh", value: $publicACPrice)
                     priceField("Rapid CHAdeMO, per kWh", value: $dcPrice)

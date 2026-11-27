@@ -34,6 +34,7 @@ enum ChargingActivityController {
                 _ = try? Activity.request(attributes: attributes, content: content, pushType: nil)
             }
         } else if let current {
+            ChargeRate.reset(car.vin)
             var state = current.content.state
             state.soc = car.socValue
             state.costSoFar = ChargingPrices.cost(fromSoc: state.startSoc, toSoc: car.socValue,
@@ -46,6 +47,8 @@ enum ChargingActivityController {
             lastState = nil
             let content = ActivityContent(state: state, staleDate: nil)
             Task { await current.end(content, dismissalPolicy: .after(Date().addingTimeInterval(20 * 60))) }
+        } else if !car.isChargingNow {
+            ChargeRate.reset(car.vin)
         }
     }
 
@@ -56,11 +59,21 @@ enum ChargingActivityController {
         var end: Date? = nil
         let updated = car.evInfo.lastUpdated ?? Date()
 
-        if !quick, let minutes = car.chargeMinutesLeft, minutes > 0 {
+        let pack = car.packKWh > 1 ? car.packKWh : 20
+        let onboard = car.evInfo.isObc6kwAvail == true ? 6.6 : 3.6
+        // measured rate first, then the charger the owner set for home, then the car's own estimate
+        let rate = quick ? nil : ChargeRate.measure(car)
+        let homeKW = !quick && ChargingPrices.kind(for: car) == .home ? HomeCharger.current.kW : nil
+
+        if let kw = rate, soc < target {
+            let minutes = TripPlanner.chargeMinutes(from: soc, to: target, packKWh: pack, chargerKW: kw, dc: false, onboardKW: kw)
+            end = updated.addingTimeInterval(minutes * 60)
+        } else if let kw = homeKW, soc < target {
+            let minutes = TripPlanner.chargeMinutes(from: soc, to: target, packKWh: pack, chargerKW: kw, dc: false, onboardKW: onboard)
+            end = updated.addingTimeInterval(minutes * 60)
+        } else if !quick, let minutes = car.chargeMinutesLeft, minutes > 0 {
             end = updated.addingTimeInterval(Double(minutes) * 60)
         } else if soc < target {
-            let pack = car.packKWh > 1 ? car.packKWh : 20
-            let onboard = car.evInfo.isObc6kwAvail == true ? 6.6 : 3.6
             let minutes = TripPlanner.chargeMinutes(from: soc, to: target, packKWh: pack, chargerKW: quick ? 50 : onboard,
                                                     dc: quick, onboardKW: onboard)
             end = updated.addingTimeInterval(minutes * 60)
@@ -68,7 +81,6 @@ enum ChargingActivityController {
         if let e = end, e < Date(), let prev = previous?.endDate, prev > Date() { end = prev }
 
         let startSoc = min(previous?.startSoc ?? soc, soc)
-        let pack = car.packKWh > 1 ? car.packKWh : 20
         let kind = ChargingPrices.kind(for: car)
         let soFar = ChargingPrices.cost(fromSoc: startSoc, toSoc: soc, packKWh: pack, kind: kind)
         let total = ChargingPrices.cost(fromSoc: startSoc, toSoc: max(target, soc), packKWh: pack, kind: kind)
@@ -76,6 +88,6 @@ enum ChargingActivityController {
         return ChargingActivityAttributes.ContentState(
             soc: soc, startSoc: startSoc, targetSoc: target, isQuick: quick, endDate: end,
             rangeKm: car.evInfo.rangeAcoff, updatedAt: updated, finished: false,
-            costSoFar: soFar, costTotal: total)
+            costSoFar: soFar, costTotal: total, rateKW: rate)
     }
 }

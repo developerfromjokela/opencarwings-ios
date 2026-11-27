@@ -1,6 +1,76 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Car's estimate" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bilens anslag"
+          }
+        }
+      }
+    },
+    "Home socket (10 A)" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vanlig stikkontakt (10 A)"
+          }
+        }
+      }
+    },
+    "Wallbox 16 A" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ladeboks 16 A"
+          }
+        }
+      }
+    },
+    "Wallbox 32 A" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ladeboks 32 A"
+          }
+        }
+      }
+    },
+    "Home charger" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lader hjemme"
+          }
+        }
+      }
+    },
+    "For the finish time until the app has measured how fast the car charges" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brukes til ferdigtiden til appen har målt hvor fort bilen lader"
+          }
+        }
+      }
+    },
+    "≈ %@ kW" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "≈ %@ kW"
+          }
+        }
+      }
+    },
     "" : {
       "shouldTranslate" : false
     },

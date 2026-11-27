@@ -65,7 +65,9 @@ struct ChargingLiveActivity: Widget {
 private func subtitle(_ state: ChargingActivityAttributes.ContentState) -> String {
     if state.finished { return NSLocalizedString("Charging stopped", comment: "") }
     let kind = state.isQuick ? NSLocalizedString("Quick charging", comment: "") : NSLocalizedString("Charging", comment: "")
-    return String(format: NSLocalizedString("%@ to %d%%", comment: ""), kind, Int(state.targetSoc))
+    let line = String(format: NSLocalizedString("%@ to %d%%", comment: ""), kind, Int(state.targetSoc))
+    guard let kw = state.rateKW else { return line }
+    return line + " · " + String(format: NSLocalizedString("≈ %@ kW", comment: ""), kw.formatted(.number.precision(.fractionLength(1))))
 }
 
 private func money(_ v: Double, _ currency: String) -> String {
