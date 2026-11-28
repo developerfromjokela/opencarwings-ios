@@ -1,5 +1,5 @@
 //
-//  TeslaScheduleView.swift
+//  ModernScheduleView.swift
 //  OpenCARWINGS
 //
 //  Created by Tenaya Masai on 23.11.2026.
@@ -19,7 +19,7 @@ enum TimerSchedule {
         return c
     }()
 
-    // server keeps timer times and weekdays in UTC
+    // Server keeps timer times and weekdays in UTC
     static func occurrences(_ t: CommandTimerSetting, from start: Date, until end: Date) -> [Date] {
         guard let parsed = DateUtils.parseTimerTimeString(t.time, TimeZone(identifier: "UTC")!) else { return [] }
         let hm = utc.dateComponents([.hour, .minute], from: parsed)
@@ -76,12 +76,12 @@ struct TimerCommandStyle {
 
     static func of(_ command: Int?) -> TimerCommandStyle {
         switch command {
-        case 1: return .init(icon: "arrow.clockwise", title: "Refresh data", color: TeslaTheme.series[0])
-        case 2: return .init(icon: "bolt.fill", title: "Charge start", color: TeslaTheme.series[2])
-        case 3: return .init(icon: "fan", title: "A/C on", color: TeslaTheme.series[1])
-        case 4: return .init(icon: "power", title: "A/C off", color: TeslaTheme.series[4])
-        case 5: return .init(icon: "gearshape", title: "Read configuration", color: TeslaTheme.series[6])
-        default: return .init(icon: "timer", title: "Command", color: TeslaTheme.secondary)
+        case 1: return .init(icon: "arrow.clockwise", title: "Refresh data", color: ModernTheme.series[0])
+        case 2: return .init(icon: "bolt.fill", title: "Charge start", color: ModernTheme.series[2])
+        case 3: return .init(icon: "fan", title: "A/C on", color: ModernTheme.series[1])
+        case 4: return .init(icon: "power", title: "A/C off", color: ModernTheme.series[4])
+        case 5: return .init(icon: "gearshape", title: "Read configuration", color: ModernTheme.series[6])
+        default: return .init(icon: "timer", title: "Command", color: ModernTheme.secondary)
         }
     }
 
@@ -99,7 +99,7 @@ struct TimerCommandStyle {
 
 // MARK: - View
 
-struct TeslaScheduleView: View {
+struct ModernScheduleView: View {
     @Binding var token: String
     @Binding var refreshToken: String
     @Binding var serverUrl: String
@@ -147,7 +147,7 @@ struct TeslaScheduleView: View {
                     templatesSection
                     Text("Timers run on the OpenCARWINGS server, so they work even when this app is closed. Times are shown in your local time zone.")
                         .font(.caption2)
-                        .foregroundStyle(TeslaTheme.tertiary)
+                        .foregroundStyle(ModernTheme.tertiary)
                         .padding(.horizontal, 4)
                 }
             }
@@ -155,7 +155,7 @@ struct TeslaScheduleView: View {
             .padding(.top, 8)
             .padding(.bottom, 40)
         }
-        .background(TeslaTheme.background.ignoresSafeArea())
+        .background(ModernTheme.background.ignoresSafeArea())
         .navigationTitle(Text("Schedule"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -197,7 +197,7 @@ struct TeslaScheduleView: View {
     private var nextUpCard: some View {
         if let next = upcoming.first {
             let style = TimerCommandStyle.of(next.timer.commandType)
-            TeslaCard {
+            ModernCard {
                 HStack(alignment: .center, spacing: 16) {
                     Image(systemName: style.icon)
                         .font(.system(size: 22, weight: .light))
@@ -205,11 +205,11 @@ struct TeslaScheduleView: View {
                         .frame(width: 48, height: 48)
                         .background(Circle().fill(style.color.opacity(0.16)))
                     VStack(alignment: .leading, spacing: 3) {
-                        Text("Next up").font(.caption).foregroundStyle(TeslaTheme.secondary)
+                        Text("Next up").font(.caption).foregroundStyle(ModernTheme.secondary)
                         Text(next.timer.name).font(.headline)
                         Text(next.at.formatted(.dateTime.weekday(.wide).hour().minute()))
                             .font(.subheadline)
-                            .foregroundStyle(TeslaTheme.secondary)
+                            .foregroundStyle(ModernTheme.secondary)
                     }
                     Spacer()
                     Text(countdown(to: next.at))
@@ -218,7 +218,7 @@ struct TeslaScheduleView: View {
                 }
             }
         } else {
-            TeslaCard {
+            ModernCard {
                 HStack(spacing: 16) {
                     Image(systemName: "calendar.badge.clock")
                         .font(.system(size: 28, weight: .ultraLight))
@@ -227,7 +227,7 @@ struct TeslaScheduleView: View {
                             .font(.headline)
                         Text("Schedule climate, charging or data refreshes. Start from a template below or tap +.")
                             .font(.footnote)
-                            .foregroundStyle(TeslaTheme.secondary)
+                            .foregroundStyle(ModernTheme.secondary)
                     }
                 }
             }
@@ -269,8 +269,8 @@ struct TeslaScheduleView: View {
         let today = cal.startOfDay(for: now)
         let end = cal.date(byAdding: .day, value: 7, to: today) ?? today
         return VStack(alignment: .leading, spacing: 10) {
-            TeslaSectionTitle(text: "Next 7 days")
-            TeslaCard {
+            ModernSectionTitle(text: "Next 7 days")
+            ModernCard {
                 Chart(weekPoints) { p in
                     PointMark(
                         x: .value("Day", p.day, unit: .day),
@@ -285,14 +285,14 @@ struct TeslaScheduleView: View {
                 .chartXScale(domain: today...end)
                 .chartXAxis {
                     AxisMarks(values: .stride(by: .day)) { _ in
-                        AxisGridLine().foregroundStyle(TeslaTheme.hairline)
+                        AxisGridLine().foregroundStyle(ModernTheme.hairline)
                         AxisValueLabel(format: .dateTime.weekday(.narrow), centered: true)
                     }
                 }
                 .chartYScale(domain: 0...24)
                 .chartYAxis {
                     AxisMarks(position: .leading, values: [0.0, 6.0, 12.0, 18.0, 24.0]) { v in
-                        AxisGridLine().foregroundStyle(TeslaTheme.hairline)
+                        AxisGridLine().foregroundStyle(ModernTheme.hairline)
                         AxisValueLabel {
                             if let h = v.as(Double.self) { Text(String(format: "%02d:00", Int(24 - h))) }
                         }
@@ -309,17 +309,17 @@ struct TeslaScheduleView: View {
         let cal = Calendar.current
         let items = Array(upcoming.prefix(12))
         return VStack(alignment: .leading, spacing: 10) {
-            TeslaSectionTitle(text: "Upcoming")
+            ModernSectionTitle(text: "Upcoming")
             VStack(spacing: 0) {
                 if items.isEmpty {
                     Text("No enabled timers in the next 7 days.")
                         .font(.footnote)
-                        .foregroundStyle(TeslaTheme.secondary)
+                        .foregroundStyle(ModernTheme.secondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(14)
                 }
                 ForEach(Array(items.enumerated()), id: \.offset) { index, item in
-                    if index > 0 { Divider().overlay(TeslaTheme.hairline).padding(.leading, 52) }
+                    if index > 0 { Divider().overlay(ModernTheme.hairline).padding(.leading, 52) }
                     let style = TimerCommandStyle.of(item.timer.commandType)
                     HStack(spacing: 14) {
                         Image(systemName: style.icon)
@@ -330,7 +330,7 @@ struct TeslaScheduleView: View {
                             Text(item.timer.name).font(.system(size: 15, weight: .medium))
                             Text(dayLabel(item.at, cal: cal))
                                 .font(.caption)
-                                .foregroundStyle(TeslaTheme.secondary)
+                                .foregroundStyle(ModernTheme.secondary)
                         }
                         Spacer()
                         Text(item.at.formatted(date: .omitted, time: .shortened))
@@ -341,7 +341,7 @@ struct TeslaScheduleView: View {
                     .padding(.vertical, 11)
                 }
             }
-            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(TeslaTheme.surface))
+            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(ModernTheme.surface))
         }
     }
 
@@ -355,7 +355,7 @@ struct TeslaScheduleView: View {
 
     private func timerList(_ title: LocalizedStringKey, _ list: [CommandTimerSetting]) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            TeslaSectionTitle(text: title)
+            ModernSectionTitle(text: title)
             VStack(spacing: 12) {
                 ForEach(list, id: \.id) { t in
                     timerCard(t)
@@ -367,7 +367,7 @@ struct TeslaScheduleView: View {
     private func timerCard(_ t: CommandTimerSetting) -> some View {
         let style = TimerCommandStyle.of(t.commandType)
         let enabled = t.isEnabled == true
-        return TeslaCard(padding: 16) {
+        return ModernCard(padding: 16) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .top, spacing: 12) {
                     NavigationLink {
@@ -376,16 +376,16 @@ struct TeslaScheduleView: View {
                         HStack(alignment: .top, spacing: 12) {
                             Image(systemName: style.icon)
                                 .font(.system(size: 18, weight: .light))
-                                .foregroundStyle(enabled ? style.color : TeslaTheme.tertiary)
+                                .foregroundStyle(enabled ? style.color : ModernTheme.tertiary)
                                 .frame(width: 36, height: 36)
-                                .background(Circle().fill((enabled ? style.color : TeslaTheme.tertiary).opacity(0.15)))
+                                .background(Circle().fill((enabled ? style.color : ModernTheme.tertiary).opacity(0.15)))
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(DateUtils.parseAndFormatToLocalTimerTime(t.time) ?? "--")
                                     .font(.system(size: 28, weight: .light, design: .rounded))
                                     .monospacedDigit()
-                                    .foregroundStyle(enabled ? .white : TeslaTheme.secondary)
+                                    .foregroundStyle(enabled ? .white : ModernTheme.secondary)
                                 Text(t.name).font(.subheadline.weight(.medium))
-                                Text(style.title).font(.caption).foregroundStyle(TeslaTheme.secondary)
+                                Text(style.title).font(.caption).foregroundStyle(ModernTheme.secondary)
                             }
                             Spacer(minLength: 0)
                         }
@@ -399,7 +399,7 @@ struct TeslaScheduleView: View {
                         Toggle("", isOn: Binding(get: { t.isEnabled == true },
                                                  set: { value in Task { await setEnabled(t, value) } }))
                             .labelsHidden()
-                            .tint(TeslaTheme.active)
+                            .tint(ModernTheme.active)
                     }
                 }
 
@@ -408,7 +408,7 @@ struct TeslaScheduleView: View {
                 } else if let date = DateUtils.correctDateBasedOnTimerTime(t) {
                     Label(date.formatted(.dateTime.weekday(.wide).day().month(.wide).year()), systemImage: "calendar")
                         .font(.caption)
-                        .foregroundStyle(TeslaTheme.secondary)
+                        .foregroundStyle(ModernTheme.secondary)
                 }
 
                 HStack {
@@ -423,7 +423,7 @@ struct TeslaScheduleView: View {
                     }
                 }
                 .font(.caption2)
-                .foregroundStyle(TeslaTheme.tertiary)
+                .foregroundStyle(ModernTheme.tertiary)
             }
         }
         .contextMenu {
@@ -502,10 +502,10 @@ struct TeslaScheduleView: View {
 
     private var templatesSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            TeslaSectionTitle(text: "Templates")
+            ModernSectionTitle(text: "Templates")
             VStack(spacing: 0) {
                 ForEach(Array(templates.enumerated()), id: \.element.id) { index, tpl in
-                    if index > 0 { Divider().overlay(TeslaTheme.hairline).padding(.leading, 52) }
+                    if index > 0 { Divider().overlay(ModernTheme.hairline).padding(.leading, 52) }
                     NavigationLink {
                         TimerEditView(token: $token, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $car,
                                       timer: nil, preset: preset(tpl))
@@ -516,11 +516,11 @@ struct TeslaScheduleView: View {
                                 .frame(width: 24)
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(tpl.name).font(.system(size: 15, weight: .medium))
-                                Text(tpl.subtitle).font(.caption).foregroundStyle(TeslaTheme.secondary)
+                                Text(tpl.subtitle).font(.caption).foregroundStyle(ModernTheme.secondary)
                             }
                             Spacer()
                             Image(systemName: "plus.circle")
-                                .foregroundStyle(TeslaTheme.active)
+                                .foregroundStyle(ModernTheme.active)
                         }
                         .padding(.horizontal, 14)
                         .padding(.vertical, 12)
@@ -529,7 +529,7 @@ struct TeslaScheduleView: View {
                     .buttonStyle(.plain)
                 }
             }
-            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(TeslaTheme.surface))
+            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(ModernTheme.surface))
         }
     }
 
@@ -611,8 +611,8 @@ private struct WeekdayChips: View {
                 Text(symbols[weekday - 1])
                     .font(.caption.weight(.semibold))
                     .frame(width: 28, height: 28)
-                    .background(Circle().fill(on ? TeslaTheme.active.opacity(dimmed ? 0.25 : 0.9) : TeslaTheme.surfaceRaised))
-                    .foregroundStyle(on ? .white : TeslaTheme.tertiary)
+                    .background(Circle().fill(on ? ModernTheme.active.opacity(dimmed ? 0.25 : 0.9) : ModernTheme.surfaceRaised))
+                    .foregroundStyle(on ? .white : ModernTheme.tertiary)
             }
         }
     }

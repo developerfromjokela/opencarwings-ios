@@ -21,7 +21,7 @@ enum WidgetAPI {
         return s.isEmpty ? "https://opencarwings.viaaq.eu" : s
     }
 
-    // runs a request, and once more with a renewed token when the old one has run out
+    // Runs a request, and once more with a renewed token when the old one has run out
     static func authorized<T>(_ request: (APIClient) async throws -> T) async throws -> T {
         let keychain = KeychainConfig.keychain()
         let token = (try? keychain.get("ocw_access_token")) ?? ""
@@ -56,7 +56,7 @@ enum WidgetAPI {
         }.sorted { $0.startTs > $1.startTs }
     }
 
-    // refresh 1, start charging 2, climate on 3, climate off 4; nothing that unlocks or honks
+    // Refresh 1, start charging 2, climate on 3, climate off 4; nothing that unlocks or honks
     static func send(vin: String, command: Int) async {
         guard [1, 2, 3, 4].contains(command) else { return }
         let body = Paths.api.command.vin(vin).post(.init(commandType: Double(command), commandPayload: nil, commandPin: nil))
@@ -214,7 +214,7 @@ enum WidgetColors {
     static let climate = SwiftUI.Color(red: 0.24, green: 0.52, blue: 1.0)
     static let hot = SwiftUI.Color(red: 1.0, green: 0.27, blue: 0.23)
 
-    // under 0 °C blue, 0–23 °C green, 24 °C and up red
+    // Under 0 °C blue, 0–23 °C green, 24 °C and up red
     static func cabin(_ celsius: Double) -> SwiftUI.Color {
         let rounded = celsius.rounded()
         if rounded < 0 { return climate }

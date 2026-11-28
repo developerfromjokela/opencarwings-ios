@@ -135,7 +135,7 @@ final class NoticeCenter: ObservableObject {
                 queue = notices.filter { !done.contains($0.id) }
                 self.current = queue.first
             } else {
-                // a notice opened again from the home screen stays open; new ones line up behind it
+                // A notice opened again from the home screen stays open; new ones line up behind it
                 queue.removeAll { !live.contains($0.id) }
                 queue.append(contentsOf: notices.filter { !done.contains($0.id) && !queue.contains($0) })
             }

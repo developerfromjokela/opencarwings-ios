@@ -300,7 +300,7 @@ struct ScalableActionButton: View {
     @State private var rotationAngle: Double = 0
     @State private var animationToken = UUID()
     @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.teslaActionStyle) private var teslaStyle
+    @Environment(\.modernActionStyle) private var modernStyle
 
     var body: some View {
         buttonContent
@@ -332,10 +332,10 @@ struct ScalableActionButton: View {
                 }
             }
             .frame(width: size, height: size)
-            .foregroundColor(teslaStyle ? nil : .white)
+            .foregroundColor(modernStyle ? nil : .white)
         }
         
-        if teslaStyle {
+        if modernStyle {
             let isOn = background != .gray
             baseBtn.buttonStyle(.plain)
                 .foregroundStyle(isOn ? Color.accentColor : Color.primary.opacity(0.85))
@@ -385,15 +385,15 @@ struct ScalableActionButton: View {
     ActionBar(inToolbar: false, sendCommand: { _, _, _ in }, car: .constant(nil))
 }
 
-// MARK: - Tesla-style switch
+// MARK: - Modern style switch
 
-private struct TeslaActionStyleKey: EnvironmentKey {
+private struct ModernActionStyleKey: EnvironmentKey {
     static let defaultValue = false
 }
 
 extension EnvironmentValues {
-    var teslaActionStyle: Bool {
-        get { self[TeslaActionStyleKey.self] }
-        set { self[TeslaActionStyleKey.self] = newValue }
+    var modernActionStyle: Bool {
+        get { self[ModernActionStyleKey.self] }
+        set { self[ModernActionStyleKey.self] = newValue }
     }
 }

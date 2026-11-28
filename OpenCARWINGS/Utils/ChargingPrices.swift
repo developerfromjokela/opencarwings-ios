@@ -36,7 +36,7 @@ enum ChargingPrices {
         static let norgespris = 0.50
         static let markup = 0.70
         static let gridEnergy = 0.30
-        // elavgift + Enova, incl. VAT
+        // Elavgift + Enova, incl. VAT
         static let taxes = 0.10
         static let subscription = 89.0
         static let publicAC = 3.5

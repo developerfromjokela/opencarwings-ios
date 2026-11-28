@@ -1,5 +1,5 @@
 //
-//  TeslaTripPlannerView.swift
+//  ModernTripPlannerView.swift
 //  OpenCARWINGS
 //
 //  Created by Tenaya Masai on 23.11.2026.
@@ -46,7 +46,7 @@ final class PlaceSearch: NSObject, ObservableObject, MKLocalSearchCompleterDeleg
     }
 }
 
-struct TeslaTripPlannerView: View {
+struct ModernTripPlannerView: View {
     @Binding var token: String
     @Binding var refreshToken: String
     @Binding var serverUrl: String
@@ -152,10 +152,10 @@ struct TeslaTripPlannerView: View {
                 optionsSection
                 if ocmKey.isEmpty { keySection }
                 if let errorText {
-                    TeslaCard {
+                    ModernCard {
                         Label(errorText, systemImage: "exclamationmark.triangle")
                             .font(.subheadline)
-                            .foregroundStyle(TeslaTheme.statusSerious)
+                            .foregroundStyle(ModernTheme.statusSerious)
                     }
                 }
                 if let plan, let route {
@@ -167,7 +167,7 @@ struct TeslaTripPlannerView: View {
                     abrpSection
                     Text("Charger data © Open Charge Map contributors. Consumption is an estimate from your recent trips; hills, wind and speed change it.")
                         .font(.caption2)
-                        .foregroundStyle(TeslaTheme.tertiary)
+                        .foregroundStyle(ModernTheme.tertiary)
                         .padding(.horizontal, 4)
                 }
             }
@@ -175,7 +175,7 @@ struct TeslaTripPlannerView: View {
             .padding(.top, 8)
             .padding(.bottom, 40)
         }
-        .background(TeslaTheme.background.ignoresSafeArea())
+        .background(ModernTheme.background.ignoresSafeArea())
         .navigationTitle(Text("Trip planner"))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $searchField) { field in
@@ -212,34 +212,34 @@ struct TeslaTripPlannerView: View {
     private var carSection: some View {
         let m = model ?? ConsumptionModel.typical(for: car)
         return VStack(alignment: .leading, spacing: 10) {
-            TeslaSectionTitle(text: "Your car")
-            TeslaCard {
+            ModernSectionTitle(text: "Your car")
+            ModernCard {
                 VStack(alignment: .leading, spacing: 14) {
                     HStack(alignment: .top) {
-                        TeslaMetric(value: "\(Int(car?.socValue ?? 0))%", caption: "Battery now", icon: "battery.75")
-                        TeslaMetric(value: String(format: "%.1f kWh", usableKWh), caption: "Usable when full", icon: "bolt")
-                        TeslaMetric(value: car?.evInfo.soh.map { "\($0)%" } ?? "–", caption: "Battery health", icon: "heart")
+                        ModernMetric(value: "\(Int(car?.socValue ?? 0))%", caption: "Battery now", icon: "battery.75")
+                        ModernMetric(value: String(format: "%.1f kWh", usableKWh), caption: "Usable when full", icon: "bolt")
+                        ModernMetric(value: car?.evInfo.soh.map { "\($0)%" } ?? "–", caption: "Battery health", icon: "heart")
                     }
-                    Divider().overlay(TeslaTheme.hairline)
+                    Divider().overlay(ModernTheme.hairline)
                     HStack(spacing: 10) {
                         Image(systemName: "gauge.with.dots.needle.50percent")
-                            .foregroundStyle(TeslaTheme.secondary)
+                            .foregroundStyle(ModernTheme.secondary)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(String(format: "%.0f Wh/%@", efficiencyValue(whPerKm), distanceUnit()))
                                 .font(.subheadline.weight(.medium).monospacedDigit())
                             if m.source == .history {
                                 Text(String(format: NSLocalizedString("Learned from your last %d trips", comment: ""), m.tripCount))
-                                    .font(.caption).foregroundStyle(TeslaTheme.secondary)
+                                    .font(.caption).foregroundStyle(ModernTheme.secondary)
                             } else {
                                 Text("Typical value – not enough trips with energy data yet")
-                                    .font(.caption).foregroundStyle(TeslaTheme.secondary)
+                                    .font(.caption).foregroundStyle(ModernTheme.secondary)
                             }
                         }
                         Spacer()
                         Text(String(format: NSLocalizedString("≈ %.0f %@ on a full charge", comment: ""),
                                     distanceValue(usableKWh * 1000 / max(whPerKm, 1)), distanceUnit()))
                             .font(.caption)
-                            .foregroundStyle(TeslaTheme.secondary)
+                            .foregroundStyle(ModernTheme.secondary)
                             .multilineTextAlignment(.trailing)
                     }
                 }
@@ -249,13 +249,13 @@ struct TeslaTripPlannerView: View {
 
     private var whereSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            TeslaSectionTitle(text: "Where to")
-            TeslaCard(padding: 0) {
+            ModernSectionTitle(text: "Where to")
+            ModernCard(padding: 0) {
                 VStack(spacing: 0) {
                     placeRow(icon: "circle.circle", title: "From",
                              value: startPlace?.name ?? NSLocalizedString("Choose start", comment: ""),
                              dim: startPlace == nil) { searchField = .from }
-                    Divider().overlay(TeslaTheme.hairline).padding(.leading, 52)
+                    Divider().overlay(ModernTheme.hairline).padding(.leading, 52)
                     placeRow(icon: "mappin.circle.fill", title: "To",
                              value: toPlace?.name ?? NSLocalizedString("Search destination", comment: ""),
                              dim: toPlace == nil) { searchField = .to }
@@ -271,7 +271,7 @@ struct TeslaTripPlannerView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 14)
                 .background(RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(toPlace == nil || startPlace == nil ? TeslaTheme.surfaceRaised : TeslaTheme.active))
+                    .fill(toPlace == nil || startPlace == nil ? ModernTheme.surfaceRaised : ModernTheme.active))
                 .foregroundStyle(.white)
             }
             .buttonStyle(.plain)
@@ -284,17 +284,17 @@ struct TeslaTripPlannerView: View {
             HStack(spacing: 14) {
                 Image(systemName: icon)
                     .font(.system(size: 20, weight: .light))
-                    .foregroundStyle(TeslaTheme.secondary)
+                    .foregroundStyle(ModernTheme.secondary)
                     .frame(width: 24)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.caption).foregroundStyle(TeslaTheme.tertiary)
+                    Text(title).font(.caption).foregroundStyle(ModernTheme.tertiary)
                     Text(value)
                         .font(.body)
-                        .foregroundStyle(dim ? TeslaTheme.secondary : .white)
+                        .foregroundStyle(dim ? ModernTheme.secondary : .white)
                         .lineLimit(1)
                 }
                 Spacer()
-                Image(systemName: "chevron.right").foregroundStyle(TeslaTheme.tertiary)
+                Image(systemName: "chevron.right").foregroundStyle(ModernTheme.tertiary)
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 12)
@@ -305,8 +305,8 @@ struct TeslaTripPlannerView: View {
 
     private var optionsSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            TeslaSectionTitle(text: "Battery plan")
-            TeslaCard {
+            ModernSectionTitle(text: "Battery plan")
+            ModernCard {
                 VStack(alignment: .leading, spacing: 16) {
                     sliderRow(title: "Leave with", value: $startSoc, range: 5...100,
                               hint: "Defaults to the car's current charge")
@@ -325,17 +325,17 @@ struct TeslaTripPlannerView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Allow slow AC chargers").font(.subheadline)
                             Text("Only used when no CHAdeMO rapid charger is in range")
-                                .font(.caption).foregroundStyle(TeslaTheme.secondary)
+                                .font(.caption).foregroundStyle(ModernTheme.secondary)
                         }
                     }
-                    .tint(TeslaTheme.active)
+                    .tint(ModernTheme.active)
                     if !ocmKey.isEmpty {
                         Button("Change Open Charge Map key") {
                             keyDraft = ocmKey
                             ocmKey = ""
                         }
                         .font(.caption)
-                        .foregroundStyle(TeslaTheme.secondary)
+                        .foregroundStyle(ModernTheme.secondary)
                     }
                 }
             }
@@ -350,19 +350,19 @@ struct TeslaTripPlannerView: View {
                 Text("\(Int(value.wrappedValue))%")
                     .font(.subheadline.weight(.semibold).monospacedDigit())
             }
-            Slider(value: value, in: range, step: 1).tint(TeslaTheme.active)
-            Text(hint).font(.caption).foregroundStyle(TeslaTheme.secondary)
+            Slider(value: value, in: range, step: 1).tint(ModernTheme.active)
+            Text(hint).font(.caption).foregroundStyle(ModernTheme.secondary)
         }
     }
 
     private var keySection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            TeslaSectionTitle(text: "Charger data")
-            TeslaCard {
+            ModernSectionTitle(text: "Charger data")
+            ModernCard {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("To find CHAdeMO chargers along the way, paste a free Open Charge Map API key. Without it the planner still tells you when you need to charge, but not where.")
                         .font(.subheadline)
-                        .foregroundStyle(TeslaTheme.secondary)
+                        .foregroundStyle(ModernTheme.secondary)
                     Link("Get a free key at openchargemap.org (sign in → My Profile → My Apps)",
                          destination: URL(string: "https://openchargemap.org/site/develop/api")!)
                         .font(.caption)
@@ -372,7 +372,7 @@ struct TeslaTripPlannerView: View {
                             .autocorrectionDisabled()
                             .font(.body.monospaced())
                             .padding(10)
-                            .background(RoundedRectangle(cornerRadius: 10).fill(TeslaTheme.surfaceRaised))
+                            .background(RoundedRectangle(cornerRadius: 10).fill(ModernTheme.surfaceRaised))
                         Button("Save") {
                             ocmKey = keyDraft.trimmingCharacters(in: .whitespacesAndNewlines)
                             if toPlace != nil { Task { await runPlan() } }
@@ -389,19 +389,19 @@ struct TeslaTripPlannerView: View {
         let color: Color
         if !plan.reachable {
             headline = NSLocalizedString("Can't reach the destination", comment: "")
-            color = TeslaTheme.statusCritical
+            color = ModernTheme.statusCritical
         } else if plan.stops.isEmpty {
             headline = NSLocalizedString("No charging needed", comment: "")
-            color = TeslaTheme.statusGood
+            color = ModernTheme.statusGood
         } else if plan.stops.count == 1 {
             headline = NSLocalizedString("1 charging stop", comment: "")
-            color = TeslaTheme.statusWarning
+            color = ModernTheme.statusWarning
         } else {
             headline = String(format: NSLocalizedString("%d charging stops", comment: ""), plan.stops.count)
-            color = TeslaTheme.statusWarning
+            color = ModernTheme.statusWarning
         }
         let totalMinutes = Int((plan.driveMinutes + plan.chargeMinutes).rounded())
-        return TeslaCard {
+        return ModernCard {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 10) {
                     Image(systemName: plan.reachable ? (plan.stops.isEmpty ? "checkmark.circle.fill" : "bolt.circle.fill") : "xmark.octagon.fill")
@@ -409,19 +409,19 @@ struct TeslaTripPlannerView: View {
                         .foregroundStyle(color)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(headline).font(.title3.weight(.semibold))
-                        Text(summaryLine(plan)).font(.subheadline).foregroundStyle(TeslaTheme.secondary)
+                        Text(summaryLine(plan)).font(.subheadline).foregroundStyle(ModernTheme.secondary)
                     }
                 }
                 HStack(alignment: .top) {
-                    TeslaMetric(value: String(format: "%.0f %@", distanceValue(plan.totalKm), distanceUnit()), caption: "Distance")
-                    TeslaMetric(value: formatMinutes(Int(plan.driveMinutes.rounded())), caption: "Driving")
-                    TeslaMetric(value: plan.stops.isEmpty ? "–" : formatMinutes(Int(plan.chargeMinutes.rounded())), caption: "Charging")
-                    TeslaMetric(value: formatMinutes(totalMinutes), caption: "Total")
+                    ModernMetric(value: String(format: "%.0f %@", distanceValue(plan.totalKm), distanceUnit()), caption: "Distance")
+                    ModernMetric(value: formatMinutes(Int(plan.driveMinutes.rounded())), caption: "Driving")
+                    ModernMetric(value: plan.stops.isEmpty ? "–" : formatMinutes(Int(plan.chargeMinutes.rounded())), caption: "Charging")
+                    ModernMetric(value: formatMinutes(totalMinutes), caption: "Total")
                 }
                 if let note = chargerNote {
                     Label(note, systemImage: "info.circle")
                         .font(.caption)
-                        .foregroundStyle(TeslaTheme.secondary)
+                        .foregroundStyle(ModernTheme.secondary)
                 }
             }
         }
@@ -450,18 +450,18 @@ struct TeslaTripPlannerView: View {
             .filter { !stopIDs.contains($0.id) && $0.offKm <= 5 && (includeAC || $0.charger.isDC) }
             .prefix(150)
         return VStack(alignment: .leading, spacing: 10) {
-            TeslaSectionTitle(text: "Route")
+            ModernSectionTitle(text: "Route")
             Map(position: $mapPosition) {
                 MapPolyline(route.polyline)
-                    .stroke(TeslaTheme.series[0], lineWidth: 5)
+                    .stroke(ModernTheme.series[0], lineWidth: 5)
                 if let start = startPlace {
                     Marker(start.name, systemImage: "car.fill", coordinate: start.coordinate)
-                        .tint(TeslaTheme.series[0])
+                        .tint(ModernTheme.series[0])
                 }
                 ForEach(Array(others)) { c in
                     Annotation(c.charger.name, coordinate: c.charger.coordinate) {
                         Circle()
-                            .fill(c.charger.isDC ? TeslaTheme.series[2] : TeslaTheme.series[3])
+                            .fill(c.charger.isDC ? ModernTheme.series[2] : ModernTheme.series[3])
                             .frame(width: 8, height: 8)
                             .overlay(Circle().stroke(Color.black, lineWidth: 2))
                     }
@@ -473,26 +473,26 @@ struct TeslaTripPlannerView: View {
                             .font(.caption.weight(.bold))
                             .foregroundStyle(.white)
                             .frame(width: 26, height: 26)
-                            .background(Circle().fill(TeslaTheme.series[1]))
+                            .background(Circle().fill(ModernTheme.series[1]))
                             .overlay(Circle().stroke(Color.black, lineWidth: 2))
                     }
                 }
                 if let stuck = plan.stuckAtKm, let geometry, let c = geometry.coordinate(atKm: stuck) {
                     Marker("Battery at reserve", systemImage: "exclamationmark.triangle.fill", coordinate: c)
-                        .tint(TeslaTheme.statusCritical)
+                        .tint(ModernTheme.statusCritical)
                 }
                 if let to = toPlace {
                     Marker(to.name, systemImage: "flag.checkered", coordinate: to.coordinate)
-                        .tint(TeslaTheme.series[5])
+                        .tint(ModernTheme.series[5])
                 }
             }
             .mapStyle(.standard(pointsOfInterest: .excludingAll))
             .frame(height: 320)
             .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             HStack(spacing: 14) {
-                legendDot(TeslaTheme.series[1], "Planned stop")
-                legendDot(TeslaTheme.series[2], "CHAdeMO")
-                if includeAC { legendDot(TeslaTheme.series[3], "AC") }
+                legendDot(ModernTheme.series[1], "Planned stop")
+                legendDot(ModernTheme.series[2], "CHAdeMO")
+                if includeAC { legendDot(ModernTheme.series[3], "AC") }
             }
             .padding(.horizontal, 4)
         }
@@ -501,40 +501,40 @@ struct TeslaTripPlannerView: View {
     private func legendDot(_ color: Color, _ title: LocalizedStringKey) -> some View {
         HStack(spacing: 6) {
             Circle().fill(color).frame(width: 9, height: 9)
-            Text(title).font(.caption).foregroundStyle(TeslaTheme.secondary)
+            Text(title).font(.caption).foregroundStyle(ModernTheme.secondary)
         }
     }
 
     private func batterySection(_ plan: TripPlan) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            TeslaSectionTitle(text: "Battery along the way")
-            TeslaCard {
+            ModernSectionTitle(text: "Battery along the way")
+            ModernCard {
                 VStack(alignment: .leading, spacing: 8) {
                     Chart {
                         RuleMark(y: .value("Reserve", reserveSoc))
-                            .foregroundStyle(TeslaTheme.statusWarning.opacity(0.8))
+                            .foregroundStyle(ModernTheme.statusWarning.opacity(0.8))
                             .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
                         ForEach(plan.profile) { p in
                             LineMark(x: .value("Distance", distanceValue(p.km)),
                                      y: .value("Battery", p.soc))
-                                .foregroundStyle(TeslaTheme.series[0])
+                                .foregroundStyle(ModernTheme.series[0])
                                 .lineStyle(StrokeStyle(lineWidth: 2))
                         }
                         ForEach(plan.stops) { s in
                             PointMark(x: .value("Distance", distanceValue(s.site.alongKm)),
                                       y: .value("Battery", s.arriveSoc))
-                                .foregroundStyle(TeslaTheme.series[1])
+                                .foregroundStyle(ModernTheme.series[1])
                                 .symbolSize(70)
                                 .annotation(position: .bottom, spacing: 4) {
                                     Text("\(s.number)")
                                         .font(.caption2.weight(.bold))
-                                        .foregroundStyle(TeslaTheme.secondary)
+                                        .foregroundStyle(ModernTheme.secondary)
                                 }
                         }
                         if let stuck = plan.stuckAtKm {
                             PointMark(x: .value("Distance", distanceValue(stuck)),
                                       y: .value("Battery", reserveSoc))
-                                .foregroundStyle(TeslaTheme.statusCritical)
+                                .foregroundStyle(ModernTheme.statusCritical)
                                 .symbol(.cross)
                                 .symbolSize(90)
                         }
@@ -542,18 +542,18 @@ struct TeslaTripPlannerView: View {
                     .chartYScale(domain: 0...100)
                     .chartYAxis {
                         AxisMarks(values: [0.0, 25.0, 50.0, 75.0, 100.0]) { v in
-                            AxisGridLine().foregroundStyle(TeslaTheme.hairline)
+                            AxisGridLine().foregroundStyle(ModernTheme.hairline)
                             AxisValueLabel { Text("\(Int(v.as(Double.self) ?? 0))%") }
                         }
                     }
                     .chartXAxisLabel(distanceUnit())
                     .frame(height: 200)
                     HStack(spacing: 14) {
-                        legendDot(TeslaTheme.series[0], "Battery")
-                        legendDot(TeslaTheme.series[1], "Charging stop")
+                        legendDot(ModernTheme.series[0], "Battery")
+                        legendDot(ModernTheme.series[1], "Charging stop")
                         HStack(spacing: 6) {
-                            Rectangle().fill(TeslaTheme.statusWarning).frame(width: 12, height: 1.5)
-                            Text("Your reserve").font(.caption).foregroundStyle(TeslaTheme.secondary)
+                            Rectangle().fill(ModernTheme.statusWarning).frame(width: 12, height: 1.5)
+                            Text("Your reserve").font(.caption).foregroundStyle(ModernTheme.secondary)
                         }
                     }
                 }
@@ -566,7 +566,7 @@ struct TeslaTripPlannerView: View {
         var clock = plannedAt
         var rows: [AnyView] = []
 
-        rows.append(AnyView(TimelinePoint(icon: "car.fill", color: TeslaTheme.series[0],
+        rows.append(AnyView(TimelinePoint(icon: "car.fill", color: ModernTheme.series[0],
                                           title: startPlace?.name ?? "",
                                           detail: String(format: NSLocalizedString("Leave %@ with %d%%", comment: ""),
                                                          clock.formatted(date: .omitted, time: .shortened), Int(startSoc)))))
@@ -582,19 +582,19 @@ struct TeslaTripPlannerView: View {
         if let arrive = plan.arrivalSoc {
             rows.append(AnyView(TimelineLeg(km: plan.finalLegKm, minutes: plan.finalLegMinutes, usesSoc: plan.finalLegKm * socPerKm)))
             clock = clock.addingTimeInterval(plan.finalLegMinutes * 60)
-            rows.append(AnyView(TimelinePoint(icon: "flag.checkered", color: TeslaTheme.series[5],
+            rows.append(AnyView(TimelinePoint(icon: "flag.checkered", color: ModernTheme.series[5],
                                               title: toPlace?.name ?? "",
                                               detail: String(format: NSLocalizedString("Arrive around %@ with %d%%", comment: ""),
                                                              clock.formatted(date: .omitted, time: .shortened), Int(arrive.rounded())))))
         } else if let stuck = plan.stuckAtKm {
-            rows.append(AnyView(TimelinePoint(icon: "exclamationmark.triangle.fill", color: TeslaTheme.statusCritical,
+            rows.append(AnyView(TimelinePoint(icon: "exclamationmark.triangle.fill", color: ModernTheme.statusCritical,
                                               title: NSLocalizedString("Battery reaches your reserve", comment: ""),
                                               detail: String(format: NSLocalizedString("After about %.0f %@ – a charge is needed before this point", comment: ""),
                                                              distanceValue(stuck), distanceUnit()))))
         }
 
         return VStack(alignment: .leading, spacing: 10) {
-            TeslaSectionTitle(text: "Step by step")
+            ModernSectionTitle(text: "Step by step")
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(rows.indices, id: \.self) { i in rows[i] }
             }
@@ -603,14 +603,14 @@ struct TeslaTripPlannerView: View {
 
     private func sendSection(_ plan: TripPlan) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            TeslaSectionTitle(text: "Send to car")
-            TeslaCard {
+            ModernSectionTitle(text: "Send to car")
+            ModernCard {
                 VStack(alignment: .leading, spacing: 12) {
                     (plan.stops.isEmpty
                      ? Text("Send the destination to the car's navigation through OpenCARWINGS.")
                      : Text("Send the trip to the car's navigation through OpenCARWINGS, with the charging stops as waypoints."))
                         .font(.subheadline)
-                        .foregroundStyle(TeslaTheme.secondary)
+                        .foregroundStyle(ModernTheme.secondary)
                     if !plan.stops.isEmpty {
                         sendButton(icon: "point.topleft.down.to.point.bottomright.curvepath", title: "Send route plan with stops") {
                             confirmRoutePlan = true
@@ -626,21 +626,21 @@ struct TeslaTripPlannerView: View {
                     }
                     Text("The navigation unit must be connected to OpenCARWINGS (see the Navi setup guide). The car downloads them the next time it connects.")
                         .font(.caption)
-                        .foregroundStyle(TeslaTheme.tertiary)
+                        .foregroundStyle(ModernTheme.tertiary)
                 }
             }
         }
     }
 
-    // abrp deep links are free as long as the link text names abrp; there is no charge level parameter
+    // Abrp deep links are free as long as the link text names abrp; there is no charge level parameter
     private var abrpSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            TeslaSectionTitle(text: "A Better Routeplanner")
-            TeslaCard {
+            ModernSectionTitle(text: "A Better Routeplanner")
+            ModernCard {
                 VStack(alignment: .leading, spacing: 12) {
                     Text("Compare the trip in ABRP. It plans with the car saved in your ABRP account.")
                         .font(.subheadline)
-                        .foregroundStyle(TeslaTheme.secondary)
+                        .foregroundStyle(ModernTheme.secondary)
                     if let url = abrpTripURL {
                         linkButton(icon: "arrow.up.right.square", title: "Open the trip in ABRP") { openURL(url) }
                     }
@@ -649,7 +649,7 @@ struct TeslaTripPlannerView: View {
                     }
                     Text("Connecting sends the battery level and position to ABRP, so its plans start from the real charge, and a LEAF ZE1 with the navigation online can show ABRP's charging stops on the car's screen. Copy your car's live data token in ABRP, then paste it as ABRP Token on the car's page in OpenCARWINGS.")
                         .font(.caption)
-                        .foregroundStyle(TeslaTheme.tertiary)
+                        .foregroundStyle(ModernTheme.tertiary)
                 }
             }
         }
@@ -665,7 +665,7 @@ struct TeslaTripPlannerView: View {
         return components?.url
     }
 
-    // the abrp token can only be set in the web portal, not through the api
+    // The abrp token can only be set in the web portal, not through the api
     private var portalCarURL: URL? {
         guard let vin = car?.vin, !vin.isEmpty else { return nil }
         let base = serverUrl.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
@@ -681,7 +681,7 @@ struct TeslaTripPlannerView: View {
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 12)
-            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(TeslaTheme.surfaceRaised))
+            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(ModernTheme.surfaceRaised))
             .foregroundStyle(.white)
         }
         .buttonStyle(.plain)
@@ -696,7 +696,7 @@ struct TeslaTripPlannerView: View {
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 12)
-            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(TeslaTheme.surfaceRaised))
+            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(ModernTheme.surfaceRaised))
             .foregroundStyle(.white)
         }
         .buttonStyle(.plain)
@@ -800,7 +800,7 @@ struct TeslaTripPlannerView: View {
             }
         }
 
-        // server replaces the whole list (max 5)
+        // Server replaces the whole list (max 5)
         let existing = (car?.routePlans ?? [])
             .sorted { ($0.createdAt ?? .distantPast) < ($1.createdAt ?? .distantPast) }
             .suffix(4)
@@ -873,7 +873,7 @@ private struct TimelinePoint: View {
                 .background(Circle().fill(color))
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.body.weight(.medium)).lineLimit(2)
-                Text(detail).font(.subheadline).foregroundStyle(TeslaTheme.secondary)
+                Text(detail).font(.subheadline).foregroundStyle(ModernTheme.secondary)
             }
             Spacer(minLength: 0)
         }
@@ -889,13 +889,13 @@ private struct TimelineLeg: View {
     var body: some View {
         HStack(spacing: 14) {
             Rectangle()
-                .fill(TeslaTheme.tertiary)
+                .fill(ModernTheme.tertiary)
                 .frame(width: 2, height: 34)
                 .frame(width: 30)
             Text(String(format: NSLocalizedString("Drive %.0f %@ · %@ · uses about %d%%", comment: ""),
                         distanceValue(km), distanceUnit(), formatMinutes(Int(minutes.rounded())), Int(usesSoc.rounded())))
                 .font(.caption)
-                .foregroundStyle(TeslaTheme.tertiary)
+                .foregroundStyle(ModernTheme.tertiary)
             Spacer()
         }
     }
@@ -914,21 +914,21 @@ private struct StopCard: View {
                 .font(.system(size: 14, weight: .bold))
                 .foregroundStyle(.white)
                 .frame(width: 30, height: 30)
-                .background(Circle().fill(TeslaTheme.series[1]))
+                .background(Circle().fill(ModernTheme.series[1]))
             VStack(alignment: .leading, spacing: 10) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(c.name).font(.body.weight(.semibold)).lineLimit(2)
                     let sub = [c.operatorName, c.address].compactMap { $0 }.joined(separator: " · ")
                     if !sub.isEmpty {
-                        Text(sub).font(.caption).foregroundStyle(TeslaTheme.secondary).lineLimit(2)
+                        Text(sub).font(.caption).foregroundStyle(ModernTheme.secondary).lineLimit(2)
                     }
                 }
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text("\(Int(stop.arriveSoc.rounded()))%")
-                        .foregroundStyle(TeslaTheme.statusWarning)
-                    Image(systemName: "arrow.right").font(.caption).foregroundStyle(TeslaTheme.tertiary)
+                        .foregroundStyle(ModernTheme.statusWarning)
+                    Image(systemName: "arrow.right").font(.caption).foregroundStyle(ModernTheme.tertiary)
                     Text("\(Int(stop.departSoc.rounded()))%")
-                        .foregroundStyle(TeslaTheme.statusGood)
+                        .foregroundStyle(ModernTheme.statusGood)
                     Spacer()
                     Text(formatMinutes(max(1, Int(stop.minutes.rounded()))))
                 }
@@ -950,7 +950,7 @@ private struct StopCard: View {
                     }
                 }
                 .font(.caption)
-                .foregroundStyle(TeslaTheme.secondary)
+                .foregroundStyle(ModernTheme.secondary)
 
                 HStack(spacing: 10) {
                     Button {
@@ -969,7 +969,7 @@ private struct StopCard: View {
                 .tint(.white)
             }
             .padding(14)
-            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(TeslaTheme.surface))
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(ModernTheme.surface))
         }
         .padding(.vertical, 6)
     }

@@ -147,7 +147,7 @@ struct LegendRow: View {
             RoundedRectangle(cornerRadius: 2).fill(color).frame(width: 10, height: 10)
             Text(title).font(.subheadline)
             Spacer(minLength: 8)
-            Text(value).font(.subheadline.monospacedDigit()).foregroundStyle(TeslaTheme.secondary)
+            Text(value).font(.subheadline.monospacedDigit()).foregroundStyle(ModernTheme.secondary)
         }
     }
 }

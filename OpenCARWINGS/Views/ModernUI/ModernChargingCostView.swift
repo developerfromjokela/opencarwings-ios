@@ -1,5 +1,5 @@
 //
-//  TeslaChargingCostView.swift
+//  ModernChargingCostView.swift
 //  OpenCARWINGS
 //
 //  Created by Tenaya Masai on 23.11.2026.
@@ -10,7 +10,7 @@ import Charts
 import RestAPI
 import CoreLocation
 
-struct TeslaChargingCostView: View {
+struct ModernChargingCostView: View {
     @Binding var token: String
     @Binding var refreshToken: String
     @Binding var serverUrl: String
@@ -78,9 +78,9 @@ struct TeslaChargingCostView: View {
         }
         var color: Color {
             switch self {
-            case .home: return TeslaTheme.series[0]
-            case .publicAC: return TeslaTheme.series[1]
-            case .dc: return TeslaTheme.series[2]
+            case .home: return ModernTheme.series[0]
+            case .publicAC: return ModernTheme.series[1]
+            case .dc: return ModernTheme.series[2]
             }
         }
     }
@@ -161,14 +161,14 @@ struct TeslaChargingCostView: View {
                 if loading {
                     ProgressView().tint(.white).frame(maxWidth: .infinity).padding(.vertical, 40)
                 } else if failed {
-                    TeslaCard {
+                    ModernCard {
                         Label("Could not load charging history. Pull to try again.", systemImage: "exclamationmark.triangle")
-                            .foregroundStyle(TeslaTheme.statusSerious)
+                            .foregroundStyle(ModernTheme.statusSerious)
                     }
                 } else if list.isEmpty {
-                    TeslaCard {
+                    ModernCard {
                         Text("No charging sessions with energy data in this period.")
-                            .foregroundStyle(TeslaTheme.secondary)
+                            .foregroundStyle(ModernTheme.secondary)
                     }
                 } else {
                     summarySection(list, totalCost: totalCost, totalKWh: totalKWh, km: km)
@@ -180,14 +180,14 @@ struct TeslaChargingCostView: View {
                 pricesSection
                 Text("Energy is worked out from the battery's GIDs, plus about 12% charging losses on AC and 7% on rapid chargers. Your own prices are stored only on this phone.")
                     .font(.caption2)
-                    .foregroundStyle(TeslaTheme.tertiary)
+                    .foregroundStyle(ModernTheme.tertiary)
                     .padding(.horizontal, 4)
             }
             .padding(.horizontal, 16)
             .padding(.top, 8)
             .padding(.bottom, 40)
         }
-        .background(TeslaTheme.background.ignoresSafeArea())
+        .background(ModernTheme.background.ignoresSafeArea())
         .navigationTitle(Text("Charging costs"))
         .navigationBarTitleDisplayMode(.inline)
         .refreshable { await load() }
@@ -200,18 +200,18 @@ struct TeslaChargingCostView: View {
         let per100: String = km > 10
             ? money(totalCost / distanceValue(km) * 100)
             : "–"
-        return TeslaCard {
+        return ModernCard {
             VStack(alignment: .leading, spacing: 14) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(money(totalCost))
                         .font(.system(size: 40, weight: .semibold, design: .rounded).monospacedDigit())
                     Text(String(format: NSLocalizedString("Spent on %d charging sessions", comment: ""), list.count))
-                        .font(.subheadline).foregroundStyle(TeslaTheme.secondary)
+                        .font(.subheadline).foregroundStyle(ModernTheme.secondary)
                 }
                 HStack(alignment: .top) {
-                    TeslaMetric(value: String(format: "%.0f kWh", totalKWh), caption: "From the grid")
-                    TeslaMetric(value: totalKWh > 0 ? money(totalCost / totalKWh) : "–", caption: "Average per kWh")
-                    TeslaMetric(value: per100, caption: usingMile() ? "Per 100 mi" : "Per 100 km")
+                    ModernMetric(value: String(format: "%.0f kWh", totalKWh), caption: "From the grid")
+                    ModernMetric(value: totalKWh > 0 ? money(totalCost / totalKWh) : "–", caption: "Average per kWh")
+                    ModernMetric(value: per100, caption: usingMile() ? "Per 100 mi" : "Per 100 km")
                 }
             }
         }
@@ -222,11 +222,11 @@ struct TeslaChargingCostView: View {
         let saved = petrolCost - totalCost
         return Group {
             if km > 10 {
-                TeslaCard {
+                ModernCard {
                     HStack(spacing: 14) {
                         Image(systemName: "fuelpump")
                             .font(.system(size: 24, weight: .light))
-                            .foregroundStyle(saved >= 0 ? TeslaTheme.statusGood : TeslaTheme.statusSerious)
+                            .foregroundStyle(saved >= 0 ? ModernTheme.statusGood : ModernTheme.statusSerious)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(saved >= 0
                                  ? String(format: NSLocalizedString("You saved about %@", comment: ""), money(saved))
@@ -235,7 +235,7 @@ struct TeslaChargingCostView: View {
                             Text(String(format: NSLocalizedString("vs. %@ in petrol for %.0f %@ at %.1f l/100 km", comment: ""),
                                         money(petrolCost), distanceValue(km), distanceUnit(), petrolUse))
                                 .font(.caption)
-                                .foregroundStyle(TeslaTheme.secondary)
+                                .foregroundStyle(ModernTheme.secondary)
                         }
                     }
                 }
@@ -271,8 +271,8 @@ struct TeslaChargingCostView: View {
         let kinds = Kind.allCases.filter { k in list.contains { $0.kind == k } }
 
         return VStack(alignment: .leading, spacing: 10) {
-            TeslaSectionTitle(text: period == .days30 ? "Cost per week" : "Cost per month")
-            TeslaCard {
+            ModernSectionTitle(text: period == .days30 ? "Cost per week" : "Cost per month")
+            ModernCard {
                 VStack(alignment: .leading, spacing: 10) {
                     Chart(buckets) { b in
                         BarMark(x: .value("Period", b.start, unit: period.bucket),
@@ -284,7 +284,7 @@ struct TeslaChargingCostView: View {
                     .chartLegend(.hidden)
                     .chartYAxis {
                         AxisMarks { v in
-                            AxisGridLine().foregroundStyle(TeslaTheme.hairline)
+                            AxisGridLine().foregroundStyle(ModernTheme.hairline)
                             AxisValueLabel { Text(money(v.as(Double.self) ?? 0)) }
                         }
                     }
@@ -293,7 +293,7 @@ struct TeslaChargingCostView: View {
                         ForEach(kinds, id: \.self) { k in
                             HStack(spacing: 6) {
                                 RoundedRectangle(cornerRadius: 2).fill(k.color).frame(width: 10, height: 10)
-                                Text(k.label).font(.caption).foregroundStyle(TeslaTheme.secondary)
+                                Text(k.label).font(.caption).foregroundStyle(ModernTheme.secondary)
                             }
                         }
                     }
@@ -309,8 +309,8 @@ struct TeslaChargingCostView: View {
             return KindRow(kind: k, cost: part.reduce(0) { $0 + $1.cost }, kwh: part.reduce(0) { $0 + $1.gridKWh }, count: part.count)
         }
         return VStack(alignment: .leading, spacing: 10) {
-            TeslaSectionTitle(text: "Where you charge")
-            TeslaCard {
+            ModernSectionTitle(text: "Where you charge")
+            ModernCard {
                 VStack(alignment: .leading, spacing: 12) {
                     ShareBar(parts: rows.map { ShareBar.Part(id: $0.kind.rawValue, value: $0.cost, color: $0.kind.color) })
                     ForEach(rows) { r in
@@ -320,23 +320,23 @@ struct TeslaChargingCostView: View {
                                 Text(r.kind.label).font(.subheadline)
                                 Text(String(format: NSLocalizedString("%d sessions · %.0f kWh · %@/kWh", comment: ""),
                                             r.count, r.kwh, money(price(r.kind))))
-                                    .font(.caption).foregroundStyle(TeslaTheme.secondary)
+                                    .font(.caption).foregroundStyle(ModernTheme.secondary)
                             }
                             Spacer()
                             VStack(alignment: .trailing, spacing: 1) {
                                 Text(money(r.cost)).font(.subheadline.monospacedDigit())
                                 Text("\(Int((r.cost / max(totalCost, 0.01) * 100).rounded()))%")
-                                    .font(.caption.monospacedDigit()).foregroundStyle(TeslaTheme.secondary)
+                                    .font(.caption.monospacedDigit()).foregroundStyle(ModernTheme.secondary)
                             }
                         }
                     }
                     if sub.cost > 0 {
                         HStack(spacing: 8) {
-                            RoundedRectangle(cornerRadius: 2).fill(TeslaTheme.series[3]).frame(width: 10, height: 10)
+                            RoundedRectangle(cornerRadius: 2).fill(ModernTheme.series[3]).frame(width: 10, height: 10)
                             VStack(alignment: .leading, spacing: 1) {
                                 Text("Elaway subscription").font(.subheadline)
                                 Text(String(format: NSLocalizedString("%d month(s) × %@", comment: ""), sub.months, money(subscription)))
-                                    .font(.caption).foregroundStyle(TeslaTheme.secondary)
+                                    .font(.caption).foregroundStyle(ModernTheme.secondary)
                             }
                             Spacer()
                             Text(money(sub.cost)).font(.subheadline.monospacedDigit())
@@ -344,7 +344,7 @@ struct TeslaChargingCostView: View {
                     }
                     if !hasHome {
                         Text("Set your home location under Prices to tell home charging apart from public AC.")
-                            .font(.caption).foregroundStyle(TeslaTheme.tertiary)
+                            .font(.caption).foregroundStyle(ModernTheme.tertiary)
                     }
                 }
             }
@@ -355,8 +355,8 @@ struct TeslaChargingCostView: View {
         let sorted = list.sorted { $0.date > $1.date }
         let shown = showAll ? sorted : Array(sorted.prefix(15))
         return VStack(alignment: .leading, spacing: 10) {
-            TeslaSectionTitle(text: "Sessions")
-            TeslaCard(padding: 0) {
+            ModernSectionTitle(text: "Sessions")
+            ModernCard(padding: 0) {
                 VStack(spacing: 0) {
                     HStack {
                         Text("Date").frame(maxWidth: .infinity, alignment: .leading)
@@ -365,11 +365,11 @@ struct TeslaChargingCostView: View {
                         Text("Cost").frame(width: 80, alignment: .trailing)
                     }
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(TeslaTheme.tertiary)
+                    .foregroundStyle(ModernTheme.tertiary)
                     .padding(.horizontal, 14)
                     .padding(.vertical, 10)
                     ForEach(shown) { s in
-                        Divider().overlay(TeslaTheme.hairline)
+                        Divider().overlay(ModernTheme.hairline)
                         HStack {
                             Text(s.date.formatted(date: .abbreviated, time: .shortened))
                                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -387,7 +387,7 @@ struct TeslaChargingCostView: View {
                         .padding(.vertical, 9)
                     }
                     if sorted.count > 15 {
-                        Divider().overlay(TeslaTheme.hairline)
+                        Divider().overlay(ModernTheme.hairline)
                         Button(showAll
                                ? NSLocalizedString("Show fewer", comment: "")
                                : String(format: NSLocalizedString("Show all %d sessions", comment: ""), sorted.count)) {
@@ -403,16 +403,16 @@ struct TeslaChargingCostView: View {
 
     private var pricesSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            TeslaSectionTitle(text: "Prices")
-            TeslaCard {
+            ModernSectionTitle(text: "Prices")
+            ModernCard {
                 VStack(alignment: .leading, spacing: 12) {
                     homePricing
-                    Divider().overlay(TeslaTheme.hairline)
+                    Divider().overlay(ModernTheme.hairline)
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Home charger").font(.subheadline)
                             Text("For the finish time until the app has measured how fast the car charges")
-                                .font(.caption).foregroundStyle(TeslaTheme.secondary)
+                                .font(.caption).foregroundStyle(ModernTheme.secondary)
                         }
                         Spacer()
                         Picker("Home charger", selection: $homeCharger) {
@@ -421,18 +421,18 @@ struct TeslaChargingCostView: View {
                         .pickerStyle(.menu)
                         .tint(.white)
                     }
-                    Divider().overlay(TeslaTheme.hairline)
+                    Divider().overlay(ModernTheme.hairline)
                     priceField("Public AC, per kWh", value: $publicACPrice)
                     priceField("Rapid CHAdeMO, per kWh", value: $dcPrice)
-                    Divider().overlay(TeslaTheme.hairline)
+                    Divider().overlay(ModernTheme.hairline)
                     priceField("Petrol, per litre", value: $petrolPrice)
                     priceField("Petrol car use, l/100 km", value: $petrolUse, isMoney: false)
-                    Divider().overlay(TeslaTheme.hairline)
+                    Divider().overlay(ModernTheme.hairline)
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Home location").font(.subheadline)
                             (hasHome ? Text("Set – AC charging within 300 m counts as home") : Text("Not set – all AC charging counts as home"))
-                                .font(.caption).foregroundStyle(TeslaTheme.secondary)
+                                .font(.caption).foregroundStyle(ModernTheme.secondary)
                         }
                         Spacer()
                         Button(hasHome ? NSLocalizedString("Update", comment: "") : NSLocalizedString("Use car's location", comment: "")) {
@@ -467,10 +467,10 @@ struct TeslaChargingCostView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Add grid rent and taxes").font(.subheadline)
                         Text("Turn on only if your Elaway price doesn't already include them")
-                            .font(.caption).foregroundStyle(TeslaTheme.secondary)
+                            .font(.caption).foregroundStyle(ModernTheme.secondary)
                     }
                 }
-                .tint(TeslaTheme.active)
+                .tint(ModernTheme.active)
                 if addGrid {
                     priceField("Grid rent (energiledd), per kWh", value: $gridEnergy)
                     priceField("Elavgift + Enova incl. VAT, per kWh", value: $taxes)
@@ -484,7 +484,7 @@ struct TeslaChargingCostView: View {
                 }
                 Text("Norgespris is 40 øre/kWh + 25% VAT (50 øre) in 2026; without VAT in Nord-Norge. Your housing association sets the Elaway markup – it's shown in the Elaway app and on your invoice.")
                     .font(.caption)
-                    .foregroundStyle(TeslaTheme.secondary)
+                    .foregroundStyle(ModernTheme.secondary)
             }
         }
     }
@@ -500,9 +500,9 @@ struct TeslaChargingCostView: View {
                 .frame(width: 80)
                 .padding(.vertical, 6)
                 .padding(.horizontal, 8)
-                .background(RoundedRectangle(cornerRadius: 8).fill(TeslaTheme.surfaceRaised))
+                .background(RoundedRectangle(cornerRadius: 8).fill(ModernTheme.surfaceRaised))
             if isMoney {
-                Text(currency).font(.caption).foregroundStyle(TeslaTheme.secondary).frame(width: 36, alignment: .leading)
+                Text(currency).font(.caption).foregroundStyle(ModernTheme.secondary).frame(width: 36, alignment: .leading)
             } else {
                 Spacer().frame(width: 36)
             }

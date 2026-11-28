@@ -12,14 +12,14 @@ import Get
 
 struct DotPoint {
     let coordinate: CLLocationCoordinate2D
-    // nil before the gps has a fix, the server then stamps the row with the upload time
+    // Nil before the gps has a fix, the server then stamps the row with the upload time
     let time: Date?
 }
 
 enum DotRoute {
     private static var cache: (vin: String, fetched: Date, files: [DOTFiles], complete: Bool)?
 
-    // gps trace for a trip, from the dot files the car uploads every few minutes while driving
+    // GPS trace for a trip, from the dot files the car uploads every few minutes while driving
     @MainActor
     static func points(_ session: SessionBindings, vin: String, from start: Date, to end: Date) async throws -> [DotPoint] {
         let files = try await list(session, vin: vin, since: start.addingTimeInterval(-3600))
@@ -41,7 +41,7 @@ enum DotRoute {
                 return t >= start.addingTimeInterval(-60) && t <= end.addingTimeInterval(60)
             }
             guard !inTrip.isEmpty else { continue }
-            // rows keep the order the car recorded them in, untimed ones lead into the first fix
+            // Rows keep the order the car recorded them in, untimed ones lead into the first fix
             out += rows.filter { p in
                 guard let t = p.time else { return true }
                 return t >= start.addingTimeInterval(-60) && t <= end.addingTimeInterval(60)
@@ -67,7 +67,7 @@ enum DotRoute {
         let pages = (first.count + pageSize - 1) / pageSize
 
         if ascending && pages > 1 {
-            // oldest first, so walk back from the last page
+            // Oldest first, so walk back from the last page
             files = []
             var page = pages
             while page >= 1 && page > pages - 5 {
@@ -120,7 +120,7 @@ enum DotRoute {
                 return row[i]
             }
             guard let c = coordinate(value(gpsCol)) ?? coordinate(value(naviCol)) else { continue }
-            // gps time_raw is all zeros until the receiver has a fix
+            // GPS time_raw is all zeros until the receiver has a fix
             let time = value(rawTimeCol).flatMap { timeFormat.date(from: $0) }
             out.append(DotPoint(coordinate: c, time: time))
         }

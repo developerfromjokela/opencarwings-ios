@@ -14,7 +14,7 @@ enum BackgroundRefresh {
     static let identifier = "no.policarpo.opencarwings.refresh"
     private static let seenKey = "bg_last_alert_id"
 
-    // must run before the app has finished launching
+    // Must run before the app has finished launching
     static func register() {
         BGTaskScheduler.shared.register(forTaskWithIdentifier: identifier, using: nil) { task in
             schedule()
@@ -52,7 +52,7 @@ enum BackgroundRefresh {
     @MainActor
     private static func notifyNew(_ alerts: [AlertHistoryFull]) {
         let seen = UserDefaults.standard.integer(forKey: seenKey)
-        // the first run only takes note of what is there, so old alerts don't all pop up at once
+        // The first run only takes note of what is there, so old alerts don't all pop up at once
         if seen > 0 {
             for alert in alerts.filter({ ($0.id ?? 0) > seen }).sorted(by: { ($0.id ?? 0) < ($1.id ?? 0) }).suffix(3) {
                 CommandNotifier.shared.post(alert)
@@ -61,7 +61,7 @@ enum BackgroundRefresh {
         markSeen(alerts)
     }
 
-    // alerts the user has already seen in the app
+    // Alerts the user has already seen in the app
     static func markSeen(_ alerts: [AlertHistoryFull]) {
         let newest = alerts.compactMap(\.id).max() ?? 0
         if newest > UserDefaults.standard.integer(forKey: seenKey) {

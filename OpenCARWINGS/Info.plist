@@ -19,6 +19,8 @@
 	</dict>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>To reach an OpenCARWINGS server on your home network.</string>
+	<key>DefaultUIStyle</key>
+	<string>modern</string>
 	<key>NoticeServiceURL</key>
 	<string>https://notices.policarpo.no</string>
 	<key>StatusPageURL</key>

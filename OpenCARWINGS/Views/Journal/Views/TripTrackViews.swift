@@ -35,7 +35,7 @@ final class TripTrackModel: ObservableObject {
 
     var coordinates: [CLLocationCoordinate2D] { samples.compactMap(\.coordinate) }
     var dotCoordinates: [CLLocationCoordinate2D] { dotPoints.map(\.coordinate) }
-    // the dot trace has a point every few seconds, the energy records only every few hundred metres
+    // The dot trace has a point every few seconds, the energy records only every few hundred metres
     var usesDotRoute: Bool { dotPoints.count >= 2 && dotPoints.count > coordinates.count }
     var routeCoordinates: [CLLocationCoordinate2D] { usesDotRoute ? dotCoordinates : coordinates }
     var hasRoute: Bool { routeCoordinates.count >= 2 }
@@ -63,7 +63,7 @@ final class TripTrackModel: ObservableObject {
         isLoading = false
     }
 
-    // some firmwares send running counters instead of per-record values
+    // Some firmwares send running counters instead of per-record values
     private static func perStep(_ raw: [Double]) -> [Double] {
         guard raw.count >= 4 else { return raw }
         let increasing = zip(raw, raw.dropFirst()).allSatisfy { $1 >= $0 }
@@ -133,9 +133,9 @@ struct TripRouteTab: View {
 
     private func color(_ i: Intensity) -> Color {
         switch i {
-        case .regen: return TeslaTheme.series[2]
-        case .normal: return TeslaTheme.series[0]
-        case .high: return TeslaTheme.series[1]
+        case .regen: return ModernTheme.series[2]
+        case .normal: return ModernTheme.series[0]
+        case .high: return ModernTheme.series[1]
         }
     }
 
@@ -177,7 +177,7 @@ struct TripRouteTab: View {
                 Map(initialPosition: .automatic) {
                     if track.usesDotRoute {
                         MapPolyline(coordinates: track.dotCoordinates)
-                            .stroke(TeslaTheme.series[0], style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
+                            .stroke(ModernTheme.series[0], style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
                     } else {
                         ForEach(segments) { seg in
                             MapPolyline(coordinates: seg.coordinates)
@@ -338,7 +338,7 @@ struct TripProfileSection: View {
                     .foregroundStyle(by: .value("Type", p.kind))
                     .lineStyle(StrokeStyle(lineWidth: 2))
             }
-            .chartForegroundStyleScale(domain: [usedLabel, regenLabel], range: [TeslaTheme.series[0], TeslaTheme.series[2]])
+            .chartForegroundStyleScale(domain: [usedLabel, regenLabel], range: [ModernTheme.series[0], ModernTheme.series[2]])
             .chartLegend(position: .top, alignment: .leading)
             .chartXAxisLabel(xLabel, alignment: .trailing)
             .chartYAxisLabel("kWh", position: .leading)
@@ -351,16 +351,16 @@ struct TripProfileSection: View {
             VStack(alignment: .leading, spacing: 8) {
                 Chart(track.samples) { s in
                     BarMark(x: .value(xLabel, xValue(s)), y: .value("Wh", s.usedWh))
-                        .foregroundStyle(TeslaTheme.series[0])
+                        .foregroundStyle(ModernTheme.series[0])
                     BarMark(x: .value(xLabel, xValue(s)), y: .value("Wh", -s.regenWh))
-                        .foregroundStyle(TeslaTheme.series[2])
+                        .foregroundStyle(ModernTheme.series[2])
                 }
                 .chartXAxisLabel(xLabel, alignment: .trailing)
                 .chartYAxisLabel("Wh", position: .leading)
                 .frame(height: 170)
                 HStack(spacing: 16) {
-                    legendDot(TeslaTheme.series[0], "Used (up)")
-                    legendDot(TeslaTheme.series[2], "Regenerated (down)")
+                    legendDot(ModernTheme.series[0], "Used (up)")
+                    legendDot(ModernTheme.series[2], "Regenerated (down)")
                 }
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -379,10 +379,10 @@ struct TripProfileSection: View {
         Card("Speed (from GPS)") {
             Chart(speedSamples) { s in
                 AreaMark(x: .value(xLabel, xValue(s)), y: .value("Speed", speedValue(s.speedKmh ?? 0)))
-                    .foregroundStyle(TeslaTheme.series[0].opacity(0.2))
+                    .foregroundStyle(ModernTheme.series[0].opacity(0.2))
                     .interpolationMethod(.monotone)
                 LineMark(x: .value(xLabel, xValue(s)), y: .value("Speed", speedValue(s.speedKmh ?? 0)))
-                    .foregroundStyle(TeslaTheme.series[0])
+                    .foregroundStyle(ModernTheme.series[0])
                     .lineStyle(StrokeStyle(lineWidth: 2))
                     .interpolationMethod(.monotone)
             }

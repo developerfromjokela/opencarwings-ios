@@ -324,7 +324,7 @@ struct TripPlan {
 }
 
 enum TripPlanner {
-    // rough LEAF CHAdeMO curve, kW at the pack
+    // Rough LEAF CHAdeMO curve, kW at the pack
     static func dcCurve(_ soc: Double) -> Double {
         switch soc {
         case ..<50: return 44

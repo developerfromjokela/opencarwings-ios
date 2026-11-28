@@ -21,7 +21,7 @@ final class CommandNotifier {
         let sent: Date
     }
 
-    // kept on disk, so a background refresh can still report a command after iOS closed the app
+    // Kept on disk, so a background refresh can still report a command after iOS closed the app
     private static let pendingKey = "pending_commands"
     private var pending: [String: Pending] = {
         guard let data = UserDefaults.standard.data(forKey: CommandNotifier.pendingKey) else { return [:] }
@@ -35,7 +35,7 @@ final class CommandNotifier {
 
     func sent(_ type: Int, vin: String) {
         pending[vin] = Pending(type: type, sent: Date())
-        // keeps the web socket alive for a little while if the user leaves the app right away
+        // Keeps the web socket alive for a little while if the user leaves the app right away
         if backgroundTask == .invalid {
             backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "command-result") {
                 // iOS calls this on the main thread when the time is up
@@ -51,7 +51,7 @@ final class CommandNotifier {
             return
         }
         guard car.isCommandRequested != true else { return }
-        // another command (a timer, another phone) has replaced ours
+        // Another command (a timer, another phone) has replaced ours
         if let type = car.commandType, type != p.type {
             finish(car.vin)
             return
@@ -71,7 +71,7 @@ final class CommandNotifier {
         endBackgroundTask()
     }
 
-    // server alerts (charging done, cable reminder…) that arrive while the app is in the background
+    // Server alerts (charging done, cable reminder…) that arrive while the app is in the background
     func alertInBackground(_ alert: AlertHistoryFull) {
         guard UIApplication.shared.applicationState != .active else { return }
         post(alert)

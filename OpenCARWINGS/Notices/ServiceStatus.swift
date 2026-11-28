@@ -7,7 +7,7 @@
 
 import Foundation
 
-// live state of the public uptime kuma status page set in StatusPageURL
+// Live state of the public uptime kuma status page set in StatusPageURL
 @MainActor
 final class ServiceStatus: ObservableObject {
     struct Service: Identifiable, Equatable {
@@ -31,7 +31,7 @@ final class ServiceStatus: ObservableObject {
         struct Incident: Decodable { let title: String?; let pin: Bool?; let active: Bool? }
         struct Group: Decodable { let monitorList: [Monitor] }
         struct Monitor: Decodable { let id: Int; let name: String }
-        // kuma 2 sends a list of incidents, older versions a single pinned one
+        // Kuma 2 sends a list of incidents, older versions a single pinned one
         let incident: Incident?
         let incidents: [Incident]?
         let publicGroupList: [Group]
@@ -42,7 +42,7 @@ final class ServiceStatus: ObservableObject {
         let heartbeatList: [String: [Beat]]
     }
 
-    // kuma names the services in norwegian
+    // Kuma names the services in norwegian
     private static let english = [
         "appen og nettportalen": "App and web portal",
         "navigasjonsenheten": "Navigation unit",

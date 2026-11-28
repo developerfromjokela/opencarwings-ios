@@ -20,7 +20,7 @@ struct ChargingActivityAttributes: ActivityAttributes {
         var finished: Bool
         var costSoFar: Double?
         var costTotal: Double?
-        // power at the wall measured from the energy going into the pack, nil until there's enough to go on
+        // Power at the wall measured from the energy going into the pack, nil until there's enough to go on
         var rateKW: Double? = nil
     }
 

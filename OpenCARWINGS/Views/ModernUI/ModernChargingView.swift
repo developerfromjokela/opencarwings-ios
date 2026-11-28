@@ -1,5 +1,5 @@
 //
-//  TeslaChargingView.swift
+//  ModernChargingView.swift
 //  OpenCARWINGS
 //
 //  Created by Tenaya Masai on 23.11.2026.
@@ -9,7 +9,7 @@ import SwiftUI
 import RestAPI
 import Get
 
-struct TeslaChargingView: View {
+struct ModernChargingView: View {
     @Binding var token: String
     @Binding var refreshToken: String
     @Binding var serverUrl: String
@@ -34,7 +34,7 @@ struct TeslaChargingView: View {
             .padding(.horizontal, 16)
             .padding(.bottom, 40)
         }
-        .background(TeslaTheme.background.ignoresSafeArea())
+        .background(ModernTheme.background.ignoresSafeArea())
         .navigationTitle(Text("Charging"))
         .navigationBarTitleDisplayMode(.inline)
         .refreshable {
@@ -52,13 +52,13 @@ struct TeslaChargingView: View {
                 .font(.system(size: 54, weight: .thin, design: .rounded))
                 .monospacedDigit()
                 .contentTransition(.numericText(value: soc))
-                .foregroundStyle(soc < BatteryLevel.low && !charging ? TeslaTheme.warning : .white)
+                .foregroundStyle(soc < BatteryLevel.low && !charging ? ModernTheme.warning : .white)
             Text(statusLine)
                 .font(.subheadline)
-                .foregroundStyle(charging ? TeslaTheme.charging : TeslaTheme.secondary)
+                .foregroundStyle(charging ? ModernTheme.charging : ModernTheme.secondary)
             Text(formatDistance(Measurement(value: Double(car?.evInfo.rangeAcoff ?? 0), unit: UnitLength.kilometers)) + " " + NSLocalizedString("estimated range", comment: ""))
                 .font(.footnote)
-                .foregroundStyle(TeslaTheme.tertiary)
+                .foregroundStyle(ModernTheme.tertiary)
         }
         .padding(.top, 12)
         .padding(.horizontal, 8)
@@ -90,7 +90,7 @@ struct TeslaChargingView: View {
             GeometryReader { geo in
                 let w = geo.size.width
                 ZStack(alignment: .leading) {
-                    Capsule().fill(TeslaTheme.surface)
+                    Capsule().fill(ModernTheme.surface)
                     Capsule()
                         .fill(LinearGradient(colors: [barColor.opacity(0.7), barColor],
                                              startPoint: .leading, endPoint: .trailing))
@@ -113,7 +113,7 @@ struct TeslaChargingView: View {
                 Text("100%").frame(width: 60, alignment: .trailing)
             }
             .font(.caption2)
-            .foregroundStyle(TeslaTheme.tertiary)
+            .foregroundStyle(ModernTheme.tertiary)
         }
         .animation(.easeInOut(duration: 0.5), value: soc)
         .animation(.easeInOut(duration: 0.4), value: charging)
@@ -125,18 +125,18 @@ struct TeslaChargingView: View {
 
     private var actions: some View {
         HStack(spacing: 12) {
-            TeslaControlTile(icon: "bolt.fill", title: "Charge to 100%",
+            ModernControlTile(icon: "bolt.fill", title: "Charge to 100%",
                              subtitle: charging ? LocalizedStringKey("Charging") : nil,
                              isOn: charging, isLoading: car?.isBusy(2) == true,
-                             tint: TeslaTheme.charging) {
+                             tint: ModernTheme.charging) {
                 start(2)
             }
             .disabled(charging || car?.evInfo.isPluggedIn != true)
             if car?.supports(6) == true {
-                TeslaControlTile(icon: "bolt.badge.checkmark", title: "Charge to 80%",
+                ModernControlTile(icon: "bolt.badge.checkmark", title: "Charge to 80%",
                                  subtitle: "Kinder to the battery",
                                  isLoading: car?.isBusy(6) == true,
-                                 tint: TeslaTheme.charging) {
+                                 tint: ModernTheme.charging) {
                     start(6)
                 }
                 .disabled(charging || car?.evInfo.isPluggedIn != true)
@@ -158,20 +158,20 @@ struct TeslaChargingView: View {
 
     private var batteryHealth: some View {
         VStack(alignment: .leading, spacing: 10) {
-            TeslaSectionTitle(text: "Battery")
-            TeslaCard {
+            ModernSectionTitle(text: "Battery")
+            ModernCard {
                 VStack(spacing: 18) {
                     HStack {
-                        TeslaMetric(value: "\(car?.evInfo.soh ?? 0)%", caption: "State of health", icon: "heart")
-                        TeslaMetric(value: String(format: "%.1f kWh", car?.packKWh ?? 0), caption: "Usable capacity", icon: "battery.100")
+                        ModernMetric(value: "\(car?.evInfo.soh ?? 0)%", caption: "State of health", icon: "heart")
+                        ModernMetric(value: String(format: "%.1f kWh", car?.packKWh ?? 0), caption: "Usable capacity", icon: "battery.100")
                     }
                     HStack {
                         if car?.tcuVer != "TCU033" {
-                            TeslaMetric(value: "\(car?.evInfo.capBars ?? 0)/12", caption: "Capacity bars", icon: "chart.bar")
+                            ModernMetric(value: "\(car?.evInfo.capBars ?? 0)/12", caption: "Capacity bars", icon: "chart.bar")
                         }
-                        TeslaMetric(value: "\(car?.evInfo.chargeBars ?? 0)/12", caption: "Charge bars", icon: "battery.75")
+                        ModernMetric(value: "\(car?.evInfo.chargeBars ?? 0)/12", caption: "Charge bars", icon: "battery.75")
                         if car?.evInfo.isBattHeaterAvail == true {
-                            TeslaMetric(value: car?.evInfo.isBattHeaterStatus == true ? NSLocalizedString("On", comment: "") : NSLocalizedString("Off", comment: ""),
+                            ModernMetric(value: car?.evInfo.isBattHeaterStatus == true ? NSLocalizedString("On", comment: "") : NSLocalizedString("Off", comment: ""),
                                         caption: "Battery heater", icon: "thermometer.snowflake")
                         }
                     }
@@ -186,16 +186,16 @@ struct TeslaChargingView: View {
     private var recentSessions: some View {
         if !sessions.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
-                TeslaSectionTitle(text: "Recent sessions")
+                ModernSectionTitle(text: "Recent sessions")
                 VStack(spacing: 0) {
                     ForEach(Array(sessions.prefix(6).enumerated()), id: \.offset) { index, s in
                         sessionRow(s)
                         if index < min(sessions.count, 6) - 1 {
-                            Divider().overlay(TeslaTheme.hairline).padding(.leading, 52)
+                            Divider().overlay(ModernTheme.hairline).padding(.leading, 52)
                         }
                     }
                 }
-                .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(TeslaTheme.surface))
+                .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(ModernTheme.surface))
             }
         } else if loadedSessions {
             EmptyView()
@@ -217,19 +217,19 @@ struct TeslaChargingView: View {
                     .font(.system(size: 15, weight: .medium))
                 Text("\(s.chargingTypeLabel) · \(formatMinutes(max(0, minutes)))")
                     .font(.caption)
-                    .foregroundStyle(TeslaTheme.secondary)
+                    .foregroundStyle(ModernTheme.secondary)
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
                 if let addedKWh {
                     Text(String(format: "+%.1f kWh", addedKWh))
                         .font(.system(size: 15, weight: .medium, design: .rounded))
-                        .foregroundStyle(TeslaTheme.charging)
+                        .foregroundStyle(ModernTheme.charging)
                 }
                 if let a = s.chargeBarsStart, let b = s.chargeBarsEnd {
                     Text("\(a) → \(b) bars")
                         .font(.caption)
-                        .foregroundStyle(TeslaTheme.secondary)
+                        .foregroundStyle(ModernTheme.secondary)
                 }
             }
         }

@@ -8,7 +8,7 @@
 import Foundation
 import RestAPI
 
-// the charger the owner usually uses at home, for the finish time before a rate is measured
+// The charger the owner usually uses at home, for the finish time before a rate is measured
 enum HomeCharger: Int, CaseIterable, Identifiable {
     case auto = 0, socket = 1, wallbox16 = 2, wallbox32 = 3
 
@@ -16,7 +16,7 @@ enum HomeCharger: Int, CaseIterable, Identifiable {
 
     var id: Int { rawValue }
 
-    // power at the wall, single phase 230 V
+    // Power at the wall, single phase 230 V
     var kW: Double? {
         switch self {
         case .auto: return nil
@@ -67,11 +67,11 @@ enum ChargeRate {
         return nil
     }
 
-    // adds the car's latest reading and returns the measured power at the wall in kW, if there's enough to go on
+    // Adds the car's latest reading and returns the measured power at the wall in kW, if there's enough to go on
     static func measure(_ car: Car) -> Double? {
         guard let wh = energyWh(car), let at = car.evInfo.lastUpdated else { return nil }
         var samples = load(car.vin)
-        // a new charge, a gap, or energy going down means the old readings say nothing about this one
+        // A new charge, a gap, or energy going down means the old readings say nothing about this one
         if let last = samples.last, wh < last.wh - 80 || at.timeIntervalSince(last.t) > 3 * 3600 { samples = [] }
         if samples.last?.t != at { samples.append(Sample(t: at, wh: wh)) }
         samples = Array(samples.filter { at.timeIntervalSince($0.t) <= window * 2 }.suffix(30))

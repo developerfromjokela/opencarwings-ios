@@ -20,7 +20,7 @@ enum AppLanguage: String, CaseIterable, Identifiable {
         AppLanguage(rawValue: UserDefaults.standard.string(forKey: storageKey) ?? "") ?? .norwegian
     }
 
-    // the bundle reads AppleLanguages at launch, so this must run before any text is shown
+    // The bundle reads AppleLanguages at launch, so this must run before any text is shown
     static func apply(_ language: AppLanguage = current) {
         UserDefaults.standard.set(language.rawValue, forKey: storageKey)
         UserDefaults.standard.set([language.rawValue], forKey: "AppleLanguages")

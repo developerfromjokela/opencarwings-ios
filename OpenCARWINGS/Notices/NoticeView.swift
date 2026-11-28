@@ -49,7 +49,7 @@ struct NoticeButton: View {
                 } label: {
                     NoticeBadge(notice: notice, count: center.active.count)
                 }
-                .buttonStyle(TeslaPressStyle())
+                .buttonStyle(ModernPressStyle())
                 .accessibilityLabel(Text("Show service notice"))
                 .transition(.scale(scale: 0.6).combined(with: .opacity))
             }
@@ -81,10 +81,10 @@ private struct NoticeBadge: View {
             .foregroundStyle(tint)
             .symbolEffect(.pulse, options: .repeating, isActive: !reduceMotion && notice.level == .critical)
             .frame(width: 36, height: 36)
-            .background(Circle().fill(TeslaTheme.surfaceRaised))
+            .background(Circle().fill(ModernTheme.surfaceRaised))
             .overlay(Circle().stroke(tint.opacity(0.55), lineWidth: 1))
             .background {
-                // a ring that grows and fades out, over and over
+                // A ring that grows and fades out, over and over
                 Circle()
                     .stroke(tint, lineWidth: 2)
                     .scaleEffect(pulsing ? 1.7 : 1)
@@ -123,10 +123,10 @@ private struct NoticeBadge: View {
 extension ServiceNotice.Severity {
     var tint: Color {
         switch self {
-        case .low: return TeslaTheme.active
-        case .medium: return TeslaTheme.statusWarning
-        case .high: return TeslaTheme.statusSerious
-        case .critical: return TeslaTheme.statusCritical
+        case .low: return ModernTheme.active
+        case .medium: return ModernTheme.statusWarning
+        case .high: return ModernTheme.statusSerious
+        case .critical: return ModernTheme.statusCritical
         }
     }
 }
@@ -180,7 +180,7 @@ private struct NoticeCard: View {
                         windowRow("Starts", start)
                     }
                     if notice.windowStart != nil && notice.windowEnd != nil {
-                        Rectangle().fill(TeslaTheme.hairline).frame(height: 1)
+                        Rectangle().fill(ModernTheme.hairline).frame(height: 1)
                     }
                     if let end = notice.windowEnd {
                         windowRow("Ends", end)
@@ -188,7 +188,7 @@ private struct NoticeCard: View {
                 }
                 .background(
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .fill(TeslaTheme.surfaceRaised)
+                        .fill(ModernTheme.surfaceRaised)
                 )
             }
 
@@ -205,21 +205,21 @@ private struct NoticeCard: View {
                     .padding(.vertical, 15)
                     .background(
                         RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .fill(TeslaTheme.active)
+                            .fill(ModernTheme.active)
                     )
                     .foregroundStyle(.white)
             }
-            .buttonStyle(TeslaPressStyle())
+            .buttonStyle(ModernPressStyle())
         }
         .padding(22)
         .frame(maxWidth: 520)
         .background(
             RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .fill(TeslaTheme.surface)
+                .fill(ModernTheme.surface)
         )
         .overlay(
             RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .stroke(notice.level == .high || notice.level == .critical ? tint.opacity(0.7) : TeslaTheme.hairline,
+                .stroke(notice.level == .high || notice.level == .critical ? tint.opacity(0.7) : ModernTheme.hairline,
                         lineWidth: notice.level == .critical ? 2 : 1)
         )
         .accessibilityElement(children: .contain)
@@ -229,7 +229,7 @@ private struct NoticeCard: View {
     private var bodyText: some View {
         Text(notice.localizedBody)
             .font(.body)
-            .foregroundStyle(TeslaTheme.secondary)
+            .foregroundStyle(ModernTheme.secondary)
             .frame(maxWidth: .infinity, alignment: .leading)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -237,7 +237,7 @@ private struct NoticeCard: View {
     private func windowRow(_ label: LocalizedStringKey, _ date: Date) -> some View {
         HStack {
             Text(label)
-                .foregroundStyle(TeslaTheme.secondary)
+                .foregroundStyle(ModernTheme.secondary)
             Spacer()
             Text(date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute().locale(AppLanguage.current.locale)))
                 .monospacedDigit()

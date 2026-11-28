@@ -9,18 +9,18 @@ import SwiftUI
 import RestAPI
 
 
-// tyre pressures from the latest trip record, in kPa
+// Tyre pressures from the latest trip record, in kPa
 struct TripTyres {
     let kpa: [Double]
     let date: Date
 }
 
 extension CRMTrip {
-    // the trip keeps the raw tcu byte, a quarter psi per step, not psi as the api title says.
+    // The trip keeps the raw tcu byte, a quarter psi per step, not psi as the api title says.
     // 63 is what the car sends for a wheel whose sensor it has not heard (e.g. wheels without tpms)
     private var rawTyres: [Int] { [tpmsFl ?? 0, tpmsFr ?? 0, tpmsRl ?? 0, tpmsRr ?? 0] }
 
-    // per wheel, whether the sensor was heard. nil when the trip has no tyre data at all
+    // Per wheel, whether the sensor was heard. nil when the trip has no tyre data at all
     var tyreSignal: [Bool]? {
         let raw = rawTyres
         guard raw.contains(where: { $0 > 0 }) else { return nil }
@@ -82,7 +82,7 @@ private struct TirePressureTab: View {
     @Binding var car: Car?
     var tripTyres: TripTyres?
 
-    // the health report often comes without tpms values, the trip records have them
+    // The health report often comes without tpms values, the trip records have them
     private var healthTyres: [Double]? {
         guard let h = car?.vehHealth else { return nil }
         let values = [h.tpmsFl ?? 0, h.tpmsFr ?? 0, h.tpmsRl ?? 0, h.tpmsRr ?? 0]

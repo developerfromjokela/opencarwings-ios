@@ -1,5 +1,5 @@
 //
-//  TeslaServiceView.swift
+//  ModernServiceView.swift
 //  OpenCARWINGS
 //
 //  Created by Tenaya Masai on 23.11.2026.
@@ -10,7 +10,7 @@ import Charts
 import RestAPI
 import Get
 
-struct TeslaServiceView: View {
+struct ModernServiceView: View {
     @Binding var token: String
     @Binding var refreshToken: String
     @Binding var serverUrl: String
@@ -63,10 +63,10 @@ struct TeslaServiceView: View {
                                 .font(.system(size: 18, weight: .light))
                             Text("Vehicle health report")
                             Spacer()
-                            Image(systemName: "chevron.right").foregroundStyle(TeslaTheme.tertiary)
+                            Image(systemName: "chevron.right").foregroundStyle(ModernTheme.tertiary)
                         }
                         .padding(16)
-                        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(TeslaTheme.surface))
+                        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(ModernTheme.surface))
                     }
                     .buttonStyle(.plain)
                 }
@@ -75,7 +75,7 @@ struct TeslaServiceView: View {
             .padding(.top, 8)
             .padding(.bottom, 40)
         }
-        .background(TeslaTheme.background.ignoresSafeArea())
+        .background(ModernTheme.background.ignoresSafeArea())
         .navigationTitle(Text("Service"))
         .navigationBarTitleDisplayMode(.inline)
         .refreshable {
@@ -95,44 +95,44 @@ struct TeslaServiceView: View {
     private var statusSection: some View {
         let health = car?.vehHealth
         return VStack(alignment: .leading, spacing: 10) {
-            TeslaSectionTitle(text: "Status")
+            ModernSectionTitle(text: "Status")
             VStack(spacing: 0) {
                 if car?.tcuType == .ficosa2016 {
                     StatusRow(level: maintenanceStatus.level, title: "Maintenance", detail: maintenanceStatus.detail)
-                    Divider().overlay(TeslaTheme.hairline).padding(.leading, 52)
+                    Divider().overlay(ModernTheme.hairline).padding(.leading, 52)
                     StatusRow(level: tyreStatus.level, title: "Tyre pressure warning", detail: tyreStatus.detail)
-                    Divider().overlay(TeslaTheme.hairline).padding(.leading, 52)
+                    Divider().overlay(ModernTheme.hairline).padding(.leading, 52)
                 }
                 StatusRow(level: liveCodes.isEmpty ? .good : .serious,
                           title: "Fault codes",
                           detail: liveCodes.isEmpty ? "None reported" : LocalizedStringKey("\(liveCodes.count) active"))
-                Divider().overlay(TeslaTheme.hairline).padding(.leading, 52)
+                Divider().overlay(ModernTheme.hairline).padding(.leading, 52)
                 StatusRow(level: sohLevel, title: "Battery health",
                           detail: LocalizedStringKey(fmtPercent(car?.evInfo.soh)))
-                Divider().overlay(TeslaTheme.hairline).padding(.leading, 52)
+                Divider().overlay(ModernTheme.hairline).padding(.leading, 52)
                 StatusRow(level: connectionLevel, title: "Connection",
                           detail: LocalizedStringKey(relativeTime(car?.lastConnection) ?? "–"))
             }
-            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(TeslaTheme.surface))
+            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(ModernTheme.surface))
         }
     }
 
-    // our servers and the car's connection, from the public status page
+    // Our servers and the car's connection, from the public status page
     private var operatorSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            TeslaSectionTitle(text: "Service status")
+            ModernSectionTitle(text: "Service status")
             VStack(spacing: 0) {
                 if let incident = serviceStatus.incident, !incident.isEmpty {
                     StatusRow(level: .warning, title: LocalizedStringKey(incident), detail: "")
-                    Divider().overlay(TeslaTheme.hairline).padding(.leading, 52)
+                    Divider().overlay(ModernTheme.hairline).padding(.leading, 52)
                 }
                 if serviceStatus.failed && serviceStatus.services.isEmpty {
                     StatusRow(level: .unknown, title: "Status page unavailable", detail: "")
-                    Divider().overlay(TeslaTheme.hairline).padding(.leading, 52)
+                    Divider().overlay(ModernTheme.hairline).padding(.leading, 52)
                 }
                 ForEach(serviceStatus.services) { service in
                     StatusRow(level: level(service.state), title: LocalizedStringKey(service.name), detail: detail(service.state))
-                    Divider().overlay(TeslaTheme.hairline).padding(.leading, 52)
+                    Divider().overlay(ModernTheme.hairline).padding(.leading, 52)
                 }
                 if let url = ServiceStatus.pageURL {
                     NavigationLink {
@@ -144,7 +144,7 @@ struct TeslaServiceView: View {
                                 .frame(width: 24)
                             Text("Open the status page").font(.system(size: 15, weight: .medium))
                             Spacer()
-                            Image(systemName: "chevron.right").foregroundStyle(TeslaTheme.tertiary)
+                            Image(systemName: "chevron.right").foregroundStyle(ModernTheme.tertiary)
                         }
                         .padding(.horizontal, 14)
                         .padding(.vertical, 12)
@@ -154,7 +154,7 @@ struct TeslaServiceView: View {
                     .foregroundStyle(.white)
                 }
             }
-            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(TeslaTheme.surface))
+            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(ModernTheme.surface))
         }
     }
 
@@ -185,7 +185,7 @@ struct TeslaServiceView: View {
         }
     }
 
-    // a missing value is not the same as the light being off
+    // A missing value is not the same as the light being off
     private var tyreStatus: (level: StatusRow.Level, detail: LocalizedStringKey) {
         let light = car?.vehHealth?.isTpmsLight
         if light == true { return (.warning, "Light on") }
@@ -232,7 +232,7 @@ struct TeslaServiceView: View {
 
     private var currentTyres: [Double]? { healthTyres ?? tripTyres?.kpa }
 
-    // wheels with no reading are left out
+    // Wheels with no reading are left out
     private var tyreSpread: Double {
         let heard = (currentTyres ?? []).filter { $0 > 0 }
         return (heard.max() ?? 0) - (heard.min() ?? 0)
@@ -270,8 +270,8 @@ struct TeslaServiceView: View {
             let names = wheelNames
             let spread = tyreSpread
             VStack(alignment: .leading, spacing: 10) {
-                TeslaSectionTitle(text: "Tyres")
-                TeslaCard {
+                ModernSectionTitle(text: "Tyres")
+                ModernCard {
                     VStack(alignment: .leading, spacing: 16) {
                         Grid(horizontalSpacing: 12, verticalSpacing: 12) {
                             GridRow {
@@ -286,17 +286,17 @@ struct TeslaServiceView: View {
                         if currentTyres == nil {
                             Text("No tyre sensor detected. Detected sensors will display here.")
                                 .font(.footnote)
-                                .foregroundStyle(TeslaTheme.secondary)
+                                .foregroundStyle(ModernTheme.secondary)
                         } else if healthTyres == nil, let date = tripTyres?.date {
                             Text("From the last trip, \(DateUtils.formatToLocalDate(date) ?? "")")
                                 .font(.footnote)
-                                .foregroundStyle(TeslaTheme.secondary)
+                                .foregroundStyle(ModernTheme.secondary)
                         }
                         if spread > 20 {
                             Label("Pressures differ by \(convertTirePressure(valueKpa: spread)). Check the tyres when cold.",
                                   systemImage: "exclamationmark.triangle")
                                 .font(.footnote)
-                                .foregroundStyle(TeslaTheme.statusWarning)
+                                .foregroundStyle(ModernTheme.statusWarning)
                         }
                         let points = tyrePoints
                         if Set(points.map(\.date)).count >= 3 {
@@ -306,13 +306,13 @@ struct TeslaServiceView: View {
                                     .foregroundStyle(by: .value("Wheel", p.wheel))
                                     .lineStyle(StrokeStyle(lineWidth: 2))
                             }
-                            .chartForegroundStyleScale(domain: names, range: Array(TeslaTheme.series.prefix(4)))
+                            .chartForegroundStyleScale(domain: names, range: Array(ModernTheme.series.prefix(4)))
                             .chartLegend(position: .bottom, alignment: .leading)
                             .chartYScale(domain: .automatic(includesZero: false))
                             .chartYAxisLabel(tyreUnit, position: .leading)
                             .chartYAxis {
                                 AxisMarks(position: .leading) { _ in
-                                    AxisGridLine().foregroundStyle(TeslaTheme.hairline)
+                                    AxisGridLine().foregroundStyle(ModernTheme.hairline)
                                     AxisValueLabel()
                                 }
                             }
@@ -349,19 +349,19 @@ struct TeslaServiceView: View {
         if let states = sensorStates {
             let names = wheelNames
             VStack(alignment: .leading, spacing: 10) {
-                TeslaSectionTitle(text: "Sensor check")
+                ModernSectionTitle(text: "Sensor check")
                 VStack(spacing: 0) {
                     ForEach(0..<4, id: \.self) { i in
                         sensorRow(names[i], states[i])
                         if i < 3 {
-                            Divider().overlay(TeslaTheme.hairline).padding(.leading, 52)
+                            Divider().overlay(ModernTheme.hairline).padding(.leading, 52)
                         }
                     }
                 }
-                .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(TeslaTheme.surface))
+                .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(ModernTheme.surface))
                 Text("Based on the tyre sensor signal the car records with each trip.")
                     .font(.footnote)
-                    .foregroundStyle(TeslaTheme.secondary)
+                    .foregroundStyle(ModernTheme.secondary)
             }
             .padding(.top, 14)
         }
@@ -383,14 +383,14 @@ struct TeslaServiceView: View {
 
     private func tyreCell(_ name: String, _ kpa: Double) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(name).font(.caption).foregroundStyle(TeslaTheme.secondary)
+            Text(name).font(.caption).foregroundStyle(ModernTheme.secondary)
             Text(kpa > 0 ? convertTirePressure(valueKpa: kpa) : "–")
                 .font(.system(size: 22, weight: .medium, design: .rounded))
                 .monospacedDigit()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(TeslaTheme.surfaceRaised))
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(ModernTheme.surfaceRaised))
     }
 
     // MARK: Battery
@@ -431,20 +431,20 @@ struct TeslaServiceView: View {
             return (hi - lo) * 1000
         }()
         return VStack(alignment: .leading, spacing: 10) {
-            TeslaSectionTitle(text: "Battery")
-            TeslaCard {
+            ModernSectionTitle(text: "Battery")
+            ModernCard {
                 VStack(alignment: .leading, spacing: 18) {
                     HStack {
-                        TeslaMetric(value: fmtPercent(car?.evInfo.soh), caption: "State of health", icon: "heart")
-                        TeslaMetric(value: String(format: "%.1f kWh", car?.packKWh ?? 0), caption: "Usable capacity", icon: "battery.100")
+                        ModernMetric(value: fmtPercent(car?.evInfo.soh), caption: "State of health", icon: "heart")
+                        ModernMetric(value: String(format: "%.1f kWh", car?.packKWh ?? 0), caption: "Usable capacity", icon: "battery.100")
                     }
                     HStack {
-                        TeslaMetric(value: fmtPercent(latestTrip?.bdaResistanceEnd), caption: "Resistance (Hx)", icon: "batteryblock.stack")
-                        TeslaMetric(value: spread.map { fmt($0, "mV", digits: 0) } ?? "–", caption: "Cell spread", icon: "chart.bar.xaxis")
+                        ModernMetric(value: fmtPercent(latestTrip?.bdaResistanceEnd), caption: "Resistance (Hx)", icon: "batteryblock.stack")
+                        ModernMetric(value: spread.map { fmt($0, "mV", digits: 0) } ?? "–", caption: "Cell spread", icon: "chart.bar.xaxis")
                     }
                     HStack {
-                        TeslaMetric(value: fmt(t?.bdaNumberQcCharges), caption: "Quick charges", icon: "bolt.car")
-                        TeslaMetric(value: fmt(t?.bdaNumberAcCharges), caption: "AC charges", icon: "ev.plug.ac.type.2")
+                        ModernMetric(value: fmt(t?.bdaNumberQcCharges), caption: "Quick charges", icon: "bolt.car")
+                        ModernMetric(value: fmt(t?.bdaNumberAcCharges), caption: "AC charges", icon: "ev.plug.ac.type.2")
                     }
                     if let bars = t?.bda2CapacityBarsEnd ?? car?.evInfo.capBars {
                         CapacityBars(bars: bars)
@@ -459,14 +459,14 @@ struct TeslaServiceView: View {
                     if points.count >= 2 {
                         Chart(points) { p in
                             LineMark(x: .value("Date", p.id), y: .value("Value", p.value))
-                                .foregroundStyle(TeslaTheme.series[2])
+                                .foregroundStyle(ModernTheme.series[2])
                                 .lineStyle(StrokeStyle(lineWidth: 2))
                                 .interpolationMethod(.monotone)
                         }
                         .chartYScale(domain: .automatic(includesZero: false))
                         .chartYAxis {
                             AxisMarks(position: .leading) { _ in
-                                AxisGridLine().foregroundStyle(TeslaTheme.hairline)
+                                AxisGridLine().foregroundStyle(ModernTheme.hairline)
                                 AxisValueLabel()
                             }
                         }
@@ -475,11 +475,11 @@ struct TeslaServiceView: View {
                     } else if !loading {
                         Text("Not enough trip data for a trend yet.")
                             .font(.footnote)
-                            .foregroundStyle(TeslaTheme.secondary)
+                            .foregroundStyle(ModernTheme.secondary)
                     }
                     Text(batteryCaption)
                         .font(.caption2)
-                        .foregroundStyle(TeslaTheme.tertiary)
+                        .foregroundStyle(ModernTheme.tertiary)
                 }
             }
         }
@@ -489,12 +489,12 @@ struct TeslaServiceView: View {
 
     private var faultSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            TeslaSectionTitle(text: "Fault codes")
+            ModernSectionTitle(text: "Fault codes")
             VStack(alignment: .leading, spacing: 0) {
                 if liveCodes.isEmpty {
                     HStack(spacing: 12) {
                         Image(systemName: "checkmark.seal")
-                            .foregroundStyle(TeslaTheme.statusGood)
+                            .foregroundStyle(ModernTheme.statusGood)
                         Text(car?.tcuType == .ficosa2016 ? "No active fault codes" : "Live fault codes need a Ficosa TCU")
                             .font(.subheadline)
                         Spacer()
@@ -504,29 +504,29 @@ struct TeslaServiceView: View {
                 ForEach(liveCodes) { dtc in
                     HStack(spacing: 12) {
                         Image(systemName: "exclamationmark.triangle")
-                            .foregroundStyle(TeslaTheme.statusSerious)
+                            .foregroundStyle(ModernTheme.statusSerious)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(dtc.ecuLabel ?? String(format: NSLocalizedString("ECU %04X", comment: "DTC Code ECU ID"), dtc.ecuId))
                                 .font(.system(size: 15, weight: .medium))
-                            Text(dtc.codeLabel).font(.caption).foregroundStyle(TeslaTheme.secondary)
+                            Text(dtc.codeLabel).font(.caption).foregroundStyle(ModernTheme.secondary)
                         }
                         .textSelection(.enabled)
                         Spacer()
                     }
                     .padding(14)
-                    Divider().overlay(TeslaTheme.hairline)
+                    Divider().overlay(ModernTheme.hairline)
                 }
                 if let ts = car?.vehHealth?.dtcTimestamp {
                     Text("Read \(relativeTime(ts) ?? "--")")
                         .font(.caption2)
-                        .foregroundStyle(TeslaTheme.tertiary)
+                        .foregroundStyle(ModernTheme.tertiary)
                         .padding(14)
                 }
             }
-            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(TeslaTheme.surface))
+            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(ModernTheme.surface))
 
             if !troubleHistory.isEmpty {
-                TeslaCard {
+                ModernCard {
                     DisclosureGroup {
                         VStack(alignment: .leading, spacing: 12) {
                             ForEach(Array(troubleHistory.prefix(20).enumerated()), id: \.offset) { _, rec in
@@ -535,10 +535,10 @@ struct TeslaServiceView: View {
                                         .font(.caption.weight(.semibold))
                                     Text(describe(.object(rec.data)))
                                         .font(.caption.monospaced())
-                                        .foregroundStyle(TeslaTheme.secondary)
+                                        .foregroundStyle(ModernTheme.secondary)
                                         .textSelection(.enabled)
                                 }
-                                Divider().overlay(TeslaTheme.hairline)
+                                Divider().overlay(ModernTheme.hairline)
                             }
                         }
                         .padding(.top, 10)
@@ -568,22 +568,22 @@ struct TeslaServiceView: View {
     private var absSection: some View {
         if !absEvents.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
-                TeslaSectionTitle(text: "ABS activations")
+                ModernSectionTitle(text: "ABS activations")
                 VStack(spacing: 0) {
                     HStack {
-                        TeslaMetric(value: "\(absCount)", caption: "Recorded", icon: "exclamationmark.brakesignal")
-                        TeslaMetric(value: relativeTime(absEvents.first?.timestamp) ?? "–", caption: "Most recent", icon: "clock")
+                        ModernMetric(value: "\(absCount)", caption: "Recorded", icon: "exclamationmark.brakesignal")
+                        ModernMetric(value: relativeTime(absEvents.first?.timestamp) ?? "–", caption: "Most recent", icon: "clock")
                     }
                     .padding(16)
                     ForEach(absEvents.prefix(5)) { e in
-                        Divider().overlay(TeslaTheme.hairline)
+                        Divider().overlay(ModernTheme.hairline)
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(e.timestamp.formatted(date: .abbreviated, time: .shortened))
                                     .font(.system(size: 15, weight: .medium))
                                 Text(roadTypeName(e.roadType))
                                     .font(.caption)
-                                    .foregroundStyle(TeslaTheme.secondary)
+                                    .foregroundStyle(ModernTheme.secondary)
                             }
                             Spacer()
                             Text("\(formatSpeed(e.vehicleSpeedStart, digits: 0)) → \(formatSpeed(e.vehicleSpeedEnd, digits: 0))")
@@ -593,7 +593,7 @@ struct TeslaServiceView: View {
                         .padding(.vertical, 11)
                     }
                 }
-                .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(TeslaTheme.surface))
+                .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(ModernTheme.surface))
             }
         }
     }
@@ -603,7 +603,7 @@ struct TeslaServiceView: View {
     private var deviceSection: some View {
         let odometer = latest?.odometer ?? car?.odometer
         return VStack(alignment: .leading, spacing: 10) {
-            TeslaSectionTitle(text: "Vehicle and TCU")
+            ModernSectionTitle(text: "Vehicle and TCU")
             VStack(spacing: 0) {
                 DetailRow(title: "Model", value: car?.modelName ?? "–")
                 DetailRow(title: "VIN", value: car?.vin ?? "–", selectable: true)
@@ -620,7 +620,7 @@ struct TeslaServiceView: View {
                 }
                 DetailRow(title: "Last connection", value: car?.lastConnection?.formatted(date: .abbreviated, time: .shortened) ?? "–", last: true)
             }
-            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(TeslaTheme.surface))
+            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(ModernTheme.surface))
         }
     }
 
@@ -703,10 +703,10 @@ private struct StatusRow: View {
 
     private var color: Color {
         switch level {
-        case .good: return TeslaTheme.statusGood
-        case .warning: return TeslaTheme.statusWarning
-        case .serious: return TeslaTheme.statusSerious
-        case .unknown: return TeslaTheme.tertiary
+        case .good: return ModernTheme.statusGood
+        case .warning: return ModernTheme.statusWarning
+        case .serious: return ModernTheme.statusSerious
+        case .unknown: return ModernTheme.tertiary
         }
     }
 
@@ -718,7 +718,7 @@ private struct StatusRow: View {
                 .frame(width: 24)
             Text(title).font(.system(size: 15, weight: .medium))
             Spacer()
-            Text(detail).font(.subheadline).foregroundStyle(TeslaTheme.secondary)
+            Text(detail).font(.subheadline).foregroundStyle(ModernTheme.secondary)
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
@@ -734,7 +734,7 @@ private struct DetailRow: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(alignment: .firstTextBaseline) {
-                Text(title).font(.subheadline).foregroundStyle(TeslaTheme.secondary)
+                Text(title).font(.subheadline).foregroundStyle(ModernTheme.secondary)
                 Spacer(minLength: 12)
                 if selectable {
                     Text(value).font(.subheadline.monospacedDigit()).textSelection(.enabled)
@@ -745,7 +745,7 @@ private struct DetailRow: View {
             .multilineTextAlignment(.trailing)
             .padding(.horizontal, 14)
             .padding(.vertical, 11)
-            if !last { Divider().overlay(TeslaTheme.hairline).padding(.leading, 14) }
+            if !last { Divider().overlay(ModernTheme.hairline).padding(.leading, 14) }
         }
     }
 }
@@ -758,13 +758,13 @@ private struct CapacityBars: View {
             HStack(spacing: 3) {
                 ForEach(0..<12, id: \.self) { i in
                     RoundedRectangle(cornerRadius: 2)
-                        .fill(i < bars ? TeslaTheme.series[2] : TeslaTheme.surfaceRaised)
+                        .fill(i < bars ? ModernTheme.series[2] : ModernTheme.surfaceRaised)
                         .frame(height: 14)
                 }
             }
             Text("Capacity bars \(bars)/12")
                 .font(.caption)
-                .foregroundStyle(TeslaTheme.secondary)
+                .foregroundStyle(ModernTheme.secondary)
         }
     }
 }

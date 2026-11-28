@@ -1,5 +1,5 @@
 //
-//  TeslaTheme.swift
+//  ModernTheme.swift
 //  OpenCARWINGS
 //
 //  Created by Tenaya Masai on 23.11.2026.
@@ -11,7 +11,7 @@ import RestAPI
 
 typealias SendCommand = (Int, Bool, [String: AnyJSON]?) async -> Void
 
-enum TeslaTheme {
+enum ModernTheme {
     static let background = Color.black
     static let surface = Color(white: 0.11)
     static let surfaceRaised = Color(white: 0.16)
@@ -61,23 +61,23 @@ enum Haptics {
 enum BatteryLevel {
     static let low = 20.0
 
-    // charging wins over low, so a car on the plug never shows red
+    // Charging wins over low, so a car on the plug never shows red
     static func color(soc: Double, charging: Bool) -> Color {
-        if charging { return TeslaTheme.charging }
-        if soc < low { return TeslaTheme.warning }
+        if charging { return ModernTheme.charging }
+        if soc < low { return ModernTheme.warning }
         return .white
     }
 
-    // home screen: red below 20 %, orange up to 40 %, green above
+    // Home screen: red below 20 %, orange up to 40 %, green above
     static func homeColor(soc: Double, charging: Bool) -> Color {
-        if charging { return TeslaTheme.charging }
-        if soc < low { return TeslaTheme.warning }
+        if charging { return ModernTheme.charging }
+        if soc < low { return ModernTheme.warning }
         if soc <= 40 { return Color(hex: 0xFF9F0A) }
-        return TeslaTheme.charging
+        return ModernTheme.charging
     }
 }
 
-// light sweeping through a battery fill while the car charges
+// Light sweeping through a battery fill while the car charges
 struct ChargeSweep: View {
     var duration: Double = 1.6
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -99,7 +99,7 @@ struct ChargeSweep: View {
 
 // MARK: - Surfaces
 
-struct TeslaCard<Content: View>: View {
+struct ModernCard<Content: View>: View {
     var padding: CGFloat = 18
     @ViewBuilder var content: Content
 
@@ -109,25 +109,25 @@ struct TeslaCard<Content: View>: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .fill(TeslaTheme.surface)
+                    .fill(ModernTheme.surface)
             )
     }
 }
 
-struct TeslaSectionTitle: View {
+struct ModernSectionTitle: View {
     var text: LocalizedStringKey
     var body: some View {
         Text(text)
             .font(.footnote.weight(.semibold))
             .textCase(.uppercase)
             .tracking(0.8)
-            .foregroundStyle(TeslaTheme.tertiary)
+            .foregroundStyle(ModernTheme.tertiary)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 4)
     }
 }
 
-struct TeslaMetric: View {
+struct ModernMetric: View {
     var value: String
     var caption: LocalizedStringKey
     var icon: String? = nil
@@ -137,7 +137,7 @@ struct TeslaMetric: View {
             if let icon {
                 Image(systemName: icon)
                     .font(.system(size: 15, weight: .light))
-                    .foregroundStyle(TeslaTheme.secondary)
+                    .foregroundStyle(ModernTheme.secondary)
             }
             Text(value)
                 .font(.system(size: 22, weight: .medium, design: .rounded))
@@ -146,20 +146,20 @@ struct TeslaMetric: View {
                 .minimumScaleFactor(0.6)
             Text(caption)
                 .font(.caption)
-                .foregroundStyle(TeslaTheme.secondary)
+                .foregroundStyle(ModernTheme.secondary)
                 .lineLimit(1)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
-struct TeslaControlTile: View {
+struct ModernControlTile: View {
     var icon: String
     var title: LocalizedStringKey
     var subtitle: LocalizedStringKey? = nil
     var isOn: Bool = false
     var isLoading: Bool = false
-    var tint: Color = TeslaTheme.active
+    var tint: Color = ModernTheme.active
     var action: () -> Void
 
     var body: some View {
@@ -187,7 +187,7 @@ struct TeslaControlTile: View {
                 if let subtitle {
                     Text(subtitle)
                         .font(.caption)
-                        .foregroundStyle(isOn ? tint : TeslaTheme.secondary)
+                        .foregroundStyle(isOn ? tint : ModernTheme.secondary)
                         .lineLimit(1)
                         .padding(.top, 2)
                 }
@@ -196,7 +196,7 @@ struct TeslaControlTile: View {
             .frame(maxWidth: .infinity, minHeight: 116, alignment: .leading)
             .background(
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .fill(isOn ? tint.opacity(0.16) : TeslaTheme.surface)
+                    .fill(isOn ? tint.opacity(0.16) : ModernTheme.surface)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
@@ -204,12 +204,12 @@ struct TeslaControlTile: View {
             )
             .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         }
-        .buttonStyle(TeslaPressStyle())
+        .buttonStyle(ModernPressStyle())
         .disabled(isLoading)
     }
 }
 
-struct TeslaPressStyle: ButtonStyle {
+struct ModernPressStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .scaleEffect(configuration.isPressed ? 0.96 : 1)

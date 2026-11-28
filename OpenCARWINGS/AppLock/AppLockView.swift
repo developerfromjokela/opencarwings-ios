@@ -16,10 +16,10 @@ struct AppLockOverlay: View {
                 .transition(.opacity)
         } else if lock.isHidden {
             ZStack {
-                TeslaTheme.background.ignoresSafeArea()
+                ModernTheme.background.ignoresSafeArea()
                 Image(systemName: "car.side")
                     .font(.system(size: 44, weight: .ultraLight))
-                    .foregroundStyle(TeslaTheme.tertiary)
+                    .foregroundStyle(ModernTheme.tertiary)
             }
         }
     }
@@ -39,12 +39,12 @@ private struct AppLockView: View {
 
     var body: some View {
         ZStack {
-            TeslaTheme.background.ignoresSafeArea()
+            ModernTheme.background.ignoresSafeArea()
             VStack(spacing: 28) {
                 Spacer()
                 Image(systemName: "lock.fill")
                     .font(.system(size: 30, weight: .light))
-                    .foregroundStyle(TeslaTheme.secondary)
+                    .foregroundStyle(ModernTheme.secondary)
                 Text("Enter PIN")
                     .font(.title3.weight(.medium))
 
@@ -68,7 +68,7 @@ private struct AppLockView: View {
                     }
                 }
                 .font(.footnote)
-                .foregroundStyle(TeslaTheme.warning)
+                .foregroundStyle(ModernTheme.warning)
 
                 PinPad(biometryIcon: lock.useBiometrics ? biometryIcon : nil,
                        onDigit: add, onDelete: { if !pin.isEmpty { pin.removeLast() } },
@@ -81,7 +81,7 @@ private struct AppLockView: View {
                     Task { await lock.resetWithDevicePasscode() }
                 }
                 .font(.footnote)
-                .foregroundStyle(TeslaTheme.secondary)
+                .foregroundStyle(ModernTheme.secondary)
                 .padding(.bottom, 12)
             }
             .padding(.horizontal, 32)
@@ -151,9 +151,9 @@ struct PinPad: View {
         } label: {
             label
                 .frame(width: 72, height: 72)
-                .background(Circle().fill(filled ? TeslaTheme.surface : .clear))
+                .background(Circle().fill(filled ? ModernTheme.surface : .clear))
         }
-        .buttonStyle(TeslaPressStyle())
+        .buttonStyle(ModernPressStyle())
         .foregroundStyle(.white)
     }
 }

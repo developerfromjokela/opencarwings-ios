@@ -17,7 +17,7 @@ enum ChargingActivityController {
         guard let car, ActivityAuthorizationInfo().areActivitiesEnabled else { return }
         let current = Activity<ChargingActivityAttributes>.activities.first { $0.attributes.vin == car.vin }
 
-        // car can still report charging at 100%
+        // Car can still report charging at 100%
         let full = car.evInfo.isQuickCharging != true && car.socValue >= 100
         if car.isChargingNow && !full {
             let state = makeState(car, previous: current?.content.state)
@@ -61,7 +61,7 @@ enum ChargingActivityController {
 
         let pack = car.packKWh > 1 ? car.packKWh : 20
         let onboard = car.evInfo.isObc6kwAvail == true ? 6.6 : 3.6
-        // measured rate first, then the charger the owner set for home, then the car's own estimate
+        // Measured rate first, then the charger the owner set for home, then the car's own estimate
         let rate = quick ? nil : ChargeRate.measure(car)
         let homeKW = !quick && ChargingPrices.kind(for: car) == .home ? HomeCharger.current.kW : nil
 

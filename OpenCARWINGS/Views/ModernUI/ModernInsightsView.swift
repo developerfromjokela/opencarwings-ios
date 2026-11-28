@@ -1,5 +1,5 @@
 //
-//  TeslaInsightsView.swift
+//  ModernInsightsView.swift
 //  OpenCARWINGS
 //
 //  Created by Tenaya Masai on 23.11.2026.
@@ -10,7 +10,7 @@ import Charts
 import RestAPI
 import Get
 
-struct TeslaInsightsView: View {
+struct ModernInsightsView: View {
     @Binding var token: String
     @Binding var refreshToken: String
     @Binding var serverUrl: String
@@ -128,7 +128,7 @@ struct TeslaInsightsView: View {
             .padding(.top, 8)
             .padding(.bottom, 40)
         }
-        .background(TeslaTheme.background.ignoresSafeArea())
+        .background(ModernTheme.background.ignoresSafeArea())
         .navigationTitle(Text("Insights"))
         .navigationBarTitleDisplayMode(.inline)
         .refreshable {
@@ -152,7 +152,7 @@ struct TeslaInsightsView: View {
                  ? "Could not load insights from the server. Pull down to try again."
                  : "Insights appear once the car has uploaded probe (CARWINGS driving) data.")
                 .font(.footnote)
-                .foregroundStyle(TeslaTheme.secondary)
+                .foregroundStyle(ModernTheme.secondary)
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
@@ -169,8 +169,8 @@ struct TeslaInsightsView: View {
     private var summarySection: some View {
         let t = totals
         return VStack(alignment: .leading, spacing: 10) {
-            TeslaSectionTitle(text: "Summary")
-            TeslaCard {
+            ModernSectionTitle(text: "Summary")
+            ModernCard {
                 VStack(alignment: .leading, spacing: 20) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(formatEfficiency(t.whPerKm))
@@ -178,24 +178,24 @@ struct TeslaInsightsView: View {
                             .monospacedDigit()
                         Text("Average consumption")
                             .font(.caption)
-                            .foregroundStyle(TeslaTheme.secondary)
+                            .foregroundStyle(ModernTheme.secondary)
                     }
                     HStack {
-                        TeslaMetric(value: fmtDistance(t.km, digits: 0), caption: "Driven", icon: "road.lanes")
-                        TeslaMetric(value: "\(t.count)", caption: "Trips", icon: "point.topleft.down.to.point.bottomright.curvepath")
+                        ModernMetric(value: fmtDistance(t.km, digits: 0), caption: "Driven", icon: "road.lanes")
+                        ModernMetric(value: "\(t.count)", caption: "Trips", icon: "point.topleft.down.to.point.bottomright.curvepath")
                     }
                     HStack {
-                        TeslaMetric(value: fmt(t.kwh, "kWh", digits: 1), caption: "Energy used", icon: "bolt")
-                        TeslaMetric(value: fmt(t.regenKWh, "kWh", digits: 1), caption: "Regenerated", icon: "leaf")
+                        ModernMetric(value: fmt(t.kwh, "kWh", digits: 1), caption: "Energy used", icon: "bolt")
+                        ModernMetric(value: fmt(t.regenKWh, "kWh", digits: 1), caption: "Regenerated", icon: "leaf")
                     }
                     HStack {
-                        TeslaMetric(value: formatHours(t.seconds), caption: "Time driving", icon: "steeringwheel")
-                        TeslaMetric(value: t.count > 0 ? fmtDistance(t.km / Double(t.count), digits: 1) : "–", caption: "Average trip", icon: "ruler")
+                        ModernMetric(value: formatHours(t.seconds), caption: "Time driving", icon: "steeringwheel")
+                        ModernMetric(value: t.count > 0 ? fmtDistance(t.km / Double(t.count), digits: 1) : "–", caption: "Average trip", icon: "ruler")
                     }
                     if !charges.isEmpty {
                         HStack {
-                            TeslaMetric(value: fmt(chargedKWh, "kWh", digits: 1), caption: "Charged", icon: "ev.plug.ac.type.2")
-                            TeslaMetric(value: "\(charges.count)", caption: "Charging sessions", icon: "bolt.car")
+                            ModernMetric(value: fmt(chargedKWh, "kWh", digits: 1), caption: "Charged", icon: "ev.plug.ac.type.2")
+                            ModernMetric(value: "\(charges.count)", caption: "Charging sessions", icon: "bolt.car")
                         }
                     }
                 }
@@ -203,7 +203,7 @@ struct TeslaInsightsView: View {
             if tripsCapped {
                 Text("Showing the most recent \(trips.count) trips.")
                     .font(.caption2)
-                    .foregroundStyle(TeslaTheme.tertiary)
+                    .foregroundStyle(ModernTheme.tertiary)
                     .padding(.horizontal, 4)
             }
         }
@@ -288,8 +288,8 @@ struct TeslaInsightsView: View {
 
     private var trendSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            TeslaSectionTitle(text: "Trend")
-            TeslaCard {
+            ModernSectionTitle(text: "Trend")
+            ModernCard {
                 VStack(alignment: .leading, spacing: 16) {
                     Picker("Metric", selection: $trendMetric) {
                         ForEach(TrendMetric.allCases) { Text($0.title).tag($0) }
@@ -303,7 +303,7 @@ struct TeslaInsightsView: View {
                             .contentTransition(.numericText())
                         Text(trendHeadline.caption)
                             .font(.caption)
-                            .foregroundStyle(TeslaTheme.secondary)
+                            .foregroundStyle(ModernTheme.secondary)
                     }
 
                     trendChart
@@ -311,7 +311,7 @@ struct TeslaInsightsView: View {
 
                     Text(selectionHint)
                         .font(.caption2)
-                        .foregroundStyle(TeslaTheme.tertiary)
+                        .foregroundStyle(ModernTheme.tertiary)
                 }
             }
         }
@@ -324,14 +324,14 @@ struct TeslaInsightsView: View {
                 x: .value("Date", p.id, unit: period.bucket),
                 y: .value("Value", p.value)
             )
-            .foregroundStyle(TeslaTheme.series[0])
+            .foregroundStyle(ModernTheme.series[0])
             .cornerRadius(4)
             .opacity(selectedID == nil || selectedID == p.id ? 1 : 0.35)
         }
         .chartXSelection(value: $trendSelection)
         .chartYAxis {
             AxisMarks(position: .leading) { _ in
-                AxisGridLine().foregroundStyle(TeslaTheme.hairline)
+                AxisGridLine().foregroundStyle(ModernTheme.hairline)
                 AxisValueLabel()
             }
         }
@@ -372,8 +372,8 @@ struct TeslaInsightsView: View {
         let points = tempPoints
         if points.count >= 3 {
             VStack(alignment: .leading, spacing: 10) {
-                TeslaSectionTitle(text: "Efficiency and temperature")
-                TeslaCard {
+                ModernSectionTitle(text: "Efficiency and temperature")
+                ModernCard {
                     VStack(alignment: .leading, spacing: 14) {
                         Chart(points) { p in
                             PointMark(
@@ -381,14 +381,14 @@ struct TeslaInsightsView: View {
                                 y: .value("Efficiency", p.efficiency)
                             )
                             .symbolSize(48)
-                            .foregroundStyle(TeslaTheme.series[0].opacity(0.85))
+                            .foregroundStyle(ModernTheme.series[0].opacity(0.85))
                         }
                         .chartXAxisLabel(tempUnit, alignment: .trailing)
                         .chartYAxisLabel(efficiencyUnit(), position: .leading)
                         .chartYScale(domain: .automatic(includesZero: false))
                         .chartYAxis {
                             AxisMarks(position: .leading) { _ in
-                                AxisGridLine().foregroundStyle(TeslaTheme.hairline)
+                                AxisGridLine().foregroundStyle(ModernTheme.hairline)
                                 AxisValueLabel()
                             }
                         }
@@ -406,7 +406,7 @@ struct TeslaInsightsView: View {
                         }
                         Text("Each dot is a trip of 2 km or more.")
                             .font(.caption2)
-                            .foregroundStyle(TeslaTheme.tertiary)
+                            .foregroundStyle(ModernTheme.tertiary)
                     }
                 }
             }
@@ -424,19 +424,19 @@ struct TeslaInsightsView: View {
         let total = motor + ac + aux + idle
         if total > 0 {
             VStack(alignment: .leading, spacing: 10) {
-                TeslaSectionTitle(text: "Where the energy went")
-                TeslaCard {
+                ModernSectionTitle(text: "Where the energy went")
+                ModernCard {
                     VStack(alignment: .leading, spacing: 14) {
                         ShareBar(parts: [
-                            ShareBar.Part(id: "motor", value: motor, color: TeslaTheme.series[0]),
-                            ShareBar.Part(id: "ac", value: ac, color: TeslaTheme.series[1]),
-                            ShareBar.Part(id: "aux", value: aux, color: TeslaTheme.series[2]),
-                            ShareBar.Part(id: "idle", value: idle, color: TeslaTheme.series[3]),
+                            ShareBar.Part(id: "motor", value: motor, color: ModernTheme.series[0]),
+                            ShareBar.Part(id: "ac", value: ac, color: ModernTheme.series[1]),
+                            ShareBar.Part(id: "aux", value: aux, color: ModernTheme.series[2]),
+                            ShareBar.Part(id: "idle", value: idle, color: ModernTheme.series[3]),
                         ].filter { $0.value > 0 })
-                        LegendRow(color: TeslaTheme.series[0], title: "Motor", value: share(motor, of: total))
-                        LegendRow(color: TeslaTheme.series[1], title: "Climate", value: share(ac, of: total))
-                        LegendRow(color: TeslaTheme.series[2], title: "Auxiliary", value: share(aux, of: total))
-                        LegendRow(color: TeslaTheme.series[3], title: "Idle", value: share(idle, of: total))
+                        LegendRow(color: ModernTheme.series[0], title: "Motor", value: share(motor, of: total))
+                        LegendRow(color: ModernTheme.series[1], title: "Climate", value: share(ac, of: total))
+                        LegendRow(color: ModernTheme.series[2], title: "Auxiliary", value: share(aux, of: total))
+                        LegendRow(color: ModernTheme.series[3], title: "Idle", value: share(idle, of: total))
                     }
                 }
             }
@@ -463,31 +463,31 @@ struct TeslaInsightsView: View {
         let avgSpeed: Double? = t.seconds > 0 ? t.km / (Double(t.seconds) / 3600) : nil
 
         VStack(alignment: .leading, spacing: 10) {
-            TeslaSectionTitle(text: "Driving style")
-            TeslaCard {
+            ModernSectionTitle(text: "Driving style")
+            ModernCard {
                 VStack(alignment: .leading, spacing: 18) {
                     if t.seconds > 0 {
                         VStack(alignment: .leading, spacing: 10) {
                             Text("Time behind the wheel").font(.subheadline.weight(.medium))
                             ShareBar(parts: [
-                                ShareBar.Part(id: "hw", value: Double(highway), color: TeslaTheme.series[0]),
-                                ShareBar.Part(id: "other", value: Double(other), color: TeslaTheme.series[2]),
-                                ShareBar.Part(id: "idle", value: Double(idling), color: TeslaTheme.series[3]),
+                                ShareBar.Part(id: "hw", value: Double(highway), color: ModernTheme.series[0]),
+                                ShareBar.Part(id: "other", value: Double(other), color: ModernTheme.series[2]),
+                                ShareBar.Part(id: "idle", value: Double(idling), color: ModernTheme.series[3]),
                             ].filter { $0.value > 0 })
-                            LegendRow(color: TeslaTheme.series[0], title: "Highway", value: fmtHHMM(highway))
-                            LegendRow(color: TeslaTheme.series[2], title: "Other roads", value: fmtHHMM(other))
-                            LegendRow(color: TeslaTheme.series[3], title: "Idling", value: fmtHHMM(idling))
+                            LegendRow(color: ModernTheme.series[0], title: "Highway", value: fmtHHMM(highway))
+                            LegendRow(color: ModernTheme.series[2], title: "Other roads", value: fmtHHMM(other))
+                            LegendRow(color: ModernTheme.series[3], title: "Idling", value: fmtHHMM(idling))
                         }
                     }
                     HStack {
-                        TeslaMetric(value: formatSpeed(avgSpeed, digits: 0), caption: "Average speed", icon: "speedometer")
-                        TeslaMetric(value: formatSpeed(topSpeed, digits: 0), caption: "Top speed", icon: "gauge.with.dots.needle.100percent")
+                        ModernMetric(value: formatSpeed(avgSpeed, digits: 0), caption: "Average speed", icon: "speedometer")
+                        ModernMetric(value: formatSpeed(topSpeed, digits: 0), caption: "Top speed", icon: "gauge.with.dots.needle.100percent")
                     }
                     HStack {
-                        TeslaMetric(value: per100.map { fmt(Double(accels) * $0, digits: 1) } ?? "\(accels)",
+                        ModernMetric(value: per100.map { fmt(Double(accels) * $0, digits: 1) } ?? "\(accels)",
                                     caption: usingMile() ? "Hard accelerations / 100 mi" : "Hard accelerations / 100 km",
                                     icon: "arrow.up.right.circle")
-                        TeslaMetric(value: per100.map { fmt(Double(decels) * $0, digits: 1) } ?? "\(decels)",
+                        ModernMetric(value: per100.map { fmt(Double(decels) * $0, digits: 1) } ?? "\(decels)",
                                     caption: usingMile() ? "Hard braking / 100 mi" : "Hard braking / 100 km",
                                     icon: "arrow.down.circle")
                     }
@@ -537,14 +537,14 @@ struct TeslaInsightsView: View {
 
     private var habitsSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            TeslaSectionTitle(text: "When and how far")
-            TeslaCard {
+            ModernSectionTitle(text: "When and how far")
+            ModernCard {
                 VStack(alignment: .leading, spacing: 22) {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Trips by start time").font(.subheadline.weight(.medium))
                         Chart(hourPoints) { p in
                             BarMark(x: .value("Hour", Double(p.order)), y: .value("Trips", p.count))
-                                .foregroundStyle(TeslaTheme.series[0])
+                                .foregroundStyle(ModernTheme.series[0])
                                 .cornerRadius(3)
                         }
                         .chartXScale(domain: -0.5...23.5)
@@ -557,7 +557,7 @@ struct TeslaInsightsView: View {
                         }
                         .chartYAxis {
                             AxisMarks(position: .leading) { _ in
-                                AxisGridLine().foregroundStyle(TeslaTheme.hairline)
+                                AxisGridLine().foregroundStyle(ModernTheme.hairline)
                                 AxisValueLabel()
                             }
                         }
@@ -579,11 +579,11 @@ struct TeslaInsightsView: View {
     private func countChart(_ points: [CountPoint]) -> some View {
         Chart(points) { p in
             BarMark(x: .value("Group", p.id), y: .value("Trips", p.count))
-                .foregroundStyle(TeslaTheme.series[0])
+                .foregroundStyle(ModernTheme.series[0])
                 .cornerRadius(4)
                 .annotation(position: .top, spacing: 2) {
                     if p.count > 0 {
-                        Text("\(p.count)").font(.caption2).foregroundStyle(TeslaTheme.secondary)
+                        Text("\(p.count)").font(.caption2).foregroundStyle(ModernTheme.secondary)
                     }
                 }
         }
@@ -626,8 +626,8 @@ struct TeslaInsightsView: View {
         let avgMinutes = charges.isEmpty ? 0 : charges.map(\.minutes).reduce(0, +) / charges.count
 
         return VStack(alignment: .leading, spacing: 10) {
-            TeslaSectionTitle(text: "Charging")
-            TeslaCard {
+            ModernSectionTitle(text: "Charging")
+            ModernCard {
                 VStack(alignment: .leading, spacing: 16) {
                     if !chargePoints.isEmpty {
                         Chart(chargePoints) { p in
@@ -638,29 +638,29 @@ struct TeslaInsightsView: View {
                             .foregroundStyle(by: .value("Type", p.kind))
                             .cornerRadius(3)
                         }
-                        .chartForegroundStyleScale(domain: [acLabel, dcLabel], range: [TeslaTheme.series[0], TeslaTheme.series[1]])
+                        .chartForegroundStyleScale(domain: [acLabel, dcLabel], range: [ModernTheme.series[0], ModernTheme.series[1]])
                         .chartLegend(position: .top, alignment: .leading)
                         .chartYAxisLabel("kWh", position: .leading)
                         .chartYAxis {
                             AxisMarks(position: .leading) { _ in
-                                AxisGridLine().foregroundStyle(TeslaTheme.hairline)
+                                AxisGridLine().foregroundStyle(ModernTheme.hairline)
                                 AxisValueLabel()
                             }
                         }
                         .frame(height: 170)
                     }
-                    LegendRow(color: TeslaTheme.series[0], title: "AC sessions",
+                    LegendRow(color: ModernTheme.series[0], title: "AC sessions",
                               value: "\(normal.count) · \(fmt(normalKWh, "kWh", digits: 1))")
-                    LegendRow(color: TeslaTheme.series[1], title: "Quick-charge sessions",
+                    LegendRow(color: ModernTheme.series[1], title: "Quick-charge sessions",
                               value: "\(quick.count) · \(fmt(quickKWh, "kWh", digits: 1))")
                     HStack {
-                        TeslaMetric(value: formatMinutes(avgMinutes), caption: "Average session", icon: "clock")
-                        TeslaMetric(value: charges.isEmpty ? "–" : fmt(Double(quick.count) / Double(charges.count) * 100, "%", digits: 0),
+                        ModernMetric(value: formatMinutes(avgMinutes), caption: "Average session", icon: "clock")
+                        ModernMetric(value: charges.isEmpty ? "–" : fmt(Double(quick.count) / Double(charges.count) * 100, "%", digits: 0),
                                     caption: "Quick-charge share", icon: "bolt.circle")
                     }
                     Text("Energy added is estimated from the battery GID counter.")
                         .font(.caption2)
-                        .foregroundStyle(TeslaTheme.tertiary)
+                        .foregroundStyle(ModernTheme.tertiary)
                 }
             }
         }
@@ -691,33 +691,33 @@ struct TeslaInsightsView: View {
         if points.count >= 2 {
             let change = (points.last?.soh ?? 0) - (points.first?.soh ?? 0)
             VStack(alignment: .leading, spacing: 10) {
-                TeslaSectionTitle(text: "Battery health")
-                TeslaCard {
+                ModernSectionTitle(text: "Battery health")
+                ModernCard {
                     VStack(alignment: .leading, spacing: 14) {
                         HStack {
-                            TeslaMetric(value: fmt(points.last?.soh, "%", digits: 0), caption: "State of health", icon: "heart")
-                            TeslaMetric(value: (change >= 0 ? "+" : "") + fmt(change, "%", digits: 1), caption: "Change in period", icon: "chart.line.downtrend.xyaxis")
+                            ModernMetric(value: fmt(points.last?.soh, "%", digits: 0), caption: "State of health", icon: "heart")
+                            ModernMetric(value: (change >= 0 ? "+" : "") + fmt(change, "%", digits: 1), caption: "Change in period", icon: "chart.line.downtrend.xyaxis")
                         }
                         Chart(points) { p in
                             LineMark(x: .value("Date", p.id, unit: period.bucket), y: .value("SOH", p.soh))
-                                .foregroundStyle(TeslaTheme.series[2])
+                                .foregroundStyle(ModernTheme.series[2])
                                 .lineStyle(StrokeStyle(lineWidth: 2))
                                 .interpolationMethod(.monotone)
                             PointMark(x: .value("Date", p.id, unit: period.bucket), y: .value("SOH", p.soh))
-                                .foregroundStyle(TeslaTheme.series[2])
+                                .foregroundStyle(ModernTheme.series[2])
                                 .symbolSize(30)
                         }
                         .chartYScale(domain: .automatic(includesZero: false))
                         .chartYAxis {
                             AxisMarks(position: .leading) { _ in
-                                AxisGridLine().foregroundStyle(TeslaTheme.hairline)
+                                AxisGridLine().foregroundStyle(ModernTheme.hairline)
                                 AxisValueLabel()
                             }
                         }
                         .frame(height: 150)
                         Text("State of health as reported by the battery controller at the end of each trip.")
                             .font(.caption2)
-                            .foregroundStyle(TeslaTheme.tertiary)
+                            .foregroundStyle(ModernTheme.tertiary)
                     }
                 }
             }
@@ -744,7 +744,7 @@ struct TeslaInsightsView: View {
     private var tripTableSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                TeslaSectionTitle(text: "Trips")
+                ModernSectionTitle(text: "Trips")
                 Spacer()
                 Menu {
                     Picker("Sort", selection: $tripSort) {
@@ -757,13 +757,13 @@ struct TeslaInsightsView: View {
                         Image(systemName: "arrow.up.arrow.down")
                     }
                     .font(.footnote)
-                    .foregroundStyle(TeslaTheme.active)
+                    .foregroundStyle(ModernTheme.active)
                 }
             }
             VStack(spacing: 0) {
                 TripTableHeader()
                 ForEach(Array(sortedTrips.prefix(20).enumerated()), id: \.offset) { index, trip in
-                    Divider().overlay(TeslaTheme.hairline)
+                    Divider().overlay(ModernTheme.hairline)
                     NavigationLink {
                         TripInfoView(trip: trip, car: $car, session: session)
                     } label: {
@@ -772,10 +772,10 @@ struct TeslaInsightsView: View {
                     .buttonStyle(.plain)
                 }
             }
-            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(TeslaTheme.surface))
+            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(ModernTheme.surface))
             Text("Tap a trip for its route, energy profile and battery details.")
                 .font(.caption2)
-                .foregroundStyle(TeslaTheme.tertiary)
+                .foregroundStyle(ModernTheme.tertiary)
                 .padding(.horizontal, 4)
         }
     }
@@ -790,8 +790,8 @@ struct TeslaInsightsView: View {
         let regenShare: Double? = (l.consumption ?? 0) > 0 ? (l.regen ?? 0) / (l.consumption ?? 1) * 100 : nil
 
         return VStack(alignment: .leading, spacing: 10) {
-            TeslaSectionTitle(text: "Lifetime")
-            TeslaCard {
+            ModernSectionTitle(text: "Lifetime")
+            ModernCard {
                 VStack(alignment: .leading, spacing: 20) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(formatEfficiency(whPerKm))
@@ -799,30 +799,30 @@ struct TeslaInsightsView: View {
                             .monospacedDigit()
                         Text("Lifetime average consumption")
                             .font(.caption)
-                            .foregroundStyle(TeslaTheme.secondary)
+                            .foregroundStyle(ModernTheme.secondary)
                     }
                     HStack {
-                        TeslaMetric(value: fmtDistance(km, digits: 0), caption: "Driven", icon: "road.lanes")
-                        TeslaMetric(value: String(format: "%.0f kWh", usedKWh), caption: "Energy used", icon: "bolt")
+                        ModernMetric(value: fmtDistance(km, digits: 0), caption: "Driven", icon: "road.lanes")
+                        ModernMetric(value: String(format: "%.0f kWh", usedKWh), caption: "Energy used", icon: "bolt")
                     }
                     HStack {
-                        TeslaMetric(value: String(format: "%.0f kWh", regenKWh), caption: "Regenerated", icon: "leaf")
-                        TeslaMetric(value: regenShare.map { String(format: "%.0f%%", $0) } ?? "–", caption: "Recovered by regen", icon: "arrow.triangle.2.circlepath")
+                        ModernMetric(value: String(format: "%.0f kWh", regenKWh), caption: "Regenerated", icon: "leaf")
+                        ModernMetric(value: regenShare.map { String(format: "%.0f%%", $0) } ?? "–", caption: "Recovered by regen", icon: "arrow.triangle.2.circlepath")
                     }
                     HStack {
-                        TeslaMetric(value: formatHours(l.runningTime), caption: "Time driving", icon: "steeringwheel")
-                        TeslaMetric(value: formatSpeed(l.averageSpeed, digits: 0), caption: "Average speed", icon: "speedometer")
+                        ModernMetric(value: formatHours(l.runningTime), caption: "Time driving", icon: "steeringwheel")
+                        ModernMetric(value: formatSpeed(l.averageSpeed, digits: 0), caption: "Average speed", icon: "speedometer")
                     }
                     HStack {
-                        TeslaMetric(value: formatHours(l.airconUsage), caption: "Climate on", icon: "fan")
-                        TeslaMetric(value: formatHours(l.headlightOnTime), caption: "Headlights on", icon: "headlight.low.beam")
+                        ModernMetric(value: formatHours(l.airconUsage), caption: "Climate on", icon: "fan")
+                        ModernMetric(value: formatHours(l.headlightOnTime), caption: "Headlights on", icon: "headlight.low.beam")
                     }
                 }
             }
             if let updated = relativeTime(l.lastUpdated) {
                 Text("Updated \(updated)")
                     .font(.caption2)
-                    .foregroundStyle(TeslaTheme.tertiary)
+                    .foregroundStyle(ModernTheme.tertiary)
                     .padding(.horizontal, 4)
             }
         }
@@ -830,7 +830,7 @@ struct TeslaInsightsView: View {
 
     // MARK: Monthly
 
-    // counted from the trips; the server's monthly summaries fill in months without trip data
+    // Counted from the trips; the server's monthly summaries fill in months without trip data
     struct MonthRow: Identifiable {
         let id: Date
         var km: Double
@@ -869,7 +869,7 @@ struct TeslaInsightsView: View {
         }
     }
 
-    // weighted by distance
+    // Weighted by distance
     private var monthAverageWhPerKm: Double? {
         let rated = chartMonths.filter { $0.whPerKm != nil }
         let km = rated.map(\.km).reduce(0, +)
@@ -878,14 +878,14 @@ struct TeslaInsightsView: View {
     }
 
     private func monthBarColor(_ value: Double) -> Color {
-        guard monthMetric == .efficiency, let avg = monthAverageWhPerKm else { return TeslaTheme.series[0] }
-        return value <= efficiencyValue(avg) ? TeslaTheme.charging : TeslaTheme.climateHot
+        guard monthMetric == .efficiency, let avg = monthAverageWhPerKm else { return ModernTheme.series[0] }
+        return value <= efficiencyValue(avg) ? ModernTheme.charging : ModernTheme.climateHot
     }
 
     private var monthlySection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            TeslaSectionTitle(text: "By month")
-            TeslaCard {
+            ModernSectionTitle(text: "By month")
+            ModernCard {
                 VStack(alignment: .leading, spacing: 16) {
                     Picker("Metric", selection: $monthMetric) {
                         ForEach(TrendMetric.allCases) { Text($0.title).tag($0) }
@@ -914,7 +914,7 @@ struct TeslaInsightsView: View {
                     }
                     .chartYAxis {
                         AxisMarks(position: .leading) { _ in
-                            AxisGridLine().foregroundStyle(TeslaTheme.hairline)
+                            AxisGridLine().foregroundStyle(ModernTheme.hairline)
                             AxisValueLabel()
                         }
                     }
@@ -924,7 +924,7 @@ struct TeslaInsightsView: View {
                     if monthMetric == .efficiency, let avg = monthAverageWhPerKm {
                         Text(String(format: NSLocalizedString("Dashed line: average %@. Green months used less than average, orange more.", comment: ""), formatEfficiency(avg)))
                             .font(.caption2)
-                            .foregroundStyle(TeslaTheme.tertiary)
+                            .foregroundStyle(ModernTheme.tertiary)
                     }
                 }
             }
@@ -1001,7 +1001,7 @@ private struct TripTableHeader: View {
         }
         .font(.caption2.weight(.semibold))
         .textCase(.uppercase)
-        .foregroundStyle(TeslaTheme.tertiary)
+        .foregroundStyle(ModernTheme.tertiary)
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
     }
@@ -1017,7 +1017,7 @@ private struct TripTableRow: View {
                     .font(.system(size: 14, weight: .medium))
                 Text(fmtHHMM(trip.durationSeconds))
                     .font(.caption2)
-                    .foregroundStyle(TeslaTheme.secondary)
+                    .foregroundStyle(ModernTheme.secondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             Text(fmt(distanceValue(trip.distance ?? 0), digits: 1)).frame(width: 52, alignment: .trailing)
@@ -1025,7 +1025,7 @@ private struct TripTableRow: View {
             Text(fmt(trip.usedWhPerKm.map(efficiencyValue), digits: 0)).frame(width: 58, alignment: .trailing)
             Image(systemName: "chevron.right")
                 .font(.caption2)
-                .foregroundStyle(TeslaTheme.tertiary)
+                .foregroundStyle(ModernTheme.tertiary)
                 .frame(width: 10)
         }
         .font(.system(size: 14).monospacedDigit())
@@ -1036,7 +1036,7 @@ private struct TripTableRow: View {
 }
 
 private struct MonthTable: View {
-    let months: [TeslaInsightsView.MonthRow]
+    let months: [ModernInsightsView.MonthRow]
 
     var body: some View {
         VStack(spacing: 0) {
@@ -1049,12 +1049,12 @@ private struct MonthTable: View {
             }
             .font(.caption2.weight(.semibold))
             .textCase(.uppercase)
-            .foregroundStyle(TeslaTheme.tertiary)
+            .foregroundStyle(ModernTheme.tertiary)
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
 
             ForEach(months) { m in
-                Divider().overlay(TeslaTheme.hairline)
+                Divider().overlay(ModernTheme.hairline)
                 HStack(spacing: 8) {
                     Text(m.id.formatted(.dateTime.month(.abbreviated).year()))
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1068,26 +1068,26 @@ private struct MonthTable: View {
                 .padding(.vertical, 10)
             }
         }
-        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(TeslaTheme.surface))
+        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(ModernTheme.surface))
     }
 }
 
 private struct MonthEfficiencyCard: View {
-    let months: [TeslaInsightsView.MonthRow]
+    let months: [ModernInsightsView.MonthRow]
 
-    private var rated: [TeslaInsightsView.MonthRow] { months.filter { $0.whPerKm != nil } }
+    private var rated: [ModernInsightsView.MonthRow] { months.filter { $0.whPerKm != nil } }
 
-    private func previous(_ m: TeslaInsightsView.MonthRow) -> TeslaInsightsView.MonthRow? {
+    private func previous(_ m: ModernInsightsView.MonthRow) -> ModernInsightsView.MonthRow? {
         rated.last { $0.id < m.id }
     }
 
-    private func yearBefore(_ m: TeslaInsightsView.MonthRow) -> TeslaInsightsView.MonthRow? {
+    private func yearBefore(_ m: ModernInsightsView.MonthRow) -> ModernInsightsView.MonthRow? {
         guard let d = Calendar.current.date(byAdding: .year, value: -1, to: m.id) else { return nil }
         return rated.first { $0.id == d }
     }
 
-    // negative means the car used less
-    private func change(_ now: TeslaInsightsView.MonthRow, _ then: TeslaInsightsView.MonthRow?) -> Double? {
+    // Negative means the car used less
+    private func change(_ now: ModernInsightsView.MonthRow, _ then: ModernInsightsView.MonthRow?) -> Double? {
         guard let a = now.whPerKm, let b = then?.whPerKm, b > 0 else { return nil }
         return (a - b) / b * 100
     }
@@ -1104,8 +1104,8 @@ private struct MonthEfficiencyCard: View {
         let top = shown.compactMap(\.whPerKm).max() ?? 1
 
         return VStack(alignment: .leading, spacing: 10) {
-            TeslaSectionTitle(text: "Efficiency month by month")
-            TeslaCard {
+            ModernSectionTitle(text: "Efficiency month by month")
+            ModernCard {
                 VStack(alignment: .leading, spacing: 18) {
                     if let latest {
                         VStack(alignment: .leading, spacing: 6) {
@@ -1114,7 +1114,7 @@ private struct MonthEfficiencyCard: View {
                                 .monospacedDigit()
                             Text(monthName(latest.id).capitalized)
                                 .font(.caption)
-                                .foregroundStyle(TeslaTheme.secondary)
+                                .foregroundStyle(ModernTheme.secondary)
                             if let prev = previous(latest), let c = change(latest, prev) {
                                 ChangeLabel(percent: c, against: monthName(prev.id))
                             }
@@ -1126,15 +1126,15 @@ private struct MonthEfficiencyCard: View {
 
                     if shown.count >= 2, let best, let worst {
                         HStack {
-                            TeslaMetric(value: formatEfficiency(best.whPerKm), caption: "Best month", icon: "leaf")
-                            TeslaMetric(value: formatEfficiency(worst.whPerKm), caption: "Highest use", icon: "thermometer.snowflake")
+                            ModernMetric(value: formatEfficiency(best.whPerKm), caption: "Best month", icon: "leaf")
+                            ModernMetric(value: formatEfficiency(worst.whPerKm), caption: "Highest use", icon: "thermometer.snowflake")
                         }
                         HStack {
                             Text(monthName(best.id).capitalized).frame(maxWidth: .infinity, alignment: .leading)
                             Text(monthName(worst.id).capitalized).frame(maxWidth: .infinity, alignment: .leading)
                         }
                         .font(.caption2)
-                        .foregroundStyle(TeslaTheme.tertiary)
+                        .foregroundStyle(ModernTheme.tertiary)
                     }
 
                     VStack(spacing: 10) {
@@ -1144,7 +1144,7 @@ private struct MonthEfficiencyCard: View {
                                     .frame(width: 64, alignment: .leading)
                                 GeometryReader { geo in
                                     Capsule()
-                                        .fill(m.id == best?.id ? TeslaTheme.charging : m.id == worst?.id ? TeslaTheme.climateHot : TeslaTheme.series[0])
+                                        .fill(m.id == best?.id ? ModernTheme.charging : m.id == worst?.id ? ModernTheme.climateHot : ModernTheme.series[0])
                                         .frame(width: max(6, geo.size.width * (m.whPerKm ?? 0) / top))
                                 }
                                 .frame(height: 8)
@@ -1153,9 +1153,9 @@ private struct MonthEfficiencyCard: View {
                                 Group {
                                     if let c = change(m, previous(m)) {
                                         Text(String(format: "%+.0f%%", c))
-                                            .foregroundStyle(c <= 0 ? TeslaTheme.charging : TeslaTheme.climateHot)
+                                            .foregroundStyle(c <= 0 ? ModernTheme.charging : ModernTheme.climateHot)
                                     } else {
-                                        Text("–").foregroundStyle(TeslaTheme.tertiary)
+                                        Text("–").foregroundStyle(ModernTheme.tertiary)
                                     }
                                 }
                                 .frame(width: 48, alignment: .trailing)
@@ -1166,7 +1166,7 @@ private struct MonthEfficiencyCard: View {
 
                     Text("\(efficiencyUnit()) per month, and the change from the month before. Lower is better. Cold months use more for heating and a cold battery.")
                         .font(.caption2)
-                        .foregroundStyle(TeslaTheme.tertiary)
+                        .foregroundStyle(ModernTheme.tertiary)
                 }
             }
         }
@@ -1187,6 +1187,6 @@ private struct ChangeLabel: View {
             Image(systemName: less ? "arrow.down.right" : "arrow.up.right")
         }
         .font(.footnote)
-        .foregroundStyle(less ? TeslaTheme.charging : TeslaTheme.climateHot)
+        .foregroundStyle(less ? ModernTheme.charging : ModernTheme.climateHot)
     }
 }

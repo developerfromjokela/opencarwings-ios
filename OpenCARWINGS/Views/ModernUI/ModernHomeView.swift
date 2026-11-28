@@ -1,5 +1,5 @@
 //
-//  TeslaHomeView.swift
+//  ModernHomeView.swift
 //  OpenCARWINGS
 //
 //  Created by Tenaya Masai on 23.11.2026.
@@ -9,7 +9,7 @@ import SwiftUI
 import MapKit
 import RestAPI
 
-struct TeslaHomeView: View {
+struct ModernHomeView: View {
     @Binding var car: RestAPI.Car?
     @Binding var pages: [HomeItemData]
     @Binding var outside: Bool
@@ -18,26 +18,26 @@ struct TeslaHomeView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            TeslaStatusLine(car: $car, session: session)
+            ModernStatusLine(car: $car, session: session)
                 .padding(.horizontal, 24)
                 .padding(.top, 4)
 
-            TeslaCarStage(car: $car)
+            ModernCarStage(car: $car)
                 .padding(.top, 4)
 
-            TeslaQuickControls(car: $car, sendCommand: sendCommand)
+            ModernQuickControls(car: $car, sendCommand: sendCommand)
                 .padding(.horizontal, 24)
                 .padding(.bottom, 20)
 
             if let locationPage = pages.first(where: { $0.text == "Location" }), let car, car.hasValidLocation {
-                TeslaMapCard(car: car, destination: locationPage.destination, address: locationPage.subText, ctxOut: $outside)
+                ModernMapCard(car: car, destination: locationPage.destination, address: locationPage.subText, ctxOut: $outside)
                     .padding(.horizontal, 16)
                     .padding(.bottom, 8)
             }
 
             VStack(spacing: 0) {
                 ForEach(pages.filter { $0.text != "Location" }, id: \.text) { page in
-                    TeslaRow(item: page, ctxOut: $outside)
+                    ModernRow(item: page, ctxOut: $outside)
                 }
             }
             .padding(.top, 4)
@@ -51,7 +51,7 @@ struct TeslaHomeView: View {
                     Text(formatDistance(Measurement(value: Double(car.odometer ?? 0), unit: UnitLength.kilometers)))
                         .font(.caption2)
                 }
-                .foregroundStyle(TeslaTheme.tertiary)
+                .foregroundStyle(ModernTheme.tertiary)
                 .frame(maxWidth: .infinity)
                 .padding(.top, 28)
                 .padding(.bottom, 40)
@@ -62,7 +62,7 @@ struct TeslaHomeView: View {
 
 // MARK: - Status line ("▮▮▮▯ 142 km · Parked · Updated 4 min ago")
 
-struct TeslaStatusLine: View {
+struct ModernStatusLine: View {
     @Binding var car: RestAPI.Car?
     let session: SessionBindings
 
@@ -76,7 +76,7 @@ struct TeslaStatusLine: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 10) {
-                TeslaBatteryGauge(level: (car?.socValue ?? 0) / 100.0, charging: car?.isChargingNow == true, showsPercent: true)
+                ModernBatteryGauge(level: (car?.socValue ?? 0) / 100.0, charging: car?.isChargingNow == true, showsPercent: true)
                     .frame(width: 58, height: 26)
                     .accessibilityElement()
                     .accessibilityLabel(Text(formatPercentageValue(value: car?.socValue ?? 0)))
@@ -87,11 +87,11 @@ struct TeslaStatusLine: View {
                     .contentTransition(.numericText())
 
                 if let cabinTemp {
-                    TeslaTempChip(icon: "thermometer.medium", celsius: cabinTemp, label: "Cabin temperature")
+                    ModernTempChip(icon: "thermometer.medium", celsius: cabinTemp, label: "Cabin temperature")
                 }
 
                 if let batteryTemp {
-                    TeslaTempChip(icon: "minus.plus.batteryblock", celsius: batteryTemp, label: "Battery temperature")
+                    ModernTempChip(icon: "minus.plus.batteryblock", celsius: batteryTemp, label: "Battery temperature")
                 }
 
                 Spacer()
@@ -104,17 +104,17 @@ struct TeslaStatusLine: View {
                     ProgressView().controlSize(.mini).tint(.white)
                     Text(car?.commandTypeDisplay ?? "")
                         .font(.subheadline)
-                        .foregroundStyle(TeslaTheme.secondary)
+                        .foregroundStyle(ModernTheme.secondary)
                         .lineLimit(1)
                 } else {
                     Text(PageHeader(selectedCar: $car).statusText)
                         .font(.subheadline)
-                        .foregroundStyle(car?.isChargingNow == true ? TeslaTheme.charging : TeslaTheme.secondary)
+                        .foregroundStyle(car?.isChargingNow == true ? ModernTheme.charging : ModernTheme.secondary)
                     if let updated = relativeTime(car?.lastConnection) {
-                        Text("·").foregroundStyle(TeslaTheme.tertiary)
+                        Text("·").foregroundStyle(ModernTheme.tertiary)
                         Text(updated)
                             .font(.subheadline)
-                            .foregroundStyle(TeslaTheme.tertiary)
+                            .foregroundStyle(ModernTheme.tertiary)
                             .lineLimit(1)
                     }
                 }
@@ -142,16 +142,16 @@ struct TeslaStatusLine: View {
 }
 
 // Under 0 °C blue, 0–23 °C green, 24 °C and up red.
-struct TeslaTempChip: View {
+struct ModernTempChip: View {
     let icon: String
     let celsius: Double
     let label: LocalizedStringKey
 
     private var color: Color {
         let rounded = celsius.rounded()
-        if rounded < 0 { return TeslaTheme.active }
-        if rounded < 24 { return TeslaTheme.charging }
-        return TeslaTheme.warning
+        if rounded < 0 { return ModernTheme.active }
+        if rounded < 24 { return ModernTheme.charging }
+        return ModernTheme.warning
     }
 
     private var text: String { formatTemp(Measurement(value: celsius.rounded(), unit: .celsius)) }
@@ -173,7 +173,7 @@ struct TeslaTempChip: View {
     }
 }
 
-struct TeslaBatteryGauge: View {
+struct ModernBatteryGauge: View {
     var level: Double
     var charging: Bool
     var showsPercent = false
@@ -187,7 +187,7 @@ struct TeslaBatteryGauge: View {
         GeometryReader { geo in
             let clamped = min(max(level, 0), 1)
             let h = geo.size.height
-            // body is the width minus the 2 pt cap and 1.5 pt gap, the fill sits 2 pt inside it
+            // Body is the width minus the 2 pt cap and 1.5 pt gap, the fill sits 2 pt inside it
             let fillWidth = max(0, (geo.size.width - 3.5 - 4) * clamped)
             HStack(spacing: 1.5) {
                 ZStack(alignment: .leading) {
@@ -202,7 +202,7 @@ struct TeslaBatteryGauge: View {
                         .frame(width: fillWidth)
                         .padding(2)
                     if showsPercent {
-                        // white over the empty part, black over the fill
+                        // White over the empty part, black over the fill
                         label(h).foregroundStyle(.white)
                         label(h).foregroundStyle(.black)
                             .mask(alignment: .leading) {
@@ -246,7 +246,7 @@ struct TeslaBatteryGauge: View {
 
 // MARK: - Car on a lit "floor"
 
-struct TeslaCarStage: View {
+struct ModernCarStage: View {
     @Binding var car: RestAPI.Car?
 
     var body: some View {
@@ -266,7 +266,7 @@ struct TeslaCarStage: View {
                 Ellipse()
                     .fill(
                         RadialGradient(
-                            colors: [TeslaTheme.charging.opacity(0.22), .clear],
+                            colors: [ModernTheme.charging.opacity(0.22), .clear],
                             center: .center, startRadius: 0, endRadius: 160
                         )
                     )
@@ -286,7 +286,7 @@ struct TeslaCarStage: View {
 
 // MARK: - Four quick controls: lock · climate · charge · flash
 
-struct TeslaQuickControls: View {
+struct ModernQuickControls: View {
     @Binding var car: RestAPI.Car?
     let sendCommand: SendCommand
 
@@ -320,7 +320,7 @@ struct TeslaQuickControls: View {
 
             quickButton(car?.evInfo.isPluggedIn == true ? "ev.plug.ac.type.2" : "bolt",
                         isOn: car?.isChargingNow == true,
-                        tint: TeslaTheme.charging,
+                        tint: ModernTheme.charging,
                         busy: car?.isBusy(2, 6) == true) {
                 guard car?.isChargingNow != true else { return }
                 if car?.supports(6) == true {
@@ -358,7 +358,7 @@ struct TeslaQuickControls: View {
         }
     }
 
-    private func quickButton(_ icon: String, isOn: Bool = false, tint: Color = TeslaTheme.active, busy: Bool, spin: Bool = false, action: @escaping () -> Void) -> some View {
+    private func quickButton(_ icon: String, isOn: Bool = false, tint: Color = ModernTheme.active, busy: Bool, spin: Bool = false, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             ZStack {
                 Circle()
@@ -376,7 +376,7 @@ struct TeslaQuickControls: View {
             .frame(width: 58, height: 58)
             .contentShape(Circle())
         }
-        .buttonStyle(TeslaPressStyle())
+        .buttonStyle(ModernPressStyle())
         .disabled(car?.isCommandRequested == true)
     }
 }
@@ -392,7 +392,7 @@ extension Car {
     var hasValidLocation: Bool { coordinate != nil }
 }
 
-struct TeslaMapCard: View {
+struct ModernMapCard: View {
     let car: RestAPI.Car
     let destination: any View
     let address: String?
@@ -406,8 +406,8 @@ struct TeslaMapCard: View {
                     Map(initialPosition: .region(MKCoordinateRegion(center: coord, latitudinalMeters: 700, longitudinalMeters: 700))) {
                         Annotation("", coordinate: coord) {
                             ZStack {
-                                Circle().fill(TeslaTheme.active.opacity(0.25)).frame(width: 34, height: 34)
-                                Circle().fill(TeslaTheme.active).frame(width: 14, height: 14)
+                                Circle().fill(ModernTheme.active.opacity(0.25)).frame(width: 34, height: 34)
+                                Circle().fill(ModernTheme.active).frame(width: 14, height: 14)
                                     .overlay(Circle().stroke(.white, lineWidth: 2))
                             }
                         }
@@ -425,18 +425,18 @@ struct TeslaMapCard: View {
                         if let address, !address.isEmpty {
                             Text(LocalizedStringKey(address))
                                 .font(.footnote)
-                                .foregroundStyle(TeslaTheme.secondary)
+                                .foregroundStyle(ModernTheme.secondary)
                                 .lineLimit(1)
                         }
                     }
                     Spacer()
                     Image(systemName: "chevron.right")
                         .font(.footnote.weight(.semibold))
-                        .foregroundStyle(TeslaTheme.tertiary)
+                        .foregroundStyle(ModernTheme.tertiary)
                 }
                 .padding(14)
             }
-            .background(TeslaTheme.surface)
+            .background(ModernTheme.surface)
             .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         }
@@ -447,7 +447,7 @@ struct TeslaMapCard: View {
 
 // MARK: - Plain list row
 
-struct TeslaRow: View {
+struct ModernRow: View {
     var item: HomeItemData
     @Binding var ctxOut: Bool
     @State private var isActive = false
@@ -464,14 +464,14 @@ struct TeslaRow: View {
                     if let sub = item.subText, !sub.isEmpty {
                         Text(LocalizedStringKey(sub))
                             .font(.footnote)
-                            .foregroundStyle(TeslaTheme.secondary)
+                            .foregroundStyle(ModernTheme.secondary)
                             .lineLimit(1)
                     }
                 }
                 Spacer()
                 Image(systemName: "chevron.right")
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(TeslaTheme.tertiary)
+                    .foregroundStyle(ModernTheme.tertiary)
             }
             .foregroundStyle(.white)
             .padding(.horizontal, 24)

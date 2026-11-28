@@ -17,7 +17,7 @@ final class AppLock: ObservableObject {
     static let shared = AppLock()
 
     static let pinLength = 4
-    // a quick trip to another app doesn't ask again
+    // A quick trip to another app doesn't ask again
     private let graceSeconds: TimeInterval = 60
     private let maxAttempts = 5
     private let waitSeconds: TimeInterval = 30
@@ -28,12 +28,12 @@ final class AppLock: ObservableObject {
     }
 
     @Published private(set) var isLocked: Bool { didSet { updateWindow() } }
-    // covers the screen in the app switcher
+    // Covers the screen in the app switcher
     @Published private(set) var isHidden = false { didSet { updateWindow() } }
     @Published private(set) var lockedUntil: Date? = nil
     private var failures = 0
     private var backgroundedAt: Date? = nil
-    // its own window, so it also covers sheets that are open
+    // Its own window, so it also covers sheets that are open
     private var window: UIWindow? = nil
 
     var isEnabled: Bool { storedHash != nil }
@@ -57,7 +57,7 @@ final class AppLock: ObservableObject {
 
     private var storedHash: String? { try? KeychainConfig.keychain().get(pinKey) }
 
-    // salt:sha256(salt + pin)
+    // Salt:sha256(salt + pin)
     private func hash(_ pin: String, salt: String) -> String {
         let digest = SHA256.hash(data: Data((salt + pin).utf8))
         return salt + ":" + digest.map { String(format: "%02x", $0) }.joined()
@@ -75,7 +75,7 @@ final class AppLock: ObservableObject {
         objectWillChange.send()
     }
 
-    // false also while waiting after too many wrong tries
+    // False also while waiting after too many wrong tries
     func unlock(pin: String) -> Bool {
         if let lockedUntil, lockedUntil > Date() { return false }
         guard let stored = storedHash, let salt = stored.split(separator: ":").first else { return false }
@@ -98,7 +98,7 @@ final class AppLock: ObservableObject {
         if ok { unlocked() }
     }
 
-    // a forgotten PIN can be removed with the iPhone's own passcode
+    // A forgotten PIN can be removed with the iPhone's own passcode
     func resetWithDevicePasscode() async {
         let ok = (try? await LAContext().evaluatePolicy(.deviceOwnerAuthentication,
                                                         localizedReason: NSLocalizedString("Remove the app PIN", comment: ""))) ?? false

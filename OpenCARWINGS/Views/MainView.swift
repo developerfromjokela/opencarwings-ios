@@ -52,6 +52,7 @@ struct MainView: View {
     @State private var notInitialWSConnect = false
     @State private var showSettings = false
     @State private var languageChanged = false
+    @AppStorage(UIStyle.storageKey) private var uiStyle = UIStyle.defaultStyle.rawValue
     @AppStorage(AppLanguage.storageKey) private var languageCode = AppLanguage.norwegian.rawValue
 
     private var languageBinding: Binding<String> {
@@ -136,9 +137,14 @@ struct MainView: View {
     private func homeContent(showStatus: Bool) -> some View {
         GeometryReader { geo in
             ScrollView {
-                if showStatus {
-                    TeslaHomeView(car: $selectedCar, pages: $pages, outside: $ctxOutside, session: SessionBindings(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar), sendCommand: sendTCUCommand)
+                if showStatus && uiStyle == UIStyle.modern.rawValue {
+                    ModernHomeView(car: $selectedCar, pages: $pages, outside: $ctxOutside, session: SessionBindings(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar), sendCommand: sendTCUCommand)
                 } else {
+                    if showStatus {
+                        CarStatusView(car: $selectedCar, sendCommand: sendTCUCommand, embedded: true)
+                    }
+                    
+                    // Control sections
                     PagesList(pages: $pages, outside: $ctxOutside)
                     
                     Spacer().padding(.bottom, 20)
@@ -165,6 +171,13 @@ struct MainView: View {
                             VStack(alignment: .leading) {
                                 Text("App Version")
                                 Text("\(Bundle.main.releaseVersionNumber ?? "??") (\(Bundle.main.buildVersionNumber ?? "0"))")
+                            }
+                            Picker(selection: $uiStyle) {
+                                ForEach(UIStyle.allCases) { style in
+                                    Text(style.name).tag(style.rawValue)
+                                }
+                            } label: {
+                                Text("Interface")
                             }
                             VStack(alignment: .leading) {
                                 Picker(selection: languageBinding) {
@@ -210,6 +223,13 @@ struct MainView: View {
                             VStack(alignment: .leading) {
                                 Text("App Version")
                                 Text("\(Bundle.main.releaseVersionNumber) (\(Bundle.main.buildVersionNumber))")
+                            }
+                            Picker(selection: $uiStyle) {
+                                ForEach(UIStyle.allCases) { style in
+                                    Text(style.name).tag(style.rawValue)
+                                }
+                            } label: {
+                                Text("Interface")
                             }
                             VStack(alignment: .leading) {
                                 Picker(selection: languageBinding) {
@@ -303,6 +323,7 @@ struct MainView: View {
             }
         }
         .onAppear(perform: constructPages).onChange(of: hSizeClass) { _, _ in constructPages() }
+        .onChange(of: uiStyle) { _, _ in constructPages() }
         .onChange(of: liveActivityKey, initial: true) { _, _ in ChargingActivityController.sync(selectedCar) }
         .onChange(of: scenePhase) { _, phase in if phase == .active { ChargingActivityController.sync(selectedCar) } }.loadingDialog(isPresented: $signOutProgress, message: "Signing in...").alert(errorMsg, isPresented: $showError) {}
     }
@@ -764,19 +785,47 @@ struct MainView: View {
     }
 
     private func constructPages() {
-        if hSizeClass != .regular {
-            constructTeslaPages()
+        if uiStyle == UIStyle.modern.rawValue {
+            constructModernPages()
             return
         }
         pages = [
             HomeItemData(icon: "bolt.car.fill", text: "EV Info", subText: .constant(nil), destination: EVInfoView(car: $selectedCar, sendCommand: sendTCUCommand)),
             HomeItemData(icon: "location.fill", text: "Location", subText: $geocodedLoc, destination: LocationView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, carLocation: $selectedCar)),
-            HomeItemData(icon: "map.fill", text: "Trip planner", subText: .constant(nil), destination: TeslaTripPlannerView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar)),
-            HomeItemData(icon: "creditcard.fill", text: "Charging costs", subText: .constant(nil), destination: TeslaChargingCostView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar)),
             HomeItemData(icon: "point.bottomleft.forward.to.point.topright.scurvepath", text: "Journeys & Charging", subText: .constant(nil), destination: JournalMainView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar)),
-            HomeItemData(icon: "chart.bar.xaxis", text: "Insights", subText: .constant(nil), destination: TeslaInsightsView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar)),
-            HomeItemData(icon: "timer", text: "Schedule", subText: $timerText, destination: TeslaScheduleView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar, sendCommand: sendTCUCommand)),
-            HomeItemData(icon: "wrench.and.screwdriver.fill", text: "Service", subText: .constant(nil), destination: TeslaServiceView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar)),
+            HomeItemData(icon: "timer", text: "Timers", subText: $timerText, destination: TimersView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar)),
+            HomeItemData(icon: "bell.fill", text: "Notifications", subText: .constant(nil), destination: AlertsView(alerts: $alerts)),
+        ]
+        if hSizeClass == .regular {
+            // Wide screens only
+            pages.insert(
+                HomeItemData(icon: "car.fill", text: "Vehicle Status", subText: .constant(nil), destination: CarStatusView(car: $selectedCar, sendCommand: sendTCUCommand, embedded: false)),
+                at: 0)
+        }
+        if (selectedCar?.tcuType == .continental2012) {
+            pages.append(
+                HomeItemData(icon: "gear", text: "TCU Settings", subText: .constant(nil), destination: TCUSettingsView(car: $selectedCar, sendCommand: sendTCUCommand)))
+        }
+        if (selectedCar?.tcuType == .ficosa2016) {
+            pages.append(
+                HomeItemData(icon: "waveform.path.ecg.rectangle", text: "Vehicle Health", subText: .constant(nil), destination: VehicleHealthView(car: $selectedCar)))
+        }
+    }
+    
+    private func constructModernPages() {
+        if hSizeClass != .regular {
+            constructModernPhonePages()
+            return
+        }
+        pages = [
+            HomeItemData(icon: "bolt.car.fill", text: "EV Info", subText: .constant(nil), destination: EVInfoView(car: $selectedCar, sendCommand: sendTCUCommand)),
+            HomeItemData(icon: "location.fill", text: "Location", subText: $geocodedLoc, destination: LocationView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, carLocation: $selectedCar)),
+            HomeItemData(icon: "map.fill", text: "Trip planner", subText: .constant(nil), destination: ModernTripPlannerView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar)),
+            HomeItemData(icon: "creditcard.fill", text: "Charging costs", subText: .constant(nil), destination: ModernChargingCostView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar)),
+            HomeItemData(icon: "point.bottomleft.forward.to.point.topright.scurvepath", text: "Journeys & Charging", subText: .constant(nil), destination: JournalMainView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar)),
+            HomeItemData(icon: "chart.bar.xaxis", text: "Insights", subText: .constant(nil), destination: ModernInsightsView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar)),
+            HomeItemData(icon: "timer", text: "Schedule", subText: $timerText, destination: ModernScheduleView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar, sendCommand: sendTCUCommand)),
+            HomeItemData(icon: "wrench.and.screwdriver.fill", text: "Service", subText: .constant(nil), destination: ModernServiceView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar)),
             HomeItemData(icon: "bell.fill", text: "Notifications", subText: .constant(nil), destination: AlertsView(alerts: $alerts)),
         ]
         pages.insert(
@@ -792,19 +841,19 @@ struct MainView: View {
         }
     }
 
-    private func constructTeslaPages() {
+    private func constructModernPhonePages() {
         pages = [
-            HomeItemData(icon: "car.side", text: "Controls", subText: .constant(nil), destination: TeslaControlsView(car: $selectedCar, sendCommand: sendTCUCommand)),
-            HomeItemData(icon: "fan", text: "Climate", subText: .constant(nil), destination: TeslaClimateView(car: $selectedCar, sendCommand: sendTCUCommand)),
-            HomeItemData(icon: "bolt", text: "Charging", subText: .constant(nil), destination: TeslaChargingView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar, sendCommand: sendTCUCommand)),
+            HomeItemData(icon: "car.side", text: "Controls", subText: .constant(nil), destination: ModernControlsView(car: $selectedCar, sendCommand: sendTCUCommand)),
+            HomeItemData(icon: "fan", text: "Climate", subText: .constant(nil), destination: ModernClimateView(car: $selectedCar, sendCommand: sendTCUCommand)),
+            HomeItemData(icon: "bolt", text: "Charging", subText: .constant(nil), destination: ModernChargingView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar, sendCommand: sendTCUCommand)),
             HomeItemData(icon: "location", text: "Location", subText: $geocodedLoc, destination: LocationView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, carLocation: $selectedCar)),
-            HomeItemData(icon: "map", text: "Trip planner", subText: .constant(nil), destination: TeslaTripPlannerView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar)),
-            HomeItemData(icon: "creditcard", text: "Charging costs", subText: .constant(nil), destination: TeslaChargingCostView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar)),
-            HomeItemData(icon: "calendar.badge.clock", text: "Schedule", subText: $timerText, destination: TeslaScheduleView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar, sendCommand: sendTCUCommand)),
+            HomeItemData(icon: "map", text: "Trip planner", subText: .constant(nil), destination: ModernTripPlannerView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar)),
+            HomeItemData(icon: "creditcard", text: "Charging costs", subText: .constant(nil), destination: ModernChargingCostView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar)),
+            HomeItemData(icon: "calendar.badge.clock", text: "Schedule", subText: $timerText, destination: ModernScheduleView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar, sendCommand: sendTCUCommand)),
             HomeItemData(icon: "point.topleft.down.to.point.bottomright.curvepath", text: "Trips", subText: .constant(nil), destination: JournalMainView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar)),
-            HomeItemData(icon: "chart.bar.xaxis", text: "Insights", subText: .constant(nil), destination: TeslaInsightsView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar)),
+            HomeItemData(icon: "chart.bar.xaxis", text: "Insights", subText: .constant(nil), destination: ModernInsightsView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar)),
             HomeItemData(icon: "battery.75", text: "Battery", subText: .constant(nil), destination: EVInfoView(car: $selectedCar, sendCommand: sendTCUCommand)),
-            HomeItemData(icon: "wrench.and.screwdriver", text: "Service", subText: .constant(nil), destination: TeslaServiceView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar)),
+            HomeItemData(icon: "wrench.and.screwdriver", text: "Service", subText: .constant(nil), destination: ModernServiceView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar)),
             HomeItemData(icon: "bell", text: "Notifications", subText: .constant(nil), destination: AlertsView(alerts: $alerts)),
         ]
         if (selectedCar?.tcuType == .continental2012) {

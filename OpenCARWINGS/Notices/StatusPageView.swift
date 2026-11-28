@@ -8,7 +8,7 @@
 import SwiftUI
 import WebKit
 
-// the public status page shown inside the app
+// The public status page shown inside the app
 struct StatusPageView: View {
     let url: URL
 
@@ -24,7 +24,7 @@ struct StatusPageView: View {
                 VStack(spacing: 12) {
                     Image(systemName: "wifi.exclamationmark")
                         .font(.system(size: 32))
-                        .foregroundStyle(TeslaTheme.tertiary)
+                        .foregroundStyle(ModernTheme.tertiary)
                     Text("Couldn't load the status page")
                         .font(.system(size: 15, weight: .medium))
                     Button("Try again") {
@@ -34,12 +34,12 @@ struct StatusPageView: View {
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(TeslaTheme.background)
+                .background(ModernTheme.background)
             } else if loading {
                 ProgressView()
             }
         }
-        .background(TeslaTheme.background.ignoresSafeArea())
+        .background(ModernTheme.background.ignoresSafeArea())
         .navigationTitle(Text("Status page"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -91,7 +91,7 @@ private struct StatusWebView: UIViewRepresentable {
             parent.failed = true
         }
 
-        // links off the status page go to Safari
+        // Links off the status page go to Safari
         @MainActor
         func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction) async -> WKNavigationActionPolicy {
             if navigationAction.navigationType == .linkActivated, let target = navigationAction.request.url,

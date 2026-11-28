@@ -14,6 +14,7 @@ struct OpenCARWINGSApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     @StateObject private var notices = NoticeCenter()
     @AppStorage(AppLanguage.storageKey) private var languageCode = AppLanguage.norwegian.rawValue
+    @AppStorage(UIStyle.storageKey) private var uiStyle = UIStyle.defaultStyle.rawValue
 
     init() {
         AppLanguage.apply()
@@ -21,14 +22,14 @@ struct OpenCARWINGSApp: App {
     
     var body: some Scene {
         WindowGroup {
-            ContentView().dynamicTypeSize(.xSmall ... .accessibility1).preferredColorScheme(.dark).onAppear {
+            ContentView().dynamicTypeSize(.xSmall ... .accessibility1).preferredColorScheme(uiStyle == UIStyle.modern.rawValue ? .dark : nil).onAppear {
                 updateWidgets()
                 // onChange(of: scenePhase) doesn't fire for the first launch
                 AppLock.shared.scenePhaseChanged(.active)
             }
             .overlay { NoticeOverlay(center: notices) }
             .task {
-                // notices from the status page come and go while the app is open
+                // Notices from the status page come and go while the app is open
                 while !Task.isCancelled {
                     try? await Task.sleep(nanoseconds: 60_000_000_000)
                     if UIApplication.shared.applicationState == .active { await notices.refresh() }

@@ -65,12 +65,12 @@ private struct ChoosePinView: View {
             }
             Text(mismatch ? LocalizedStringKey("The PINs didn't match. Try again.") : LocalizedStringKey(" "))
                 .font(.footnote)
-                .foregroundStyle(TeslaTheme.warning)
+                .foregroundStyle(ModernTheme.warning)
             PinPad(onDigit: add, onDelete: { if !pin.isEmpty { pin.removeLast() } })
             Spacer()
         }
         .frame(maxWidth: .infinity)
-        .background(TeslaTheme.background.ignoresSafeArea())
+        .background(ModernTheme.background.ignoresSafeArea())
     }
 
     private func add(_ digit: Int) {
