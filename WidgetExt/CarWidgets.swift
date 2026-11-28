@@ -638,6 +638,7 @@ struct CarTripWidget: Widget {
 
 // MARK: - Control Centre
 
+@available(iOS 18.0, *)
 struct SelectCarControlIntent: ControlConfigurationIntent {
     static var title: LocalizedStringResource = "Select Car"
 
@@ -650,6 +651,7 @@ struct CarControlValue: Sendable {
     var climateOn: Bool
 }
 
+@available(iOS 18.0, *)
 struct CarControlProvider: AppIntentControlValueProvider {
     func previewValue(configuration: SelectCarControlIntent) -> CarControlValue {
         CarControlValue(vin: "", climateOn: false)
@@ -664,6 +666,7 @@ struct CarControlProvider: AppIntentControlValueProvider {
     }
 }
 
+@available(iOS 18.0, *)
 struct SetClimateIntent: SetValueIntent {
     static var title: LocalizedStringResource = "Climate"
     static var isDiscoverable = false
@@ -701,6 +704,7 @@ struct RefreshCarIntent: AppIntent {
     }
 }
 
+@available(iOS 18.0, *)
 struct ClimateControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
         AppIntentControlConfiguration(kind: "CarClimateControl", provider: CarControlProvider()) { value in
@@ -713,6 +717,7 @@ struct ClimateControl: ControlWidget {
     }
 }
 
+@available(iOS 18.0, *)
 struct RefreshControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
         AppIntentControlConfiguration(kind: "CarRefreshControl", provider: CarControlProvider()) { value in

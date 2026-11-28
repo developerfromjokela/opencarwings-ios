@@ -64,7 +64,7 @@ enum WidgetAPI {
             try await client.send(body)
         }
         WidgetCenter.shared.reloadAllTimelines()
-        ControlCenter.shared.reloadAllControls()
+        if #available(iOS 18.0, *) { ControlCenter.shared.reloadAllControls() }
     }
 
     static func selectedCar(_ car: CarEntity?) async -> CarEntity? {

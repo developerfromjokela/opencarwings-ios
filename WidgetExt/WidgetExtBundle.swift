@@ -17,8 +17,10 @@ struct WidgetExtBundle: WidgetBundle {
         CarChargingWidget()
         CarDashboardWidget()
         CarTripWidget()
-        ClimateControl()
-        RefreshControl()
+        if #available(iOS 18.0, *) {
+            ClimateControl()
+            RefreshControl()
+        }
         ChargingLiveActivity()
     }
 }
