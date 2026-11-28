@@ -76,12 +76,8 @@ struct ModernServiceView: View {
         .background(ModernTheme.background.ignoresSafeArea())
         .navigationTitle(Text("Service"))
         .navigationBarTitleDisplayMode(.inline)
-        .refreshable {
-            await load()
-            await serviceStatus.refresh()
-        }
+        .refreshable { await load() }
         .task { await load() }
-        .task { await serviceStatus.refresh() }
     }
 
     // MARK: Status
