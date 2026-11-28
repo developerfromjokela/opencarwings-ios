@@ -10318,6 +10318,266 @@
           }
         }
       }
+    },
+    "Ask the car for fresh data." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Be bilen om ferske data."
+          }
+        }
+      }
+    },
+    "Battery, range, charging, climate, cabin temperature and the last trip, with buttons." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batteri, rekkevidde, lading, klima, kupétemperatur og siste tur, med knapper."
+          }
+        }
+      }
+    },
+    "Cabin" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kupé"
+          }
+        }
+      }
+    },
+    "Cabin temperature and a button to start or stop the climate." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kupétemperatur og en knapp for å starte eller stoppe klimaet."
+          }
+        }
+      }
+    },
+    "Cabin · climate off" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kupé · klima av"
+          }
+        }
+      }
+    },
+    "Cabin · climate on" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kupé · klima på"
+          }
+        }
+      }
+    },
+    "Charge" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lad"
+          }
+        }
+      }
+    },
+    "Dashboard" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oversikt"
+          }
+        }
+      }
+    },
+    "Last trip" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siste tur"
+          }
+        }
+      }
+    },
+    "No car data yet" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen bildata ennå"
+          }
+        }
+      }
+    },
+    "No trips this week" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen turer denne uken"
+          }
+        }
+      }
+    },
+    "No trips yet" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen turer ennå"
+          }
+        }
+      }
+    },
+    "Plugged in or not, charging, and when it will be done. The medium size can start charging." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Om bilen er tilkoblet, om den lader, og når den er ferdig. Mellomstørrelsen kan starte ladingen."
+          }
+        }
+      }
+    },
+    "Range" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rekkevidde"
+          }
+        }
+      }
+    },
+    "Range with climate off and on, and the battery level." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rekkevidde med klima av og på, og batterinivået."
+          }
+        }
+      }
+    },
+    "Ready at %@" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ferdig kl. %@"
+          }
+        }
+      }
+    },
+    "Refresh car" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oppdater bilen"
+          }
+        }
+      }
+    },
+    "Show" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vis"
+          }
+        }
+      }
+    },
+    "Start or stop the climate." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start eller stopp klimaet."
+          }
+        }
+      }
+    },
+    "Stop" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopp"
+          }
+        }
+      }
+    },
+    "The last trip, or this week's driving: distance and consumption." : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siste tur, eller kjøringen denne uken: distanse og forbruk."
+          }
+        }
+      }
+    },
+    "This week" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne uken"
+          }
+        }
+      }
+    },
+    "With climate on: %@" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Med klima på: %@"
+          }
+        }
+      }
+    },
+    "%lld%% battery" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld%% batteri"
+          }
+        }
+      }
+    },
+    "%@ left" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ igjen"
+          }
+        }
+      }
+    },
+    "%lld trips" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld turer"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

@@ -222,26 +222,7 @@ struct WidgetCommandIntent: AppIntent {
     }
 
     func perform() async throws -> some IntentResult {
-        let keychain = KeychainConfig.keychain()
-        var server = (try? keychain.get("ocw_server")) ?? ""
-        if server.isEmpty { server = "https://opencarwings.viaaq.eu" }
-        let token = (try? keychain.get("ocw_access_token")) ?? ""
-        let refresh = (try? keychain.get("ocw_refresh_token")) ?? ""
-        // no lock/unlock/horn from a widget
-        guard [1, 3, 4].contains(command), !token.isEmpty else { return .result() }
-
-        let body = Paths.api.command.vin(vin).post(.init(commandType: Double(command), commandPayload: nil, commandPin: nil))
-        let client = OCWAPIClientFactory.createAPIClient(server, token)
-        do {
-            _ = try await client.send(body)
-        } catch let e as OCWAPIError {
-            if case let .ok(newToken) = await SessionHandler.checkAndRenewSession(client, e, refresh, token), let newToken {
-                try? keychain.set(newToken.access ?? "", key: "ocw_access_token")
-                try? keychain.set(newToken.refresh ?? "", key: "ocw_refresh_token")
-                _ = try? await OCWAPIClientFactory.createAPIClient(server, newToken.access ?? "").send(body)
-            }
-        }
-        WidgetCenter.shared.reloadAllTimelines()
+        await WidgetAPI.send(vin: vin, command: command)
         return .result()
     }
 }

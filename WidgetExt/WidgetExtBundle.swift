@@ -12,6 +12,13 @@ import SwiftUI
 struct WidgetExtBundle: WidgetBundle {
     var body: some Widget {
         CarChargeWidget()
+        CarRangeWidget()
+        CarClimateWidget()
+        CarChargingWidget()
+        CarDashboardWidget()
+        CarTripWidget()
+        ClimateControl()
+        RefreshControl()
         ChargingLiveActivity()
     }
 }
