@@ -22,7 +22,6 @@ struct ModernServiceView: View {
     @State private var absEvents: [CRMABSHistoryRecord] = []
     @State private var absCount = 0
     @State private var loading = true
-    @StateObject private var serviceStatus = ServiceStatus()
 
     @State private var batteryMetric: BatteryMetric = .soh
 
@@ -48,7 +47,6 @@ struct ModernServiceView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 statusSection
-                if ServiceStatus.pageURL != nil { operatorSection }
                 tyreSection
                 batterySection
                 faultSection
@@ -114,66 +112,6 @@ struct ModernServiceView: View {
                           detail: LocalizedStringKey(relativeTime(car?.lastConnection) ?? "–"))
             }
             .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(ModernTheme.surface))
-        }
-    }
-
-    // Our servers and the car's connection, from the public status page
-    private var operatorSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            ModernSectionTitle(text: "Service status")
-            VStack(spacing: 0) {
-                if let incident = serviceStatus.incident, !incident.isEmpty {
-                    StatusRow(level: .warning, title: LocalizedStringKey(incident), detail: "")
-                    Divider().overlay(ModernTheme.hairline).padding(.leading, 52)
-                }
-                if serviceStatus.failed && serviceStatus.services.isEmpty {
-                    StatusRow(level: .unknown, title: "Status page unavailable", detail: "")
-                    Divider().overlay(ModernTheme.hairline).padding(.leading, 52)
-                }
-                ForEach(serviceStatus.services) { service in
-                    StatusRow(level: level(service.state), title: LocalizedStringKey(service.name), detail: detail(service.state))
-                    Divider().overlay(ModernTheme.hairline).padding(.leading, 52)
-                }
-                if let url = ServiceStatus.pageURL {
-                    NavigationLink {
-                        StatusPageView(url: url)
-                    } label: {
-                        HStack(spacing: 14) {
-                            Image(systemName: "waveform.path.ecg")
-                                .font(.system(size: 18))
-                                .frame(width: 24)
-                            Text("Open the status page").font(.system(size: 15, weight: .medium))
-                            Spacer()
-                            Image(systemName: "chevron.right").foregroundStyle(ModernTheme.tertiary)
-                        }
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 12)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(.white)
-                }
-            }
-            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(ModernTheme.surface))
-        }
-    }
-
-    private func level(_ state: ServiceStatus.Service.State) -> StatusRow.Level {
-        switch state {
-        case .up: return .good
-        case .down: return .serious
-        case .pending, .maintenance: return .warning
-        case .unknown: return .unknown
-        }
-    }
-
-    private func detail(_ state: ServiceStatus.Service.State) -> LocalizedStringKey {
-        switch state {
-        case .up: return "Working"
-        case .down: return "Down"
-        case .pending: return "Checking"
-        case .maintenance: return "Maintenance"
-        case .unknown: return "Unknown"
         }
     }
 

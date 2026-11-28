@@ -10139,46 +10139,6 @@
         }
       }
     },
-    "Service status" : {
-      "localizations" : {
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Driftsstatus"
-          }
-        }
-      }
-    },
-    "Working" : {
-      "localizations" : {
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Virker"
-          }
-        }
-      }
-    },
-    "Down" : {
-      "localizations" : {
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nede"
-          }
-        }
-      }
-    },
-    "Checking" : {
-      "localizations" : {
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sjekkes"
-          }
-        }
-      }
-    },
     "Status page" : {
       "localizations" : {
         "nb" : {
@@ -10285,26 +10245,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Basert på signalet fra dekksensorene som bilen lagrer for hver tur."
-          }
-        }
-      }
-    },
-    "Open the status page" : {
-      "localizations" : {
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Åpne statussiden"
-          }
-        }
-      }
-    },
-    "Status page unavailable" : {
-      "localizations" : {
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Statussiden svarer ikke"
           }
         }
       }

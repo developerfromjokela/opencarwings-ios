@@ -29,7 +29,7 @@ struct OpenCARWINGSApp: App {
             }
             .overlay { NoticeOverlay(center: notices) }
             .task {
-                // Notices from the status page come and go while the app is open
+                // Notices come and go while the app is open
                 while !Task.isCancelled {
                     try? await Task.sleep(nanoseconds: 60_000_000_000)
                     if UIApplication.shared.applicationState == .active { await notices.refresh() }
