@@ -13,11 +13,12 @@ struct TeslaHomeView: View {
     @Binding var car: RestAPI.Car?
     @Binding var pages: [HomeItemData]
     @Binding var outside: Bool
+    let session: SessionBindings
     let sendCommand: SendCommand
 
     var body: some View {
         VStack(spacing: 0) {
-            TeslaStatusLine(car: $car)
+            TeslaStatusLine(car: $car, session: session)
                 .padding(.horizontal, 24)
                 .padding(.top, 4)
 
@@ -63,6 +64,14 @@ struct TeslaHomeView: View {
 
 struct TeslaStatusLine: View {
     @Binding var car: RestAPI.Car?
+    let session: SessionBindings
+
+    @State private var batteryTemp: Double? = nil
+
+    private var cabinTemp: Double? {
+        guard car?.tcuVer == "TCU033" else { return nil }
+        return car?.evInfo.cabinTemp
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -76,6 +85,14 @@ struct TeslaStatusLine: View {
                     .font(.system(.title3, design: .rounded).weight(.semibold))
                     .monospacedDigit()
                     .contentTransition(.numericText())
+
+                if let cabinTemp {
+                    TeslaTempChip(icon: "thermometer.medium", celsius: cabinTemp, label: "Cabin temperature")
+                }
+
+                if let batteryTemp {
+                    TeslaTempChip(icon: "minus.plus.batteryblock", celsius: batteryTemp, label: "Battery temperature")
+                }
 
                 Spacer()
 
@@ -103,6 +120,56 @@ struct TeslaStatusLine: View {
                 }
             }
         }
+        .task(id: car?.lastConnection) { await loadBatteryTemp() }
+    }
+
+    private func loadBatteryTemp() async {
+        guard let vin = car?.vin else { return }
+        var readings: [(at: Date, celsius: Double)] = []
+        if let trips = try? await session.authorized({ client in
+            try await client.send(Paths.api.car.vin(vin).probe.trips.get(page: nil, pageSize: 5)).value.results
+        }) {
+            readings += trips.compactMap { t in t.bdaAvgTempEnd.map { (at: t.endTs, celsius: $0) } }
+        }
+        if let charges = try? await session.authorized({ client in
+            try await client.send(Paths.api.car.vin(vin).probe.chargingHistory.get(page: nil, pageSize: 5)).value.results
+        }) {
+            readings += charges.compactMap { c in c.battAvgTempEnd.map { (at: c.endTime, celsius: Double($0)) } }
+        }
+        let valid = readings.filter { $0.celsius > -40 && $0.celsius < 87.5 }
+        batteryTemp = valid.max { $0.at < $1.at }?.celsius
+    }
+}
+
+// Under 0 °C blue, 0–23 °C green, 24 °C and up red.
+struct TeslaTempChip: View {
+    let icon: String
+    let celsius: Double
+    let label: LocalizedStringKey
+
+    private var color: Color {
+        let rounded = celsius.rounded()
+        if rounded < 0 { return TeslaTheme.active }
+        if rounded < 24 { return TeslaTheme.charging }
+        return TeslaTheme.warning
+    }
+
+    private var text: String { formatTemp(Measurement(value: celsius.rounded(), unit: .celsius)) }
+
+    var body: some View {
+        HStack(spacing: 3) {
+            Image(systemName: icon)
+                .font(.caption.weight(.semibold))
+            Text(text)
+                .font(.system(.subheadline, design: .rounded).weight(.semibold))
+                .monospacedDigit()
+        }
+        .foregroundStyle(color)
+        .lineLimit(1)
+        .fixedSize()
+        .accessibilityElement()
+        .accessibilityLabel(Text(label))
+        .accessibilityValue(Text(text))
     }
 }
 

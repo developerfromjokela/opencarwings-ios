@@ -10308,6 +10308,16 @@
           }
         }
       }
+    },
+    "Battery temperature" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batteritemperatur"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

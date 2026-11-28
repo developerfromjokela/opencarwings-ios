@@ -137,7 +137,7 @@ struct MainView: View {
         GeometryReader { geo in
             ScrollView {
                 if showStatus {
-                    TeslaHomeView(car: $selectedCar, pages: $pages, outside: $ctxOutside, sendCommand: sendTCUCommand)
+                    TeslaHomeView(car: $selectedCar, pages: $pages, outside: $ctxOutside, session: SessionBindings(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar), sendCommand: sendTCUCommand)
                 } else {
                     PagesList(pages: $pages, outside: $ctxOutside)
                     
