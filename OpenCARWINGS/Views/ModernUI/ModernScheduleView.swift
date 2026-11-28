@@ -87,12 +87,12 @@ struct TimerCommandStyle {
 
     static func name(_ command: Int?) -> String {
         switch command {
-        case 1: return NSLocalizedString("Refresh data", comment: "")
-        case 2: return NSLocalizedString("Charge start", comment: "")
-        case 3: return NSLocalizedString("A/C on", comment: "")
-        case 4: return NSLocalizedString("A/C off", comment: "")
-        case 5: return NSLocalizedString("Read configuration", comment: "")
-        default: return NSLocalizedString("Command", comment: "")
+        case 1: return NSLocalizedString("Refresh data", comment: "Timer command")
+        case 2: return NSLocalizedString("Charge start", comment: "Timer command")
+        case 3: return NSLocalizedString("A/C on", comment: "Timer command")
+        case 4: return NSLocalizedString("A/C off", comment: "Timer command")
+        case 5: return NSLocalizedString("Read configuration", comment: "Timer command")
+        default: return NSLocalizedString("Command", comment: "Timer command, unknown type")
         }
     }
 }
@@ -169,7 +169,7 @@ struct ModernScheduleView: View {
         .onAppear { Task { await load() } }
         .onReceive(ticker) { now = $0 }
         .alert(errorMsg ?? "", isPresented: Binding(get: { errorMsg != nil }, set: { if !$0 { errorMsg = nil } })) {}
-        .confirmationDialog(NSLocalizedString("Delete this timer?", comment: ""),
+        .confirmationDialog(NSLocalizedString("Delete this timer?", comment: "Confirmation before deleting a timer"),
                             isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }),
                             titleVisibility: .visible) {
             Button("Delete", role: .destructive) {
@@ -236,8 +236,8 @@ struct ModernScheduleView: View {
 
     private func countdown(to date: Date) -> String {
         let minutes = max(0, Int(date.timeIntervalSince(now) / 60))
-        if minutes < 1 { return NSLocalizedString("now", comment: "") }
-        if minutes < 60 * 24 { return "in " + formatMinutes(minutes) }
+        if minutes < 1 { return NSLocalizedString("now", comment: "Time until the timer runs") }
+        if minutes < 60 * 24 { return String(format: NSLocalizedString("in %@", comment: "Time until the timer runs"), formatMinutes(minutes)) }
         let days = minutes / (60 * 24)
         return String(format: NSLocalizedString("in %d d", comment: "days"), days)
     }
@@ -346,8 +346,8 @@ struct ModernScheduleView: View {
     }
 
     private func dayLabel(_ d: Date, cal: Calendar) -> String {
-        if cal.isDateInToday(d) { return NSLocalizedString("Today", comment: "") }
-        if cal.isDateInTomorrow(d) { return NSLocalizedString("Tomorrow", comment: "") }
+        if cal.isDateInToday(d) { return NSLocalizedString("Today", comment: "Day in the timer agenda") }
+        if cal.isDateInTomorrow(d) { return NSLocalizedString("Tomorrow", comment: "Day in the timer agenda") }
         return d.formatted(.dateTime.weekday(.wide).day().month(.abbreviated))
     }
 
@@ -446,7 +446,7 @@ struct ModernScheduleView: View {
     private func lastRunText(_ t: CommandTimerSetting) -> String {
         let when = relativeTime(t.lastCommandExecution) ?? "--"
         let result = t.lastCommandResult != -1 ? (t.lastCommandResultDisplay ?? "--") : "--"
-        return String(format: NSLocalizedString("Last run %@ · %@", comment: ""), when, result)
+        return String(format: NSLocalizedString("Last run %@ · %@", comment: "When the timer last ran and its result"), when, result)
     }
 
     // MARK: Templates
@@ -464,11 +464,11 @@ struct ModernScheduleView: View {
 
     private var templates: [Template] {
         var list: [Template] = [
-            Template(id: "preheat", name: NSLocalizedString("Weekday pre-heat", comment: ""), command: 3, hour: 7, minute: 0,
+            Template(id: "preheat", name: NSLocalizedString("Weekday pre-heat", comment: "Timer template name"), command: 3, hour: 7, minute: 0,
                      weekdays: true, icon: "fan", subtitle: "A/C on · Mon–Fri 07:00"),
-            Template(id: "night", name: NSLocalizedString("Night charge", comment: ""), command: 2, hour: 1, minute: 0,
+            Template(id: "night", name: NSLocalizedString("Night charge", comment: "Timer template name"), command: 2, hour: 1, minute: 0,
                      weekdays: false, icon: "bolt.fill", subtitle: "Charge start · every day 01:00"),
-            Template(id: "refresh", name: NSLocalizedString("Morning refresh", comment: ""), command: 1, hour: 6, minute: 30,
+            Template(id: "refresh", name: NSLocalizedString("Morning refresh", comment: "Timer template name"), command: 1, hour: 6, minute: 30,
                      weekdays: false, icon: "arrow.clockwise", subtitle: "Refresh data · every day 06:30"),
         ]
         if car?.supports(3) == false { list.removeAll { $0.command == 3 } }
@@ -576,7 +576,7 @@ struct ModernScheduleView: View {
             if let i = timers.firstIndex(where: { $0.id == id }) { timers[i] = updated }
             car?.timerCommands = timers
         } catch {
-            errorMsg = NSLocalizedString("Could not update the timer. Please try again later.", comment: "")
+            errorMsg = errorText(error)
         }
         busyIDs.remove(id)
     }
@@ -591,9 +591,21 @@ struct ModernScheduleView: View {
             timers.removeAll { $0.id == id }
             car?.timerCommands = timers
         } catch {
-            errorMsg = NSLocalizedString("Could not delete the timer. Please try again later.", comment: "")
+            errorMsg = errorText(error)
         }
         busyIDs.remove(id)
+    }
+    
+    private func errorText(_ error: Error) -> String {
+        var msg = "Cannot connect to server. Please try again later."
+        if let apiErr = error as? OCWAPIError {
+            if apiErr.statusCode == 503 {
+                msg = "Server is unavailable. Please try again later."
+            } else {
+                msg = apiErr.apiError?.detail ?? apiErr.apiError?.error ?? msg
+            }
+        }
+        return msg
     }
 }
 

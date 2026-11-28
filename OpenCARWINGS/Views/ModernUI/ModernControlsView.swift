@@ -118,7 +118,7 @@ struct ModernControlsView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(car.commandTypeDisplay)
                             .font(.system(size: 15, weight: .medium))
-                        Text(car.isCommandRequested == true ? NSLocalizedString("Waiting for the car…", comment: "") : car.commandResultDisplay)
+                        Text(car.isCommandRequested == true ? NSLocalizedString("Waiting for the car…", comment: "Shown while a command is sent to the car") : car.commandResultDisplay)
                             .font(.caption)
                             .foregroundStyle(ModernTheme.secondary)
                     }

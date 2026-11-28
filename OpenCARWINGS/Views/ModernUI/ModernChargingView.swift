@@ -56,7 +56,7 @@ struct ModernChargingView: View {
             Text(statusLine)
                 .font(.subheadline)
                 .foregroundStyle(charging ? ModernTheme.charging : ModernTheme.secondary)
-            Text(formatDistance(Measurement(value: Double(car?.evInfo.rangeAcoff ?? 0), unit: UnitLength.kilometers)) + " " + NSLocalizedString("estimated range", comment: ""))
+            Text(formatDistance(Measurement(value: Double(car?.evInfo.rangeAcoff ?? 0), unit: UnitLength.kilometers)) + " " + NSLocalizedString("estimated range", comment: "Caption after the range on the charging screen"))
                 .font(.footnote)
                 .foregroundStyle(ModernTheme.tertiary)
         }
@@ -66,21 +66,21 @@ struct ModernChargingView: View {
 
     private var statusLine: String {
         guard let car else { return "" }
-        if car.evInfo.isChargingInterrupted == true { return NSLocalizedString("Charging Interrupted", comment: "") }
-        if car.evInfo.isQuickCharging == true { return NSLocalizedString("Quick-charging", comment: "") }
+        if car.evInfo.isChargingInterrupted == true { return NSLocalizedString("Charging Interrupted", comment: "Charging state") }
+        if car.evInfo.isQuickCharging == true { return NSLocalizedString("Quick-charging", comment: "Charging state") }
         if car.evInfo.isCharging == true {
             if let m = car.chargeMinutesLeft {
-                return String(format: NSLocalizedString("Charging · %@ remaining", comment: ""), formatMinutes(m))
+                return String(format: NSLocalizedString("Charging · %@ remaining", comment: "Charging state with the time left"), formatMinutes(m))
             }
-            return NSLocalizedString("Charging", comment: "")
+            return NSLocalizedString("Charging", comment: "Charging state")
         }
-        if car.evInfo.isChargeFinish == true { return NSLocalizedString("Charging complete", comment: "") }
+        if car.evInfo.isChargeFinish == true { return NSLocalizedString("Charging complete", comment: "Charging state") }
         if car.evInfo.isPluggedIn == true {
             return car.evInfo.isPowerAvailable == true
-                ? NSLocalizedString("Plugged in · ready to charge", comment: "")
-                : NSLocalizedString("Plugged in · no power", comment: "")
+                ? NSLocalizedString("Plugged in · ready to charge", comment: "Charging state")
+                : NSLocalizedString("Plugged in · no power", comment: "Charging state")
         }
-        return NSLocalizedString("Not plugged in", comment: "")
+        return NSLocalizedString("Not plugged in", comment: "Charging state")
     }
 
     // MARK: Charge bar
@@ -171,7 +171,7 @@ struct ModernChargingView: View {
                         }
                         ModernMetric(value: "\(car?.evInfo.chargeBars ?? 0)/12", caption: "Charge bars", icon: "battery.75")
                         if car?.evInfo.isBattHeaterAvail == true {
-                            ModernMetric(value: car?.evInfo.isBattHeaterStatus == true ? NSLocalizedString("On", comment: "") : NSLocalizedString("Off", comment: ""),
+                            ModernMetric(value: car?.evInfo.isBattHeaterStatus == true ? NSLocalizedString("On", comment: "Battery heater state") : NSLocalizedString("Off", comment: "Battery heater state"),
                                         caption: "Battery heater", icon: "thermometer.snowflake")
                         }
                     }

@@ -21,6 +21,26 @@
         }
       }
     },
+    "in %@" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "om %@"
+          }
+        }
+      }
+    },
+    "now" : {
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nå"
+          }
+        }
+      }
+    },
     "Wallbox 16 A" : {
       "localizations" : {
         "nb" : {
