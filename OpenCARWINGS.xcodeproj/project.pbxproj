@@ -756,7 +756,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = OpenCARWINGS/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Carlos Nissan";
+				INFOPLIST_KEY_CFBundleDisplayName = OpenCARWINGS;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Use Face ID to authorize sensitive vehicle commands without typing your PIN.";
@@ -792,7 +792,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = OpenCARWINGS/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Carlos Nissan";
+				INFOPLIST_KEY_CFBundleDisplayName = OpenCARWINGS;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Use Face ID to authorize sensitive vehicle commands without typing your PIN.";

@@ -282,8 +282,8 @@ struct CarChargeWidget: Widget {
                     LinearGradient(colors: [Color(white: 0.13), Color.black], startPoint: .top, endPoint: .bottom)
                 }
         }
-        .configurationDisplayName("Carlos Nissan")
-        .description("Battery, range and charging status. The medium size has climate and refresh buttons.")
+        .configurationDisplayName("EV Battery")
+        .description("Shows selected car's battery information.")
         .supportedFamilies([
             .systemSmall,
             .systemMedium,
