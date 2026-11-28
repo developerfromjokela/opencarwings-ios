@@ -11,7 +11,7 @@ import RestAPI
 struct PageHeader: View {
     @Binding var selectedCar: Car?
     
-    private var statusText: String {
+    var statusText: String {
         guard let evInfo = selectedCar?.evInfo else {
             return NSLocalizedString("Parked", comment: "Default status")
         }

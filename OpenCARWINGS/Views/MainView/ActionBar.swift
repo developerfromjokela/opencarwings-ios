@@ -218,8 +218,9 @@ struct ActionBar: View {
         .popover(isPresented: $showACTempPopup) {
             VStack {
                 let startTemp = correctTemps(Measurement(value: 16, unit: .celsius))
+                let endTemp = correctTemps(Measurement(value: 30, unit: .celsius))
                 let picker = Picker("Temperature", selection: $acTemp) {
-                    ForEach(Int(startTemp.value)...Int(startTemp.value+22), id: \.self) { number in
+                    ForEach(Int(startTemp.value.rounded())...Int(endTemp.value.rounded()), id: \.self) { number in
                         Text(formatTemp(Measurement(value: Double(number), unit: startTemp.unit))).tag(number)
                     }
                 }
@@ -299,6 +300,7 @@ struct ScalableActionButton: View {
     @State private var rotationAngle: Double = 0
     @State private var animationToken = UUID()
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.modernActionStyle) private var modernStyle
 
     var body: some View {
         buttonContent
@@ -330,10 +332,16 @@ struct ScalableActionButton: View {
                 }
             }
             .frame(width: size, height: size)
-            .foregroundColor(.white)
+            .foregroundColor(modernStyle ? nil : .white)
         }
         
-        if #available(iOS 26.0, *) {
+        if modernStyle {
+            let isOn = background != .gray
+            baseBtn.buttonStyle(.plain)
+                .foregroundStyle(isOn ? Color.accentColor : Color.primary.opacity(0.85))
+                .background(Circle().fill(Color.primary.opacity(isOn ? 0.14 : 0.06)))
+                .contentShape(Circle())
+        } else if #available(iOS 26.0, *) {
             baseBtn.buttonStyle(.plain)
                 .glassEffect(.regular.tint(background).interactive(), in: .ellipse)
                 .buttonBorderShape(.circle)
@@ -375,4 +383,17 @@ struct ScalableActionButton: View {
 
 #Preview {
     ActionBar(inToolbar: false, sendCommand: { _, _, _ in }, car: .constant(nil))
+}
+
+// MARK: - Modern style switch
+
+private struct ModernActionStyleKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    var modernActionStyle: Bool {
+        get { self[ModernActionStyleKey.self] }
+        set { self[ModernActionStyleKey.self] = newValue }
+    }
 }

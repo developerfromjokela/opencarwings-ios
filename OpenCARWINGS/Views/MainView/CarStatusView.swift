@@ -26,20 +26,29 @@ struct CarStatusView: View {
                 content
             }
         } else {
+            #if OCW_IOS27_SDK
             if #available(iOS 27.1, *) {
                 VerticalToolbarActionBar(sendCommand: sendCommand, car: $car) {
                     content
                 }
             } else {
-                ScrollView {
-                    content
-                }
-                .refreshable {
-                    await sendCommand(1, false, nil)
-                }.scrollBounceBehavior(.basedOnSize)
-                    .navigationBarTitleDisplayMode(.inline)
+                standalonePage
             }
+            #else
+            standalonePage
+            #endif
         }
+    }
+
+    private var standalonePage: some View {
+        ScrollView {
+            content
+        }
+        .refreshable {
+            await sendCommand(1, false, nil)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .navigationBarTitleDisplayMode(.inline)
     }
     
     @ViewBuilder
@@ -66,6 +75,7 @@ struct CarStatusView: View {
             ))
         }
         
+        #if OCW_IOS27_SDK
         if #available(anyAppleOS 27.1, *) {
             if (embedded) {
                 ActionBar(inToolbar: false, sendCommand: sendCommand, car: $car)
@@ -75,9 +85,15 @@ struct CarStatusView: View {
         } else {
             ActionBar(inToolbar: false, sendCommand: sendCommand, car: $car)
         }
+        #else
+        ActionBar(inToolbar: false, sendCommand: sendCommand, car: $car)
+        #endif
     }
 }
 
+// iOS 27 vertical toolbar - needs the Xcode 27 SDK; build with
+// SWIFT_ACTIVE_COMPILATION_CONDITIONS=OCW_IOS27_SDK to enable.
+#if OCW_IOS27_SDK
 @available(anyAppleOS 27.1, *)
 struct VerticalToolbarActionBar<Content: View>: View {
     @Environment(\.toolbarVerticalEdge) var verticalEdge
@@ -123,3 +139,4 @@ struct AdaptiveActionBar: View {
         }
     }
 }
+#endif

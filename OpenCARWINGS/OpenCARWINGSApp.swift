@@ -12,15 +12,38 @@ import WidgetKit
 @main
 struct OpenCARWINGSApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
+    @StateObject private var notices = NoticeCenter()
+    @AppStorage(AppLanguage.storageKey) private var languageCode = AppLanguage.norwegian.rawValue
+    @AppStorage(UIStyle.storageKey) private var uiStyle = UIStyle.defaultStyle.rawValue
+
+    init() {
+        AppLanguage.apply()
+    }
     
     var body: some Scene {
         WindowGroup {
-            ContentView().dynamicTypeSize(.xSmall ... .accessibility1).onAppear {
+            ContentView().dynamicTypeSize(.xSmall ... .accessibility1).preferredColorScheme(uiStyle == UIStyle.modern.rawValue ? .dark : nil).onAppear {
                 updateWidgets()
+                // onChange(of: scenePhase) doesn't fire for the first launch
+                AppLock.shared.scenePhaseChanged(.active)
             }
+            .overlay { NoticeOverlay(center: notices) }
+            .task {
+                // Notices come and go while the app is open
+                while !Task.isCancelled {
+                    try? await Task.sleep(nanoseconds: 60_000_000_000)
+                    if UIApplication.shared.applicationState == .active { await notices.refresh() }
+                }
+            }
+            .environmentObject(notices)
+            .environment(\.locale, (AppLanguage(rawValue: languageCode) ?? .norwegian).locale)
         }.onChange(of: scenePhase) { newPhase in
+            AppLock.shared.scenePhaseChanged(newPhase)
             if newPhase == .active {
                 updateWidgets()
+                Task { await notices.refresh() }
+            } else if newPhase == .background {
+                BackgroundRefresh.schedule()
             }
         }
     }
@@ -37,6 +60,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         UNUserNotificationCenter.current().delegate = self
+        BackgroundRefresh.register()
         // Request notification authorization
         let center = UNUserNotificationCenter.current()
         center.requestAuthorization(options:[.badge, .alert, .sound]) { (granted, error) in

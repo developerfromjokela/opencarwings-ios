@@ -51,6 +51,18 @@ struct MainView: View {
     
     @State private var notInitialWSConnect = false
     @State private var showSettings = false
+    @State private var languageChanged = false
+    @AppStorage(UIStyle.storageKey) private var uiStyle = UIStyle.defaultStyle.rawValue
+    @AppStorage(AppLanguage.storageKey) private var languageCode = AppLanguage.norwegian.rawValue
+
+    private var languageBinding: Binding<String> {
+        Binding(get: { languageCode }, set: { code in
+            guard code != languageCode else { return }
+            AppLanguage.apply(AppLanguage(rawValue: code) ?? .norwegian)
+            languageCode = code
+            languageChanged = true
+        })
+    }
     @State private var signOutProgress = false
     
     @State private var geocodedLoc: String? = ""
@@ -68,6 +80,7 @@ struct MainView: View {
     @State private var pendingCmdArgs: [String:AnyJSON]? = nil
     @State private var pinErrorMsg: String? = nil
     @State private var toolbarWidth: CGFloat = 0
+    @Environment(\.scenePhase) private var scenePhase
     
     var body: some View {
         if initialLoading {
@@ -124,16 +137,20 @@ struct MainView: View {
     private func homeContent(showStatus: Bool) -> some View {
         GeometryReader { geo in
             ScrollView {
-                if showStatus {
-                    CarStatusView(car: $selectedCar, sendCommand: sendTCUCommand, embedded: true)
+                if showStatus && uiStyle == UIStyle.modern.rawValue {
+                    ModernHomeView(car: $selectedCar, pages: $pages, outside: $ctxOutside, session: SessionBindings(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar), sendCommand: sendTCUCommand)
+                } else {
+                    if showStatus {
+                        CarStatusView(car: $selectedCar, sendCommand: sendTCUCommand, embedded: true)
+                    }
+                    
+                    // Control sections
+                    PagesList(pages: $pages, outside: $ctxOutside)
+                    
+                    Spacer().padding(.bottom, 20)
+                    
+                    CarInfoBlock(car: $selectedCar).padding().padding(.horizontal, 11)
                 }
-                
-                // Control sections
-                PagesList(pages: $pages, outside: $ctxOutside)
-                
-                Spacer().padding(.bottom, 20)
-                
-                CarInfoBlock(car: $selectedCar).padding().padding(.horizontal, 11)
             }.onAppear { toolbarWidth = geo.size.width }
             .onChange(of: geo.size.width) { _, newWidth in
                 toolbarWidth = newWidth
@@ -154,6 +171,32 @@ struct MainView: View {
                             VStack(alignment: .leading) {
                                 Text("App Version")
                                 Text("\(Bundle.main.releaseVersionNumber ?? "??") (\(Bundle.main.buildVersionNumber ?? "0"))")
+                            }
+                            Picker(selection: $uiStyle) {
+                                ForEach(UIStyle.allCases) { style in
+                                    Text(style.name).tag(style.rawValue)
+                                }
+                            } label: {
+                                Text("Interface")
+                            }
+                            VStack(alignment: .leading) {
+                                Picker(selection: languageBinding) {
+                                    ForEach(AppLanguage.allCases) { language in
+                                        Text(verbatim: language.name).tag(language.rawValue)
+                                    }
+                                } label: {
+                                    Text(verbatim: "Språk / Language")
+                                }
+                                if languageChanged {
+                                    Text("Close and reopen the app to change all text.")
+                                        .font(.footnote)
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                            NavigationLink {
+                                AppLockSettingsView()
+                            } label: {
+                                Text("App lock")
                             }
                             Button(action: {
                                 showSettings.toggle()
@@ -180,6 +223,32 @@ struct MainView: View {
                             VStack(alignment: .leading) {
                                 Text("App Version")
                                 Text("\(Bundle.main.releaseVersionNumber) (\(Bundle.main.buildVersionNumber))")
+                            }
+                            Picker(selection: $uiStyle) {
+                                ForEach(UIStyle.allCases) { style in
+                                    Text(style.name).tag(style.rawValue)
+                                }
+                            } label: {
+                                Text("Interface")
+                            }
+                            VStack(alignment: .leading) {
+                                Picker(selection: languageBinding) {
+                                    ForEach(AppLanguage.allCases) { language in
+                                        Text(verbatim: language.name).tag(language.rawValue)
+                                    }
+                                } label: {
+                                    Text(verbatim: "Språk / Language")
+                                }
+                                if languageChanged {
+                                    Text("Close and reopen the app to change all text.")
+                                        .font(.footnote)
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                            NavigationLink {
+                                AppLockSettingsView()
+                            } label: {
+                                Text("App lock")
                             }
                             Button(action: {
                                 showSettings.toggle()
@@ -253,7 +322,10 @@ struct MainView: View {
                 }
             }
         }
-        .onAppear(perform: constructPages).onChange(of: hSizeClass) { _, _ in constructPages() }.loadingDialog(isPresented: $signOutProgress, message: "Signing in...").alert(errorMsg, isPresented: $showError) {}
+        .onAppear(perform: constructPages).onChange(of: hSizeClass) { _, _ in constructPages() }
+        .onChange(of: uiStyle) { _, _ in constructPages() }
+        .onChange(of: liveActivityKey, initial: true) { _, _ in ChargingActivityController.sync(selectedCar) }
+        .onChange(of: scenePhase) { _, phase in if phase == .active { ChargingActivityController.sync(selectedCar) } }.loadingDialog(isPresented: $signOutProgress, message: "Signing in...").alert(errorMsg, isPresented: $showError) {}
     }
     
     // MARK: - Networking / state
@@ -316,12 +388,15 @@ struct MainView: View {
             break
         case let .alert(alert):
             alerts.insert(alert, at: 0)
+            CommandNotifier.shared.alertInBackground(alert)
+            BackgroundRefresh.markSeen([alert])
             let banner = GrowingNotificationBanner(title: "\(alert.car?.nickname ?? alert.car?.vin ?? "Notification"): \(alert.typeDisplay)", subtitle: alert.additionalData, style: .info)
             banner.show(queuePosition: .front, bannerPosition: .top)
             break
         case .serverAck:
             break
         case let .updatedCarInfo(car):
+            CommandNotifier.shared.update(car)
             if car.vin == lastActiveCar {
                 let enabledTimers = car.timerCommands.filter {$0.isEnabled == true};
                 if ctxOutside {
@@ -347,6 +422,8 @@ struct MainView: View {
     
     private func logoutViewState() {
         WSClient.shared.disconnect()
+        CommandNotifier.shared.clear()
+        AppLock.shared.disable()
         initialLoading = true
         signOutProgress = false
         cars = []
@@ -385,6 +462,8 @@ struct MainView: View {
             let alertResp: Response<[AlertHistoryFull]> = try await client.send(Paths.api.alerts.vin(lastActiveCar).get)
             
             alerts = alertResp.value
+            BackgroundRefresh.markSeen(alertResp.value)
+            CommandNotifier.shared.update(carResp.value)
             let enabledTimers = carResp.value.timerCommands.filter {$0.isEnabled == true};
             if ctxOutside {
                 selectedCar = carResp.value
@@ -480,6 +559,7 @@ struct MainView: View {
                 showError = true
                 return
             }
+            CommandNotifier.shared.sent(type, vin: commandResp.value.car.vin)
             
             if (selectedCar?.smsConfig.keys.contains("provider") == true) {
                 let provider = selectedCar!.smsConfig["provider"]?.value as? String
@@ -699,7 +779,16 @@ struct MainView: View {
             }
         }
     
+    private var liveActivityKey: String {
+        guard let car = selectedCar else { return "" }
+        return "\(car.vin)|\(car.isChargingNow)|\(car.socValue)|\(car.chargeMinutesLeft ?? -1)|\(car.evInfo.lastUpdated?.timeIntervalSince1970 ?? 0)"
+    }
+
     private func constructPages() {
+        if uiStyle == UIStyle.modern.rawValue {
+            constructModernPages()
+            return
+        }
         pages = [
             HomeItemData(icon: "bolt.car.fill", text: "EV Info", subText: .constant(nil), destination: EVInfoView(car: $selectedCar, sendCommand: sendTCUCommand)),
             HomeItemData(icon: "location.fill", text: "Location", subText: $geocodedLoc, destination: LocationView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, carLocation: $selectedCar)),
@@ -722,8 +811,59 @@ struct MainView: View {
                 HomeItemData(icon: "waveform.path.ecg.rectangle", text: "Vehicle Health", subText: .constant(nil), destination: VehicleHealthView(car: $selectedCar)))
         }
     }
+    
+    private func constructModernPages() {
+        if hSizeClass != .regular {
+            constructModernPhonePages()
+            return
+        }
+        pages = [
+            HomeItemData(icon: "bolt.car.fill", text: "EV Info", subText: .constant(nil), destination: EVInfoView(car: $selectedCar, sendCommand: sendTCUCommand)),
+            HomeItemData(icon: "location.fill", text: "Location", subText: $geocodedLoc, destination: LocationView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, carLocation: $selectedCar)),
+            HomeItemData(icon: "map.fill", text: "Trip planner", subText: .constant(nil), destination: ModernTripPlannerView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar)),
+            HomeItemData(icon: "creditcard.fill", text: "Charging costs", subText: .constant(nil), destination: ModernChargingCostView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar)),
+            HomeItemData(icon: "point.bottomleft.forward.to.point.topright.scurvepath", text: "Journeys & Charging", subText: .constant(nil), destination: JournalMainView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar)),
+            HomeItemData(icon: "chart.bar.xaxis", text: "Insights", subText: .constant(nil), destination: ModernInsightsView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar)),
+            HomeItemData(icon: "timer", text: "Schedule", subText: $timerText, destination: ModernScheduleView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar, sendCommand: sendTCUCommand)),
+            HomeItemData(icon: "wrench.and.screwdriver.fill", text: "Service", subText: .constant(nil), destination: ModernServiceView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar)),
+            HomeItemData(icon: "bell.fill", text: "Notifications", subText: .constant(nil), destination: AlertsView(alerts: $alerts)),
+        ]
+        pages.insert(
+            HomeItemData(icon: "car.fill", text: "Vehicle Status", subText: .constant(nil), destination: CarStatusView(car: $selectedCar, sendCommand: sendTCUCommand, embedded: false)),
+            at: 0)
+        if (selectedCar?.tcuType == .continental2012) {
+            pages.append(
+                HomeItemData(icon: "gear", text: "TCU Settings", subText: .constant(nil), destination: TCUSettingsView(car: $selectedCar, sendCommand: sendTCUCommand)))
+        }
+        if (selectedCar?.tcuType == .ficosa2016) {
+            pages.append(
+                HomeItemData(icon: "waveform.path.ecg.rectangle", text: "Vehicle Health", subText: .constant(nil), destination: VehicleHealthView(car: $selectedCar)))
+        }
+    }
+
+    private func constructModernPhonePages() {
+        pages = [
+            HomeItemData(icon: "car.side", text: "Controls", subText: .constant(nil), destination: ModernControlsView(car: $selectedCar, sendCommand: sendTCUCommand)),
+            HomeItemData(icon: "fan", text: "Climate", subText: .constant(nil), destination: ModernClimateView(car: $selectedCar, sendCommand: sendTCUCommand)),
+            HomeItemData(icon: "bolt", text: "Charging", subText: .constant(nil), destination: ModernChargingView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar, sendCommand: sendTCUCommand)),
+            HomeItemData(icon: "location", text: "Location", subText: $geocodedLoc, destination: LocationView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, carLocation: $selectedCar)),
+            HomeItemData(icon: "map", text: "Trip planner", subText: .constant(nil), destination: ModernTripPlannerView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar)),
+            HomeItemData(icon: "creditcard", text: "Charging costs", subText: .constant(nil), destination: ModernChargingCostView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar)),
+            HomeItemData(icon: "calendar.badge.clock", text: "Schedule", subText: $timerText, destination: ModernScheduleView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar, sendCommand: sendTCUCommand)),
+            HomeItemData(icon: "point.topleft.down.to.point.bottomright.curvepath", text: "Trips", subText: .constant(nil), destination: JournalMainView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar)),
+            HomeItemData(icon: "chart.bar.xaxis", text: "Insights", subText: .constant(nil), destination: ModernInsightsView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar)),
+            HomeItemData(icon: "battery.75", text: "Battery", subText: .constant(nil), destination: EVInfoView(car: $selectedCar, sendCommand: sendTCUCommand)),
+            HomeItemData(icon: "wrench.and.screwdriver", text: "Service", subText: .constant(nil), destination: ModernServiceView(token: $accessToken, refreshToken: $refreshToken, serverUrl: $serverUrl, car: $selectedCar)),
+            HomeItemData(icon: "bell", text: "Notifications", subText: .constant(nil), destination: AlertsView(alerts: $alerts)),
+        ]
+        if (selectedCar?.tcuType == .continental2012) {
+            pages.append(
+                HomeItemData(icon: "antenna.radiowaves.left.and.right", text: "TCU Settings", subText: .constant(nil), destination: TCUSettingsView(car: $selectedCar, sendCommand: sendTCUCommand)))
+        }
+    }
 }
 
 #Preview {
     MainView(refreshToken: .constant(""))
+        .environmentObject(NoticeCenter())
 }

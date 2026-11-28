@@ -13,6 +13,9 @@ import Charts
 struct TripInfoView: View {
     let trip: CRMTrip
     @Binding var car: Car?
+    var session: SessionBindings? = nil
+
+    @StateObject private var track = TripTrackModel()
  
     var body: some View {
         VStack(spacing: 0) {
@@ -20,7 +23,10 @@ struct TripInfoView: View {
                 page { InfoTab(trip: trip) }
                     .tabItem { Label("Info", systemImage: "info.circle") }
  
-                if trip.hasLocation {
+                if session != nil {
+                    TripRouteTab(trip: trip, track: track)
+                        .tabItem { Label("Route", systemImage: "map") }
+                } else if trip.hasLocation {
                     TripMapTab(trip: trip)
                         .tabItem { Label("Map", systemImage: "map") }
                 }
@@ -30,7 +36,14 @@ struct TripInfoView: View {
                         .tabItem { Label("TPMS", systemImage: "tirepressure") }
                 }
  
-                page { EnergyTab(trip: trip) }
+                page {
+                    VStack(spacing: 12) {
+                        EnergyTab(trip: trip)
+                        if session != nil {
+                            TripProfileSection(trip: trip, track: track)
+                        }
+                    }
+                }
                     .tabItem { Label("Energy", systemImage: "bolt") }
  
                 page { BatteryTab(trip: trip) }
@@ -40,6 +53,7 @@ struct TripInfoView: View {
         .background(Color(.systemGroupedBackground).ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
         .navigationTitle(Text(trip.startTs.formatted(date: .abbreviated, time: .standard)))
+        .task { await track.load(session, trip: trip) }
     }
  
     private func page<C: View>(@ViewBuilder _ content: () -> C) -> some View {
@@ -53,6 +67,16 @@ struct TripInfoView: View {
 struct InfoTab: View {
     let trip: CRMTrip
     private let cols = [GridItem(.flexible()), GridItem(.flexible())]
+
+    private var regenShare: String {
+        guard let regen = trip.regen, let used = trip.usedKWh, used > 0 else { return "–" }
+        return fmtPercent(regen / 1000 / (used + regen / 1000) * 100)
+    }
+
+    private var highwayShare: String {
+        guard let hw = trip.highwayDrivingTime, trip.durationSeconds > 0 else { return "–" }
+        return fmtPercent(Double(hw) / Double(trip.durationSeconds) * 100)
+    }
  
     var body: some View {
         VStack(spacing: 12) {
@@ -87,6 +111,10 @@ struct InfoTab: View {
                     InfoCell("Sudden decelerations", fmt(trip.suddenDecelerations), icon: "arrow.down.circle")
                     InfoCell("Odometer at start", fmtOdometer(trip.startOdometer), icon: "gauge")
                     InfoCell("Average acceleration", fmt(trip.averageAcceleration, "G", digits: 2), icon: "gyroscope")
+                    InfoCell("Moving time", fmtHHMM(max(0, trip.durationSeconds - (trip.idlingTime ?? 0))), icon: "car")
+                    InfoCell("Recovered by regen", regenShare, icon: "arrow.triangle.2.circlepath")
+                    InfoCell("Highway share", highwayShare, icon: "road.lanes.curved.right")
+                    InfoCell("Odometer at end", fmtOdometer(trip.startOdometer.map { $0 + Int((trip.distance ?? 0).rounded()) }), icon: "gauge.with.needle")
                 }
             }
         }
@@ -186,9 +214,7 @@ private struct TirePressureTab: View {
     let trip: CRMTrip
     @Binding var car: Car?
  
-    private func kpa(_ psi: Int?) -> Double {
-        Double(psi ?? 0) * 6.89476
-    }
+    private var tyres: [Double] { trip.tyresKpa ?? [0, 0, 0, 0] }
  
     var body: some View {
         VStack(spacing: 0) {
@@ -200,10 +226,10 @@ private struct TirePressureTab: View {
                         .frame(width: geo.size.width * 0.50)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
  
-                    pressureLabel(kpa(trip.tpmsFl), alignment: .topLeading, geo: geo)
-                    pressureLabel(kpa(trip.tpmsFr), alignment: .topTrailing, geo: geo)
-                    pressureLabel(kpa(trip.tpmsRl), alignment: .bottomLeading, geo: geo)
-                    pressureLabel(kpa(trip.tpmsRr), alignment: .bottomTrailing, geo: geo)
+                    pressureLabel(tyres[0], alignment: .topLeading, geo: geo)
+                    pressureLabel(tyres[1], alignment: .topTrailing, geo: geo)
+                    pressureLabel(tyres[2], alignment: .bottomLeading, geo: geo)
+                    pressureLabel(tyres[3], alignment: .bottomTrailing, geo: geo)
                 }
             }
             .padding(12)
@@ -211,7 +237,7 @@ private struct TirePressureTab: View {
     }
  
     private func pressureLabel(_ value: Double, alignment: Alignment, geo: GeometryProxy) -> some View {
-        Text(convertTirePressure(valueKpa: value))
+        Text(value > 0 ? convertTirePressure(valueKpa: value) : "–")
             .font(.system(size: 22, weight: .semibold))
             .frame(
                 maxWidth: .infinity, maxHeight: .infinity,
