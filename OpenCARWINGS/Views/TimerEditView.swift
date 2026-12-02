@@ -228,7 +228,7 @@ struct TimerEditView: View {
                 token = newToken?.access ?? ""
                 refreshToken = newToken?.refresh ?? ""
                 WSClient.shared.updateAuthInfo(token: newToken?.access ?? "")
-                await deleteTimer()
+                await addOrUpdateTimer()
                 break
             case let .error(error):
                 showError = true
