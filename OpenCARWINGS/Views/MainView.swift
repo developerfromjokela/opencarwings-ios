@@ -316,7 +316,7 @@ struct MainView: View {
             break
         case let .alert(alert):
             alerts.insert(alert, at: 0)
-            let banner = GrowingNotificationBanner(title: "\(alert.car?.nickname ?? alert.car?.vin ?? "Notification"): \(alert.typeDisplay)", subtitle: alert.additionalData, style: .info)
+            let banner = GrowingNotificationBanner(title: "\(alert.car?.nickname ?? alert.car?.vin ?? "Notification"): \(alert.typeDisplay)", subtitle: alert.additionalData, leftView: UIImageView.bannerIcon(), style: .info, sideViewSize: 32)
             banner.show(queuePosition: .front, bannerPosition: .top)
             break
         case .serverAck:
